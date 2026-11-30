@@ -1,0 +1,26 @@
+# Klucze API i zmienne środowiskowe
+.env
+.env.*
+*.pem
+*.key
+
+# Edytory i IDE
+.vscode/
+.idea/
+*.iml
+
+# Systemowe
+.DS_Store
+Thumbs.db
+
+# Node / JS / React / Next
+node_modules/
+dist/
+build/
+.next/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
