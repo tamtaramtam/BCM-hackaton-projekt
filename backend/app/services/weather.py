@@ -21,6 +21,8 @@ ATTRIBUTION = "Powered by WeatherAPI.com"
 CACHE_SECONDS = 30 * 60
 RAIN_CHANCE = 50
 RAIN_MM = 0.5
+SNOW_CHANCE = 50
+SNOW_CM = 0.2
 GDANSK = (54.352, 18.646)
 
 _cache: dict[tuple[str, float, float], tuple[float, dict]] = {}
@@ -34,23 +36,49 @@ class HourForecast:
     will_it_rain: bool
     precip_mm: float | None
     condition: str | None
+    chance_of_snow: int | None = None
+    will_it_snow: bool = False
+    snow_cm: float | None = None
 
     @property
     def rainy(self) -> bool:
         return (
             self.will_it_rain
             or (self.chance_of_rain is not None and self.chance_of_rain >= RAIN_CHANCE)
-            or (self.precip_mm is not None and self.precip_mm >= RAIN_MM)
+            or (self.precip_mm is not None and self.precip_mm >= RAIN_MM and not self.snowy)
         )
+
+    @property
+    def snowy(self) -> bool:
+        return (
+            self.will_it_snow
+            or (self.chance_of_snow is not None and self.chance_of_snow >= SNOW_CHANCE)
+            or (self.snow_cm is not None and self.snow_cm >= SNOW_CM)
+        )
+
+    @property
+    def bad_weather(self) -> bool:
+        """Opad (deszcz albo śnieg) — wtedy plan B: tylko pod dachem."""
+        return self.rainy or self.snowy
+
+    @property
+    def precipitation(self) -> str | None:
+        if self.rainy and self.snowy:
+            return "deszcz ze śniegiem"
+        return "śnieg" if self.snowy else "deszcz" if self.rainy else None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "hour": self.hour.strftime("%H:%M"),
             "temp_c": self.temp_c,
             "chance_of_rain": self.chance_of_rain,
+            "chance_of_snow": self.chance_of_snow,
             "precip_mm": self.precip_mm,
+            "snow_cm": self.snow_cm,
             "condition": self.condition,
             "rainy": self.rainy,
+            "snowy": self.snowy,
+            "bad_weather": self.bad_weather,
         }
 
 
@@ -61,16 +89,19 @@ class DayForecast:
     hours: list[HourForecast] = field(default_factory=list)
     reason: str | None = None
 
-    def rainy_between(self, start: time, end: time) -> bool:
-        """Czy w godzinach [start, end] prognoza przewiduje deszcz."""
+    def bad_weather_between(self, start: time, end: time) -> bool:
+        """Czy w godzinach [start, end] prognoza przewiduje opad (deszcz albo śnieg)."""
         if not self.available:
             return False
-        return any(h.rainy for h in self.hours if start.replace(minute=0) <= h.hour <= end)
+        return any(h.bad_weather for h in self.hours if start.replace(minute=0) <= h.hour <= end)
 
-    def rain_periods(self) -> list[tuple[time, time]]:
+    def rainy_between(self, start: time, end: time) -> bool:  # zgodność wstecz
+        return self.bad_weather_between(start, end)
+
+    def _periods(self, test) -> list[tuple[time, time]]:
         periods: list[tuple[time, time]] = []
         for h in self.hours:
-            if not h.rainy:
+            if not test(h):
                 continue
             end = time(h.hour.hour + 1) if h.hour.hour < 23 else time(23, 59)
             if periods and periods[-1][1] == h.hour:
@@ -79,22 +110,36 @@ class DayForecast:
                 periods.append((h.hour, end))
         return periods
 
+    def rain_periods(self) -> list[tuple[time, time]]:
+        return self._periods(lambda h: h.rainy)
+
+    def snow_periods(self) -> list[tuple[time, time]]:
+        return self._periods(lambda h: h.snowy)
+
+    def bad_weather_periods(self) -> list[tuple[time, time]]:
+        return self._periods(lambda h: h.bad_weather)
+
     def summary(self) -> str:
         if not self.available:
             return "Brak prognozy pogody."
-        periods = self.rain_periods()
-        if not periods:
-            return "Bez deszczu w prognozie."
-        parts = [f"{a:%H:%M}–{b:%H:%M}" for a, b in periods]
-        return "Prawdopodobny deszcz: " + ", ".join(parts) + "."
+        parts = []
+        for label, periods in (("śnieg", self.snow_periods()), ("deszcz", self.rain_periods())):
+            if periods:
+                parts.append(f"Prawdopodobny {label}: " + ", ".join(f"{a:%H:%M}–{b:%H:%M}" for a, b in periods) + ".")
+        return " ".join(parts) or "Bez opadów w prognozie."
 
     def to_dict(self) -> dict[str, Any]:
+        def fmt(periods: list[tuple[time, time]]) -> list[dict[str, str]]:
+            return [{"from": f"{a:%H:%M}", "to": f"{b:%H:%M}"} for a, b in periods]
+
         return {
             "date": self.day.isoformat(),
             "available": self.available,
             "reason": self.reason,
             "summary": self.summary(),
-            "rain_periods": [{"from": f"{a:%H:%M}", "to": f"{b:%H:%M}"} for a, b in self.rain_periods()],
+            "rain_periods": fmt(self.rain_periods()),
+            "snow_periods": fmt(self.snow_periods()),
+            "bad_weather_periods": fmt(self.bad_weather_periods()),
             "hours": [h.to_dict() for h in self.hours],
             "attribution": ATTRIBUTION if self.available else None,
         }
@@ -118,6 +163,9 @@ def parse_weatherapi(payload: dict[str, Any], day: date) -> DayForecast:
                 will_it_rain=h.get("will_it_rain") == 1,
                 precip_mm=h.get("precip_mm"),
                 condition=(h.get("condition") or {}).get("text"),
+                chance_of_snow=h.get("chance_of_snow"),
+                will_it_snow=h.get("will_it_snow") == 1,
+                snow_cm=h.get("snow_cm"),
             ))
         return DayForecast(day=day, available=True, hours=hours)
     return DayForecast(day=day, available=False, reason="Prognoza nie obejmuje tego dnia (WeatherAPI free: 3 dni)")

@@ -80,13 +80,15 @@ def _walk_leg(start: dict, end: dict, meters: int, depart: float, opts: RouteOpt
 
 
 def _ride_leg(day: TransitDay, trip: int, board_idx: int, alight_idx: int) -> dict[str, Any]:
-    line, headsign, wheelchair = day.trips[trip]
+    line, headsign, wheelchair = day.trips[trip][:3]
+    mode = day.trips[trip][3] if len(day.trips[trip]) > 3 else None  # starsze pliki rozkładu nie mają typu
     indices = [i for i in day.trip_connections[trip] if board_idx <= i <= alight_idx]
     board, alight = day.connections[board_idx], day.connections[alight_idx]
     stops = [_stop_point(day, day.connections[indices[0]][0])] + [_stop_point(day, day.connections[i][1]) for i in indices]
     return {
         "type": "ride",
         "line": line,
+        "mode": mode,  # tram / bus / None
         "headsign": headsign,
         "wheelchair_accessible": None if wheelchair is None else bool(wheelchair),
         "from": stops[0],
@@ -235,6 +237,7 @@ def _summary(legs: list[dict[str, Any]], depart: float, arrive: float, transfers
         "transfers": max(0, transfers),
         "walk_meters": sum(leg["meters"] for leg in legs if leg["type"] == "walk"),
         "lines": [leg["line"] for leg in rides],
+        "modes": [leg.get("mode") for leg in rides],
         "legs": legs,
     }
 
@@ -244,5 +247,7 @@ def describe_route(route: dict[str, Any]) -> str:
     rides = [leg for leg in route["legs"] if leg["type"] == "ride"]
     if not rides:
         return f"Pieszo ok. {route['duration_min']} min ({route['walk_meters']} m)."
-    parts = [f"linią {r['line']} z przystanku {r['from']['name']} o {r['depart']} do {r['to']['name']}" for r in rides]
+    vehicle = {"tram": "tramwajem", "bus": "autobusem"}
+    parts = [f"{vehicle.get(r.get('mode'), 'linią')} {r['line']} z przystanku {r['from']['name']} o {r['depart']} "
+             f"do {r['to']['name']}" for r in rides]
     return f"Wyjście o {route['depart']}, " + ", potem ".join(parts) + f"; na miejscu o {route['arrive']}."

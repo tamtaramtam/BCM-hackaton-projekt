@@ -35,13 +35,36 @@ def event(title, start, *, end=None, lat=54.3510, lon=18.6510, price=None, free=
     )
 
 
-def weather_payload(rain_hours: set[int]) -> dict:
+def weather_payload(rain_hours: set[int], snow_hours: set[int] = frozenset()) -> dict:
     return {"forecast": {"forecastday": [{
         "date": DAY.isoformat(),
-        "hour": [{"time": f"{DAY} {h:02d}:00", "temp_c": 3.0, "chance_of_rain": 90 if h in rain_hours else 0,
+        "hour": [{"time": f"{DAY} {h:02d}:00", "temp_c": -1.0 if h in snow_hours else 3.0,
+                  "chance_of_rain": 90 if h in rain_hours else 0,
                   "will_it_rain": 1 if h in rain_hours else 0, "precip_mm": 1.2 if h in rain_hours else 0.0,
-                  "condition": {"text": "Deszcz" if h in rain_hours else "Pochmurno"}} for h in range(24)],
+                  "chance_of_snow": 85 if h in snow_hours else 10,
+                  "will_it_snow": 1 if h in snow_hours else 0, "snow_cm": 0.8 if h in snow_hours else 0.0,
+                  "condition": {"text": "Śnieg" if h in snow_hours else "Deszcz" if h in rain_hours else "Pochmurno"}}
+                 for h in range(24)],
     }]}}
+
+
+def test_snow_counts_as_bad_weather():
+    forecast = parse_weatherapi(weather_payload(set(), {9, 10}), DAY)
+    assert forecast.bad_weather_between(time(10), time(11)) and not forecast.rain_periods()
+    assert forecast.summary() == "Prawdopodobny śnieg: 09:00–11:00."
+    mixed = parse_weatherapi(weather_payload({15, 16}, {9}), DAY)
+    assert mixed.summary() == "Prawdopodobny śnieg: 09:00–10:00. Prawdopodobny deszcz: 15:00–17:00."
+    assert parse_weatherapi(weather_payload(set()), DAY).summary() == "Bez opadów w prognozie."
+    data = mixed.to_dict()
+    assert data["bad_weather_periods"] == [{"from": "09:00", "to": "10:00"}, {"from": "15:00", "to": "17:00"}]
+    assert data["hours"][9]["snowy"] is True and data["hours"][9]["chance_of_snow"] == 85
+
+
+def test_snow_switches_plan_to_indoor():
+    snow = parse_weatherapi(weather_payload(set(), {12, 13, 14}), DAY)
+    plan = plan_day(EVENTS, request(), None, snow)
+    assert "Koncert w parku" not in titles(plan)
+    assert plan["weather"]["summary"].startswith("Prawdopodobny śnieg")
 
 
 def request(**kwargs) -> PlanRequest:

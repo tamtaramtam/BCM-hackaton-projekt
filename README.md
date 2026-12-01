@@ -5,7 +5,7 @@ Codzienny cyfrowy pomocnik mieszkańca Gdańska: „Mam trochę wolnego czasu. C
 Autorzy:
 - Paweł Przybysz (tamtaramtam)
 - Filip Klassa (GnizGdyni)
-- Dominik Wojtacha (Domino228)
+- Dominik Wojtacha (Dmino228)
 - Mateusz Gogiel (Matebruh)
 
 ## Stack (local)
@@ -85,12 +85,14 @@ Do testów bez bazy: `EVENTS_DATA_SOURCE=local` w `backend/.env` — endpoint cz
 |---|---|
 | `GET /api/places?q=Zaspa` | podpowiedzi punktu startu: przystanki ZTM (grupa słupków) + dzielnice/adresy (OpenStreetMap) |
 | `GET /api/transit/route?from_lat&from_lon&to_lat&to_lon&date&time` | trasa ZTM + dojście pieszo; `max_transfers`, `walk_speed=slow`, `max_walk_m`, `wheelchair=true` |
-| `GET /api/weather?date=` | prognoza godzinowa + okresy deszczu (`rain_periods`), `available=false` bez klucza |
-| `POST /api/plan` | plan dnia: wydarzenia + dojazd + przerwy; przy deszczu tylko pod dachem |
+| `GET /api/weather?date=` | prognoza godzinowa + okresy opadów: `rain_periods`, `snow_periods`, `bad_weather_periods` (deszcz lub śnieg); `available=false` bez klucza |
+| `POST /api/plan` | plan dnia: wydarzenia + dojazd + przerwy; przy deszczu lub śniegu tylko pod dachem |
 | `POST /api/plan/replace` | punkt odpada → zamiennik, reszta planu zostaje |
 | `GET /api/plan/modifiers` | „Coś bliżej”, „Bez wieczoru”, „Taniej”, „Tylko pod dachem”, „Bez przesiadek”… (etykiety do przycisków / dla agenta) |
 
 `POST /api/plan` — minimalne body: `{"start": {"query": "Zaspa"}, "date": "2026-12-05", "time_from": "12:00", "time_to": "20:00", "budget": 50}` (pełny przykład w `/docs`). Zmiana planu: odeślij `request` z odpowiedzi z dodanym `"modifiers": ["closer"]`. Odpowiedź: `items` (`travel` z odcinkami do narysowania na mapie, `event`, `break`), `totals`, `applied`, `warnings`, `summary` (zdanie po polsku dla UI/agenta).
+
+**Profil użytkownika w planie:** dodaj do body `"profile": {...}` (to samo co `ProfilePreferences` z onboardingu). Twarde reguły: `wózek` → tylko kursy ZTM dla wózków, dojście ≤ 400 m, max 1 przesiadka, miejsca z OSM `wheelchair=yes/limited`; `mobilnosc`/`bez_schodow` → wolniejszy marsz, ≤ 500 m; transport `pieszo` → bez komunikacji. Miękkie (zmieniają kolejność): zainteresowania, wiek (odbiorcy ze źródła), `sluch` (pętla indukcyjna / PJM w opisie źródła), `cisza` (unika koncertów), preferowany tramwaj/autobus; `60_plus` i `latwy_jezyk` → 2 punkty i prostsze `summary`. Ulgi tylko jako informacja w `warnings` (ceny zostają ze źródła). Jawne pola zapytania (`mobility`, `max_items`) wygrywają z profilem. Odpowiedź ma `applied_profile`, a każdy punkt `match_reasons`, np. `["pasuje do zainteresowań: kultura", "pętla indukcyjna / PJM wg źródła"]`. Pliki rozkładu trzeba przebudować (`gtfs_build`), żeby trasy miały typ pojazdu (`mode`: `tram` / `bus`).
 
 Zasady: godzina końca, której źródło nie podaje, jest **szacowana** (`end_time_estimated: true`, ostrzeżenie w `warnings`); „pod dachem” (`indoor`) wynika z reguł typu/miejsca i ma uzasadnienie (`indoor_basis`); do planu nie trafiają wydarzenia bez godziny, online ani cykle bez podanych dni tygodnia.
 
@@ -123,7 +125,7 @@ python -m app.attractions.build --offline   # przebudowa z zapisanej odpowiedzi 
 
 Każde miejsce ma `open_status` (`open` / `unknown`), `date_label` („otwarte 10:00–18:00” albo „godziny: brak danych — sprawdź na stronie”), `source_url` (obiekt w OSM) i `website`. Godziny, wstęp i dostępność **tylko z tagów OSM** — brak tagu = brak danych (godziny ma tylko ok. 65 z 390 miejsc).
 
-W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
+W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu lub śniegu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
 
 ## Scraper Lab (testy ekipy)
 

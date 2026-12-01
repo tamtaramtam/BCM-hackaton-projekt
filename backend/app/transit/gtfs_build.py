@@ -63,6 +63,23 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def route_mode(route_type: str | None) -> str | None:
+    """GTFS route_type -> 'tram' / 'bus' / 'rail' / 'ferry' (także typy rozszerzone, np. 900 = tramwaj)."""
+    try:
+        value = int(route_type or "")
+    except ValueError:
+        return None
+    if value == 0 or 900 <= value < 1000:
+        return "tram"
+    if value == 3 or 700 <= value < 800:
+        return "bus"
+    if value == 2 or 100 <= value < 200:
+        return "rail"
+    if value == 4 or 1000 <= value < 1100:
+        return "ferry"
+    return None
+
+
 def gtfs_seconds(value: str) -> int:
     h, m, s = (int(part) for part in value.strip().split(":"))
     return h * 3600 + m * 60 + s
@@ -138,8 +155,11 @@ def build_days(zip_bytes: bytes, days: list[date], source: str) -> dict[date, di
         stop_index[row["stop_id"]] = len(stops)
         stops.append([row["stop_id"], row["stop_name"].strip(), round(lat, 6), round(lon, 6), row.get("stop_code") or None])
 
-    routes = {row["route_id"]: (row.get("route_short_name") or row.get("route_long_name") or row["route_id"]).strip()
-              for row in _reader(archive, "routes.txt")}
+    routes: dict[str, str] = {}
+    route_modes: dict[str, str | None] = {}
+    for row in _reader(archive, "routes.txt"):
+        routes[row["route_id"]] = (row.get("route_short_name") or row.get("route_long_name") or row["route_id"]).strip()
+        route_modes[row["route_id"]] = route_mode(row.get("route_type"))
 
     trip_days: dict[str, set[date]] = {}
     trip_info: dict[str, list] = {}
@@ -152,6 +172,7 @@ def build_days(zip_bytes: bytes, days: list[date], source: str) -> dict[date, di
                 routes.get(row["route_id"], row["route_id"]),
                 (row.get("trip_headsign") or "").strip() or None,
                 1 if wheelchair == "1" else 0 if wheelchair == "2" else None,
+                route_modes.get(row["route_id"]),
             ]
 
     stop_times: dict[str, list[tuple[int, int, int, int, int]]] = defaultdict(list)

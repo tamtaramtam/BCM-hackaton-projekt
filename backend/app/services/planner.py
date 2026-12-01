@@ -9,7 +9,7 @@ Algorytm zachłanny i deterministyczny:
 Zasady uczciwości:
 - dane wydarzenia są ze źródła; jeśli źródło nie podaje końca, planer przyjmuje SZACOWANY czas pobytu
   (``end_time_estimated = true``) — to założenie planu, nie dana wydarzenia,
-- przy deszczu (prognoza) wydarzenia nie-pod-dachem zastępujemy alternatywą pod dachem.
+- przy deszczu lub śniegu (prognoza) wydarzenia nie-pod-dachem zastępujemy alternatywą pod dachem.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ from app.models.attraction import Attraction
 from app.models.event import AudienceTag, Event, EventType
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
+from app.services.profile_mapping import ProfileEffects, discount_note, route_mode_bonus, score_and_reasons
 from app.services.weather import DayForecast
 from app.transit.router import RouteOptions, hhmm, plan_route, walk_meters
 from app.transit.store import TransitDay
@@ -81,6 +82,7 @@ class PlanRequest:
     keep_event_ids: list[str] = field(default_factory=list)
     weather_aware: bool = True
     max_items: int = DEFAULT_MAX_ITEMS
+    profile: ProfileEffects = field(default_factory=ProfileEffects)
 
 
 @dataclass
@@ -202,7 +204,7 @@ def attraction_candidates(attractions: list[Attraction], req: PlanRequest, appli
             continue
         if applied.free_only and a.is_free is not True:
             continue
-        if req.accessible_only and a.wheelchair not in ("yes", "limited"):
+        if (req.accessible_only or req.profile.accessible_places_only) and a.wheelchair not in ("yes", "limited"):
             continue
         if req.q and req.q.lower() not in f"{a.name} {a.kind_label}".lower():
             continue
@@ -305,6 +307,7 @@ def _route(transit: TransitDay | None, a: tuple[float, float], b: tuple[float, f
         "transfers": 0,
         "walk_meters": meters,
         "lines": [],
+        "modes": [],
         "legs": [leg],
     }
 
@@ -335,8 +338,8 @@ def _try_place(c: Candidate, now_s: int, here: tuple[float, float], here_name: s
     if end > end_limit_s:
         return None
     if forecast and forecast.available and c.indoor is not True:
-        if forecast.rainy_between(time(start // 3600 % 24, start % 3600 // 60), time(min(23, end // 3600), end % 3600 // 60)):
-            return None  # plan B: przy deszczu tylko pod dachem
+        if forecast.bad_weather_between(time(start // 3600 % 24, start % 3600 // 60), time(min(23, end // 3600), end % 3600 // 60)):
+            return None  # plan B: przy deszczu lub śniegu tylko pod dachem
     return Placed(c, start, end, route)
 
 
@@ -357,6 +360,9 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
         score += 60
     if p.candidate.attraction:
         score += ATTRACTION_PENALTY
+    kind = p.candidate.attraction.kind if p.candidate.attraction else None
+    score += score_and_reasons(p.candidate.event, kind, req.profile)[0]
+    score += route_mode_bonus(p.route, req.profile)
     return score
 
 
@@ -433,6 +439,9 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
             "indoor": p.candidate.indoor,
             "indoor_basis": p.candidate.indoor_basis,
             "alternatives": alternatives,
+            "match_reasons": score_and_reasons(
+                p.candidate.event, p.candidate.attraction.kind if p.candidate.attraction else None, req.profile
+            )[1] + _fixed_reasons(p.candidate),
         }
         if p.candidate.attraction:
             a = p.candidate.attraction
@@ -459,9 +468,15 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     if unknown_cost:
         warnings.append(f"{unknown_cost} punkt(y) bez ceny w źródle — sprawdź pod linkiem")
     if req.weather_aware and (not forecast or not forecast.available):
-        warnings.append("Brak prognozy pogody — plan B na deszcz nieaktywny")
+        warnings.append("Brak prognozy pogody — plan B (deszcz, śnieg) nieaktywny")
     if not placed:
         warnings.append("Nie znaleziono wydarzeń pasujących do kryteriów — spróbuj szerszego okna godzin lub budżetu")
+    warnings.extend(req.profile.notes)
+    if any((_price(p.candidate.event) or 0) > 0 or _price(p.candidate.event) is None for p in placed):
+        if note := discount_note(req.profile):
+            warnings.append(note)
+    if req.profile.wheelchair and any(not p.candidate.event.accessibility_notes for p in placed):
+        warnings.append("Profil: wózek — przy części punktów źródło nie opisuje dostępności, sprawdź pod linkiem")
 
     return {
         "date": req.day.isoformat(),
@@ -480,6 +495,7 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
         "weather": forecast.to_dict() if forecast else None,
         "warnings": warnings,
         "summary": _summary(req, placed),
+        "applied_profile": req.profile.applied(),
     }
 
 
@@ -508,12 +524,32 @@ def _alternatives(p: Placed, candidates: list[Candidate], used: set[str], weathe
 def _summary(req: PlanRequest, placed: list[Placed]) -> str:
     if not placed:
         return "Nie udało się ułożyć planu dla podanych kryteriów."
+    if req.profile.simple_language:
+        # Prosty język: krótkie zdania, jedno na punkt
+        lines = [f"{hhmm(p.start_s)} — {p.candidate.event.title}." for p in placed]
+        return f"Twój plan na {req.day:%d.%m}. " + " ".join(lines)
     parts = []
+    vehicle = {"tram": "tramwajem", "bus": "autobusem"}
     for p in placed:
         route = p.route or {}
-        how = f"linią {', '.join(route['lines'])}" if route.get("lines") else "pieszo"
+        if route.get("lines"):
+            modes = {m for m in route.get("modes", []) if m}
+            word = vehicle[modes.pop()] if len(modes) == 1 and next(iter(modes)) in vehicle else "linią"
+            how = f"{word} {', '.join(route['lines'])}"
+        else:
+            how = "pieszo"
         parts.append(f"o {hhmm(p.start_s)} „{p.candidate.event.title}” ({how})")
     return f"Plan na {req.day:%d.%m}: " + "; ".join(parts) + "."
+
+
+def _fixed_reasons(c: Candidate) -> list[str]:
+    """Powody niezależne od profilu, ze źródła: wstęp wolny, dostępność wg OSM."""
+    reasons = []
+    if c.event.price.is_free:
+        reasons.append("wstęp wolny (wg źródła)")
+    if c.attraction and c.attraction.wheelchair in ("yes", "limited"):
+        reasons.append("dostępne dla wózków (wg OpenStreetMap)")
+    return reasons
 
 
 def parse_hhmm(value: str | time | None, default: time) -> time:

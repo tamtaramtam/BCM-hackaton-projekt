@@ -15,5 +15,5 @@ def weather(
     lat: float = GDANSK[0],
     lon: float = GDANSK[1],
 ) -> dict[str, object]:
-    """Prognoza godzinowa + okresy deszczu (dla planu B). ``available=false`` gdy brak klucza / dnia."""
+    """Prognoza godzinowa + okresy deszczu i śniegu (dla planu B). ``available=false`` gdy brak klucza / dnia."""
     return get_forecast(date_ or datetime.now(WARSAW).date(), lat, lon).to_dict()
