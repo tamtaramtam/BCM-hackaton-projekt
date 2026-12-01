@@ -152,6 +152,24 @@ def test_exclude_and_keep_for_replacement():
     assert dropped not in [i["event"]["id"] for i in second["items"] if i["kind"] == "event"]
 
 
+def test_kept_evening_event_leaves_room_for_earlier_items():
+    evening = next(e for e in EVENTS if e.title == "Drogi koncert wieczorem")
+    plan = plan_day(EVENTS, request(time_from=time(14), time_to=time(22), keep_event_ids=[str(evening.id)]),
+                    None, None)
+    events = [i for i in plan["items"] if i["kind"] == "event"]
+    assert titles(plan)[-1] == "Drogi koncert wieczorem"
+    assert len(events) >= 2 and all(i["start"] < "19:00" for i in events[:-1])
+    assert all(a["end"] <= b["start"] for a, b in zip(events, events[1:]))
+    assert not any(w.startswith("Nie zmieściło się") for w in plan["warnings"])
+
+
+def test_kept_event_that_cannot_fit_is_reported():
+    morning = next(e for e in EVENTS if e.title == "Spektakl rano")
+    plan = plan_day(EVENTS, request(time_from=time(14), keep_event_ids=[str(morning.id)]), None, None)
+    assert "Spektakl rano" not in titles(plan)
+    assert "Nie zmieściło się w planie: Spektakl rano" in plan["warnings"]
+
+
 def test_empty_plan_explains_why():
     plan = plan_day(EVENTS, request(time_from=time(23), time_to=time(23, 30)), None, None)
     assert plan["items"] == [] and plan["warnings"]

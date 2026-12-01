@@ -366,6 +366,41 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
     return score
 
 
+def _pick(options: list[Placed], now_s: int, req: PlanRequest, next_fixed_s: int | None = None) -> Placed | None:
+    """Najlepsza opcja; miejsce stałe tylko wtedy, gdy nie zabiera czasu najbliższemu wydarzeniu."""
+    next_event = min((p.start_s for p in options if not p.candidate.attraction), default=None)
+    if next_fixed_s is not None:
+        next_event = next_fixed_s if next_event is None else min(next_event, next_fixed_s)
+    allowed = [
+        p for p in options
+        if not p.candidate.attraction or next_event is None or p.end_s + BREAK_MIN * 60 <= next_event
+    ] or [p for p in options if not p.candidate.attraction]
+    return min(allowed, key=lambda p: (_score(p, now_s, req), p.start_s)) if allowed else None
+
+
+def _fill_before_kept(kept: Placed, options: list[Placed], kept_ids: set[str], candidates: list[Candidate],
+                      used: set[str], placed_count: int, transit: TransitDay | None, req: PlanRequest,
+                      applied: Applied, end_limit_s: int, budget_left: float | None,
+                      weather: DayForecast | None) -> Placed:
+    """Wypełniacz przed najwcześniejszym zachowanym punktem albo sam ten punkt, gdy nic się nie mieści."""
+    remaining_kept = [c for c in candidates if str(c.event.id) in kept_ids and str(c.event.id) not in used]
+    if placed_count + len(remaining_kept) >= applied.max_items:
+        return kept  # brak wolnych miejsc — wypełniacz wypchnąłby zachowany punkt
+    kept_cost = sum(_price(c.event) or 0 for c in remaining_kept)
+    fillers = []
+    for p in options:
+        if str(p.candidate.event.id) in kept_ids or p.end_s + BREAK_MIN * 60 > kept.start_s:
+            continue
+        if budget_left is not None and (_price(p.candidate.event) or 0) + kept_cost > budget_left:
+            continue
+        loc = p.candidate.event.location
+        after = _try_place(kept.candidate, p.end_s + BREAK_MIN * 60, (loc.latitude, loc.longitude),
+                           loc.name or p.candidate.event.title, transit, req, applied, end_limit_s, None, weather)
+        if after is not None and after.start_s <= kept.start_s:
+            fillers.append(p)
+    return _pick(fillers, kept.route["depart_s"] if kept.route else kept.start_s, req, kept.start_s) or kept
+
+
 def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
              forecast: DayForecast | None, attractions: list[Attraction] | None = None) -> dict[str, Any]:
     applied = apply_modifiers(req)
@@ -379,6 +414,7 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     budget_left = req.budget
     placed: list[Placed] = []
     used: set[str] = set()
+    kept_ids = {str(i) for i in req.keep_event_ids}
 
     while len(placed) < applied.max_items:
         options = []
@@ -390,13 +426,13 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
                 options.append(p)
         if not options:
             break
-        # Miejsce stałe tylko wtedy, gdy nie zabiera czasu najbliższemu możliwemu wydarzeniu
-        next_event = min((p.start_s for p in options if not p.candidate.attraction), default=None)
-        allowed = [
-            p for p in options
-            if not p.candidate.attraction or next_event is None or p.end_s + BREAK_MIN * 60 <= next_event
-        ] or [p for p in options if not p.candidate.attraction]
-        best = min(allowed, key=lambda p: (_score(p, now, req), p.start_s))
+        kept_options = [p for p in options if str(p.candidate.event.id) in kept_ids]
+        if kept_options:
+            # Punkt zachowany przez użytkownika: przed nim tylko to, co zdąży się skończyć i dojechać
+            best = _fill_before_kept(min(kept_options, key=lambda p: p.start_s), options, kept_ids, candidates,
+                                     used, len(placed), transit, req, applied, end_limit, budget_left, weather)
+        else:
+            best = _pick(options, now, req)
         if best.route and not best.candidate.flexible and best.start_s - best.route["arrive_s"] > BREAK_MIN * 60:
             # Długie czekanie na miejscu -> wyjdź później (przerwa w punkcie wyjścia, nie na przystanku)
             later = max(now, best.start_s - BUFFER_MIN * 60 - (best.route["duration_min"] + 15) * 60)
@@ -469,6 +505,10 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
         warnings.append(f"{unknown_cost} punkt(y) bez ceny w źródle — sprawdź pod linkiem")
     if req.weather_aware and (not forecast or not forecast.available):
         warnings.append("Brak prognozy pogody — plan B (deszcz, śnieg) nieaktywny")
+    titles_by_id = {str(e.id): e.title for e in events} | {str(c.event.id): c.event.title for c in candidates}
+    for kept_id in req.keep_event_ids:
+        if str(kept_id) not in used:
+            warnings.append(f"Nie zmieściło się w planie: {titles_by_id.get(str(kept_id), 'brak danych')}")
     if not placed:
         warnings.append("Nie znaleziono wydarzeń pasujących do kryteriów — spróbuj szerszego okna godzin lub budżetu")
     warnings.extend(req.profile.notes)
