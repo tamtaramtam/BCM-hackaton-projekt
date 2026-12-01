@@ -107,6 +107,14 @@ def test_range_has_matching_dates(client):
     assert starts == sorted(starts)
 
 
+def test_returns_all_events_by_default_and_pages_on_request(client):
+    params = {"date": "2026-12-01", "date_to": "2026-12-31"}
+    data = client.get("/api/events", params=params).json()
+    assert data["count"] == data["total"] and data["limit"] is None
+    page = client.get("/api/events", params={**params, "limit": 2, "offset": 1}).json()
+    assert page["count"] == 2 and [e["id"] for e in page["events"]] == [e["id"] for e in data["events"][1:3]]
+
+
 def test_ongoing_events_get_date_label(client):
     data = client.get("/api/events", params={"date": "2026-12-11"}).json()
     festival = next(e for e in data["events"] if e["title"] == "Actus Humanus Nativitas 2026")  # 9–13.12

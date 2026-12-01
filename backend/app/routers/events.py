@@ -56,7 +56,7 @@ def list_events(
     q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
     accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
     strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
-    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+    limit: Annotated[int | None, Query(ge=1, description="Domyślnie wszystkie; podaj, jeśli chcesz stronicować")] = None,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, object]:
     """Wydarzenia na dany dzień / zakres z filtrami pod pytanie "co mogę dziś zrobić?".
@@ -86,7 +86,7 @@ def list_events(
         strict=strict,
     )
     found = search_events(repo.list_active(), filters)
-    page = found[offset : offset + limit]
+    page = found[offset : offset + limit] if limit else found[offset:]
     return {
         "date": day.isoformat(),
         "date_to": end.isoformat(),
