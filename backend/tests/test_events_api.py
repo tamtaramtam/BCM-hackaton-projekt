@@ -149,6 +149,17 @@ def test_city_default_and_validation(client):
     assert client.get("/api/events", params={"date": "2026-12-01", "date_to": "2027-03-01"}).status_code == 422
 
 
+def test_local_file_repository_uses_latest_file_per_source(tmp_path):
+    from app.services.event_repository import LocalFileEventRepository
+
+    events = [e.model_dump(mode="json") for e in scraped_events() if e.source_name == "Gdańsk Bay Tech"]
+    (tmp_path / "gbt_20261201_100000.json").write_text(json.dumps({"events": events[:1]}), encoding="utf-8")
+    (tmp_path / "gbt_20261201_120000.json").write_text(json.dumps({"events": events}), encoding="utf-8")
+    loaded = LocalFileEventRepository(tmp_path).list_active()
+    assert len(loaded) == len(events)  # tylko nowszy plik
+    assert loaded[0].id == LocalFileEventRepository(tmp_path).list_active()[0].id  # stabilne id
+
+
 def test_no_database_configured_returns_503(monkeypatch):
     from app.services import event_repository
 

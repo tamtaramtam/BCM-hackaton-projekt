@@ -5,7 +5,10 @@ Czyta kluczem anon — RLS pozwala tylko na SELECT, więc API nie może nic zeps
 
 from __future__ import annotations
 
+import json
+import uuid
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from app.config import get_settings
@@ -103,6 +106,44 @@ def _anon_client() -> Any:
     return create_client(settings.supabase_url, settings.supabase_anon_key)
 
 
-def get_event_repository() -> SupabaseEventRepository:
+class LocalFileEventRepository:
+    """Tylko do lokalnych testów: najnowszy plik z backend/scrape_output/ dla każdego źródła.
+
+    Pliki tworzy ``python -m app.scrapers.preview``. Włączane przez EVENTS_DATA_SOURCE=local.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+
+    def latest_files(self) -> list[Path]:
+        latest: dict[str, Path] = {}
+        for path in sorted(self.directory.glob("*_*.json")):
+            source_id = path.stem.rsplit("_", 2)[0]
+            latest[source_id] = path  # sortowanie po nazwie = po dacie w nazwie
+        return list(latest.values())
+
+    def list_active(self) -> list[Event]:
+        from app.scrapers.event_scraper import ScrapedEvent
+        from app.services.event_store import event_to_row
+
+        events: list[Event] = []
+        for path in self.latest_files():
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            for item in payload.get("events", []):
+                scraped = ScrapedEvent.model_validate(item)
+                row = event_to_row(scraped, seen_at="")
+                key = f"{row['source_name']}|{row['external_id']}"
+                row["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, key))
+                events.append(row_to_event(row))
+        return events
+
+
+def get_event_repository() -> SupabaseEventRepository | LocalFileEventRepository:
     """Zależność FastAPI — w testach podmieniana przez app.dependency_overrides."""
+    settings = get_settings()
+    if settings.events_data_source == "local":
+        directory = Path(__file__).resolve().parents[2] / "scrape_output"
+        if not directory.exists():
+            raise RuntimeError("Brak backend/scrape_output/ — uruchom: python -m app.scrapers.preview")
+        return LocalFileEventRepository(directory)
     return SupabaseEventRepository(_anon_client())

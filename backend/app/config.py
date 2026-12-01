@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
 
+    # Skąd GET /api/events bierze dane: "supabase" (domyślnie) albo "local"
+    # (najnowsze pliki z backend/scrape_output/ — tylko do testów na własnym komputerze).
+    events_data_source: str = "supabase"
+
     # Wymagany do zapisu scraperów do bazy (params.admin_token), gdy ustawiony.
     admin_token: str = ""
 
