@@ -89,7 +89,8 @@ Dostępne scrapery na start:
 - `http_preview` — podgląd dowolnego URL (status, tytuł, linki, wycinek)
 
 Scrapery prawdziwych źródeł (zapis do tabeli `events`):
-- `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych
+- `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych; brakujący adres / godzinę / cenę uzupełnia z JSON-LD strony wydarzenia (Meetup, Luma, PG…), tylko gdy data i miasto się zgadzają (`{"enrich": false}` wyłącza)
+- `link_preview` — podgląd dowolnego linku (`{"url": "https://..."}`): JSON-LD `Event` → Open Graph → `<title>`/`<meta description>`. Daty, godziny, adresy i ceny tylko z JSON-LD; sprawdza `robots.txt`
 - `gak` — Gdański Archipelag Kultury (`gak.gda.pl/kalendarz-wydarzen`), listing + strony szczegółów (godzina, wstęp, adres, **dostępność**)
 - `nck` — Nadbałtyckie Centrum Kultury (`nck.org.pl/pl/kalendarium`), listing + strony szczegółów (termin, wstęp, **udogodnienia**: pętla indukcyjna, PJM, parter), tylko wydarzenia w Gdańsku
 - `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; zapisujemy **tylko fakty + link** (bez opisów i zdjęć — to utwory portalu). Regulamin Portalu nie zabrania pobierania, `robots.txt` pozwala na `/imprezy/`, brak zastrzeżenia TDM
