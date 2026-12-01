@@ -1,0 +1,100 @@
+import type { Event } from '../../types/event'
+
+export function formatPrice(event: Event): string {
+  if (event.price.is_free) return 'Wstęp wolny'
+  if (event.price.missing || event.price.amount_min == null) return 'Cena: brak danych'
+  if (
+    event.price.amount_max != null &&
+    event.price.amount_max !== event.price.amount_min
+  ) {
+    return `${event.price.amount_min}–${event.price.amount_max} zł`
+  }
+  return `${event.price.amount_min} zł`
+}
+
+function shortDate(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const [y, m, d] = iso.split('-')
+  if (!y || !m || !d) return iso
+  return `${d}.${m}`
+}
+
+function timePart(value: string | null | undefined): string | null {
+  return value ? String(value).slice(0, 5) : null
+}
+
+/** Data pokazywana na kafelku: dzień z zapytania, nie „od kiedy wystawa wisi w źródle”. */
+export function formatWhen(event: Event, focusDate?: string): string {
+  const focus =
+    event.matching_dates?.[0] ?? focusDate ?? event.start_date ?? null
+  const focusLabel = shortDate(focus) ?? 'brak daty'
+  const precision = event.schedule_precision ?? 'exact'
+  const startedEarlier =
+    Boolean(focus && event.start_date && event.start_date < focus)
+
+  if (event.all_day) {
+    return startedEarlier && event.end_date
+      ? `${focusLabel} · cały dzień · do ${shortDate(event.end_date)}`
+      : `${focusLabel} · cały dzień`
+  }
+
+  const startTime = timePart(event.start_time)
+  const endTime = timePart(event.end_time)
+  const clock =
+    startTime && endTime
+      ? `${startTime}–${endTime}`
+      : startTime
+        ? startTime
+        : null
+
+  if (precision === 'range' || (precision === 'weekly' && startedEarlier)) {
+    const until = shortDate(event.end_date)
+    if (startedEarlier && until) {
+      return clock
+        ? `${focusLabel} · ${clock} · trwa do ${until}`
+        : `${focusLabel} · trwa do ${until}`
+    }
+    if (until && event.start_date && event.end_date && event.start_date !== event.end_date) {
+      return clock
+        ? `${focusLabel} · ${clock} · do ${until}`
+        : `${focusLabel} · do ${until}`
+    }
+  }
+
+  if (clock) return `${focusLabel} · ${clock}`
+  return focusLabel
+}
+
+export function formatWhenDetailed(event: Event, focusDate?: string): string {
+  const focus =
+    event.matching_dates?.[0] ?? focusDate ?? event.start_date ?? null
+  const base = formatWhen(event, focusDate)
+  if (
+    event.schedule_precision === 'range' &&
+    focus &&
+    event.start_date &&
+    event.start_date < focus
+  ) {
+    return `${base} (w źródle od ${shortDate(event.start_date)})`
+  }
+  return base
+}
+
+export function formatPlace(event: Event): string {
+  return (
+    event.location.district ??
+    event.location.name ??
+    event.location.address ??
+    'brak miejsca'
+  )
+}
+
+export function formatPlaceFull(event: Event): string {
+  const parts = [
+    event.location.name,
+    event.location.address,
+    event.location.district,
+    event.location.city,
+  ].filter(Boolean)
+  return parts.length > 0 ? parts.join(', ') : 'brak danych o miejscu'
+}

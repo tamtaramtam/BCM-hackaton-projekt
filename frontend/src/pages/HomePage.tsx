@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Layout } from '../components/Layout'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { AiChatPanel } from '../components/workspace/AiChatPanel'
 import { EventsPanel } from '../components/workspace/EventsPanel'
-import { DEMO_EVENTS } from '../data/demoEvents'
-import { INTEREST_LABELS } from '../types/labels'
-import type { Interest, SearchArea } from '../types/user'
-import { eventIsInSearchArea } from '../lib/eventDistance'
+import { resetOnboarding, loadOnboarding, saveOnboarding } from '../lib/onboarding'
 import { loadGuestProfile, saveGuestProfile } from '../lib/profileCookie'
-import { loadOnboarding, saveOnboarding } from '../lib/onboarding'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import type { Event } from '../types/event'
+import { INTEREST_LABELS } from '../types/labels'
+import type { Interest, SearchArea } from '../types/user'
 
 function isInterest(value: unknown): value is Interest {
   return (
@@ -26,9 +25,11 @@ function asCoordinate(value: unknown): number | null {
 export function HomePage() {
   const { user, loading: authLoading } = useAuth()
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
-  const [selectedId, setSelectedId] = useState<string | null>(DEMO_EVENTS[0]?.id ?? null)
+  const [onboardingKey, setOnboardingKey] = useState(0)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<'events' | 'chat'>('events')
   const [profile, setProfile] = useState(loadGuestProfile)
+  const [mapEvents, setMapEvents] = useState<Event[]>([])
   const [profileLoadedFor, setProfileLoadedFor] = useState<string | null>(null)
   const [mapSaveError, setMapSaveError] = useState<string | null>(null)
 
@@ -160,42 +161,33 @@ export function HomePage() {
     }
   }, [authLoading, user])
 
-  const pricedEvents = useMemo(
-    () =>
-      profile.preferences.include_paid_events
-        ? DEMO_EVENTS
-        : DEMO_EVENTS.filter((event) => event.price.is_free === true),
-    [profile.preferences.include_paid_events],
-  )
-  const filteredEvents = useMemo(
-    () => pricedEvents.filter((event) => eventIsInSearchArea(event, profile.search_area)),
-    [pricedEvents, profile.search_area],
-  )
-  const eventsWithoutLocation =
-    profile.search_area.latitude === null || profile.search_area.longitude === null
-      ? 0
-      : pricedEvents.filter(
-          (event) =>
-            event.location.latitude == null || event.location.longitude == null,
-        ).length
-
-  const visibleSelectedId = filteredEvents.some((event) => event.id === selectedId)
+  const visibleSelectedId = mapEvents.some((event) => event.id === selectedId)
     ? selectedId
-    : filteredEvents[0]?.id ?? null
+    : null
+  const eventsWithoutLocation = mapEvents.filter(
+    (event) => event.location.latitude == null || event.location.longitude == null,
+  ).length
+
+  function replaySurvey() {
+    resetOnboarding()
+    setOnboardingKey((key) => key + 1)
+    setShowOnboarding(true)
+  }
 
   return (
-    <Layout fillViewport>
+    <Layout fillViewport onReplaySurvey={replaySurvey}>
       {showOnboarding &&
         !authLoading &&
         (!user || profileLoadedFor === user.id) && (
-        <OnboardingFlow
-          initialProfile={profile}
-          onFinished={() => {
-            setProfile(loadGuestProfile())
-            setShowOnboarding(false)
-          }}
-        />
-      )}
+          <OnboardingFlow
+            key={onboardingKey}
+            initialProfile={profile}
+            onFinished={() => {
+              setProfile(loadGuestProfile())
+              setShowOnboarding(false)
+            }}
+          />
+        )}
 
       <main className="workspace workspace--no-map">
         <div className="workspace__mobile-tabs" role="tablist" aria-label="Widoki">
@@ -221,16 +213,18 @@ export function HomePage() {
 
         <div className={`workspace__col workspace__col--events is-${mobileTab}`}>
           <EventsPanel
-            events={filteredEvents}
             selectedId={visibleSelectedId}
             onSelect={setSelectedId}
+            searchArea={profile.search_area}
+            includePaidEvents={profile.preferences.include_paid_events}
+            onEventsChange={setMapEvents}
           />
         </div>
 
         <div className={`workspace__col workspace__col--chat is-${mobileTab}`}>
           <AiChatPanel
             area={profile.search_area}
-            events={filteredEvents}
+            events={mapEvents}
             eventsWithoutLocation={eventsWithoutLocation}
             mapSaveError={mapSaveError}
             onRadiusChange={(radiusKm) => {

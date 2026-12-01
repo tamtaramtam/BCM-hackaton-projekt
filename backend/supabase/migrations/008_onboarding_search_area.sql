@@ -1,3 +1,4 @@
+-- New onboarding preferences, search radius, and location fields.
 alter type public.interest add value if not exists 'literatura';
 alter type public.interest add value if not exists 'kino';
 alter type public.interest add value if not exists 'taniec';

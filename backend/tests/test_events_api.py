@@ -81,7 +81,7 @@ def test_roundtrip_keeps_source_facts():
     salon = next(e for t, e in events.items() if t.startswith("263. Krakowski Salon"))
     assert salon.accessibility_notes.startswith("Udogodnienia: pętla indukcyjna")
     assert str(salon.start_time) == "11:00:00" and salon.price.is_free is True
-    assert salon.location.address is None
+    assert salon.location.address == "ul. Korzenna 33/35, 80-851 Gdańsk"
 
 
 def test_single_day(client):
@@ -105,6 +105,25 @@ def test_range_has_matching_dates(client):
     assert tworzymy["matching_dates"] == ["2026-12-01", "2026-12-08", "2026-12-15"]
     starts = [e["matching_dates"][0] for e in data["events"]]
     assert starts == sorted(starts)
+
+
+def test_returns_all_events_by_default_and_pages_on_request(client):
+    params = {"date": "2026-12-01", "date_to": "2026-12-31"}
+    data = client.get("/api/events", params=params).json()
+    assert data["count"] == data["total"] and data["limit"] is None
+    page = client.get("/api/events", params={**params, "limit": 2, "offset": 1}).json()
+    # id w FakeRepository są losowane przy każdym zapytaniu — porównujemy tytuły
+    assert page["count"] == 2 and [e["title"] for e in page["events"]] == [e["title"] for e in data["events"][1:3]]
+
+
+def test_ongoing_events_get_date_label(client):
+    data = client.get("/api/events", params={"date": "2026-12-11"}).json()
+    festival = next(e for e in data["events"] if e["title"] == "Actus Humanus Nativitas 2026")  # 9–13.12
+    assert festival["ongoing"] is True and festival["next_date"] == "2026-12-11"
+    assert festival["date_label"] == "trwa do 13.12.2026"
+    single = client.get("/api/events", params={"date": "2026-12-05"}).json()["events"]
+    warsztaty = next(e for e in single if e["title"] == "Warsztaty mikołajkowe")
+    assert warsztaty["ongoing"] is False and warsztaty["date_label"] == "05.12.2026"
 
 
 def test_time_window_keeps_unknown_time_unless_strict(client):
@@ -189,6 +208,41 @@ def test_range_without_weekdays_is_marked_and_dropped_when_strict():
     day = dict(date_from=date(2026, 12, 1), date_to=date(2026, 12, 1))
     assert matches(exhibition, EventFilters(**day)) == [date(2026, 12, 1)]  # wernisaż nie zawęża zakresu
     assert matches(exhibition, EventFilters(**day, strict=True)) is None
+
+
+def test_search_radius_excludes_distant_or_unlocated_events():
+    from app.services.event_query import EventFilters, matches
+
+    center = dict(latitude=54.35, longitude=18.65)
+    nearby = _cycle(location={**center, "latitude": 54.355})
+    distant = _cycle(location={**center, "latitude": 54.40})
+    unlocated = _cycle()
+    filters = EventFilters(
+        date_from=date(2026, 12, 1),
+        date_to=date(2026, 12, 1),
+        latitude=center["latitude"],
+        longitude=center["longitude"],
+        radius_km=1,
+    )
+
+    assert matches(nearby, filters) == [date(2026, 12, 1)]
+    assert matches(distant, filters) is None
+    assert matches(unlocated, filters) is None
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"latitude": 54.35, "longitude": 18.65},
+        {"latitude": 54.35, "radius_km": 5},
+        {"longitude": 18.65, "radius_km": 5},
+    ],
+)
+def test_search_radius_requires_all_location_parameters(client, params):
+    response = client.get("/api/events", params=params)
+
+    assert response.status_code == 422
+    assert "muszą być podane razem" in response.json()["detail"]
 
 
 def test_local_file_repository_uses_latest_file_per_source(tmp_path):

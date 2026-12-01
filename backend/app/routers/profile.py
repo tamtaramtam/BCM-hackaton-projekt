@@ -59,12 +59,12 @@ def profile_schema() -> dict[str, object]:
 
 
 @router.post("/geocode")
-def geocode_location(payload: GeocodeRequest) -> dict[str, float]:
+async def geocode_location(payload: GeocodeRequest) -> dict[str, float]:
     if payload.district not in GDANSK_DISTRICTS:
         raise HTTPException(status_code=422, detail="Wybierz dzielnicę Gdańska z listy.")
 
     try:
-        return geocode_gdansk_location(payload.district, payload.street)
+        return await geocode_gdansk_location(payload.district, payload.street)
     except GeocoderNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except GeocoderError as error:

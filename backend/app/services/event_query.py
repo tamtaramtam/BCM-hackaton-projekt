@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, time, timedelta
+from math import atan2, cos, radians, sin, sqrt
 from typing import Any, Protocol
 
 from app.models.event import AudienceTag, Event, EventType
@@ -32,6 +33,9 @@ class EventFilters:
     q: str | None = None
     accessible_only: bool = False
     strict: bool = False
+    latitude: float | None = None
+    longitude: float | None = None
+    radius_km: float | None = None
 
 
 class EventRepository(Protocol):
@@ -125,6 +129,27 @@ def _price_ok(event: Event, f: EventFilters) -> bool:
     return not f.strict  # cena nieznana
 
 
+def _location_ok(event: Event, f: EventFilters) -> bool:
+    if f.latitude is None or f.longitude is None or f.radius_km is None:
+        return True
+
+    latitude = event.location.latitude
+    longitude = event.location.longitude
+    if latitude is None or longitude is None:
+        return False
+
+    latitude_delta = radians(latitude - f.latitude)
+    longitude_delta = radians(longitude - f.longitude)
+    haversine = (
+        sin(latitude_delta / 2) ** 2
+        + cos(radians(f.latitude))
+        * cos(radians(latitude))
+        * sin(longitude_delta / 2) ** 2
+    )
+    distance_km = 6371 * 2 * atan2(sqrt(haversine), sqrt(1 - haversine))
+    return distance_km <= f.radius_km
+
+
 def _text_ok(event: Event, q: str) -> bool:
     haystack = " ".join(
         filter(
@@ -165,17 +190,27 @@ def matches(event: Event, f: EventFilters) -> list[date] | None:
         return None
     if f.q and not _text_ok(event, f.q):
         return None
-    if not _price_ok(event, f) or not _time_ok(event, days, f):
+    if not _price_ok(event, f) or not _time_ok(event, days, f) or not _location_ok(event, f):
         return None
     return days
 
 
-def search_events(events: list[Event], f: EventFilters) -> list[tuple[Event, list[date]]]:
+def search_events(
+    events: list[Event],
+    f: EventFilters,
+    *,
+    sort: str = "date_asc",
+) -> list[tuple[Event, list[date]]]:
     found = [(e, days) for e in events if (days := matches(e, f)) is not None]
+    descending = sort == "date_desc"
 
     def sort_key(item: tuple[Event, list[date]]) -> tuple[Any, ...]:
         event, days = item
         start = _event_times(event, days)[0][0]
-        return (days[0], start is None, start or time(0, 0), event.title.lower())
+        day_key = days[0].toordinal()
+        if descending:
+            day_key = -day_key
+        # W obrębie dnia: najpierw z godziną (rosnąco), potem bez godziny, potem tytuł.
+        return (day_key, start is None, start or time(0, 0), event.title.lower())
 
     return sorted(found, key=sort_key)

@@ -159,7 +159,7 @@ export function RangeMap({
           />
         </label>
         <p className="range-map__hint" title={locationLabel}>
-          {locationLabel} · {events.length} wydarzeń w zasięgu
+          {locationLabel} · {events.length} wydarzeń na stronie w zasięgu
           {eventsWithoutLocation > 0
             ? ` · pominięto ${eventsWithoutLocation} bez lokalizacji`
             : ''}

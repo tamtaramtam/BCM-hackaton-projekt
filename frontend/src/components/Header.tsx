@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext'
 
 type HeaderProps = {
   simplified?: boolean
+  onReplaySurvey?: () => void
 }
 
-export function Header({ simplified = false }: HeaderProps) {
+export function Header({ simplified = false, onReplaySurvey }: HeaderProps) {
   const { user, loading, openLogin, openRegister, logout } = useAuth()
 
   return (
@@ -27,6 +28,17 @@ export function Header({ simplified = false }: HeaderProps) {
               </NavLink>
               <NavLink to="/lab">Scraper Lab</NavLink>
             </nav>
+          )}
+
+          {onReplaySurvey && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--compact btn--test"
+              onClick={onReplaySurvey}
+              title="Resetuje cookie i otwiera ankietę od nowa"
+            >
+              Test: ankieta
+            </button>
           )}
 
           <div className="auth-actions">

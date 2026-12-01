@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.models.event import AudienceTag, EventType
+from app.models.event import AudienceTag, Event, EventType
 from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS
 from app.scrapers.common import WARSAW
 from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
@@ -22,6 +22,25 @@ def _repository() -> EventRepository:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
+def date_display(event: Event, days: list[date]) -> dict[str, object]:
+    """Data do pokazania w UI zamiast surowego start_date.
+
+    Wydarzenie trwające (np. wystawa od 19.11 do 24.01) ma start_date w przeszłości —
+    to fakt ze źródła, ale w UI powinno być "trwa do 24.01", a nie "19.11".
+    """
+    ongoing = bool(event.start_date and days and event.start_date < days[0])
+    if ongoing and event.end_date:
+        label = f"trwa do {event.end_date:%d.%m.%Y}"
+    elif event.end_date and event.start_date and event.end_date > event.start_date:
+        label = f"{event.start_date:%d.%m} – {event.end_date:%d.%m.%Y}"
+    elif days:
+        label = f"{days[0]:%d.%m.%Y}"
+    else:
+        label = "brak daty"
+    return {"next_date": days[0].isoformat() if days else None, "ongoing": ongoing, "date_label": label}
+
+
+@router.get("/")
 @router.get("")
 def list_events(
     repo: Annotated[EventRepository, Depends(_repository)],
@@ -38,7 +57,17 @@ def list_events(
     q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
     accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
     strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
-    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    latitude: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    longitude: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    radius_km: Annotated[float | None, Query(ge=1, le=25)] = None,
+    sort: Annotated[
+        str,
+        Query(description="Sortowanie: date_asc (domyślnie) albo date_desc"),
+    ] = "date_asc",
+    limit: Annotated[
+        int | None,
+        Query(ge=1, le=500, description="Domyślnie wszystkie; podaj, jeśli chcesz stronicować"),
+    ] = None,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, object]:
     """Wydarzenia na dany dzień / zakres z filtrami pod pytanie "co mogę dziś zrobić?".
@@ -51,6 +80,15 @@ def list_events(
         raise HTTPException(status_code=422, detail="date_to nie może być wcześniej niż date")
     if (end - day) > timedelta(days=MAX_RANGE_DAYS):
         raise HTTPException(status_code=422, detail=f"Zakres maks. {MAX_RANGE_DAYS} dni")
+    if sort not in {"date_asc", "date_desc"}:
+        raise HTTPException(status_code=422, detail="sort musi być date_asc albo date_desc")
+    if any(value is not None for value in (latitude, longitude, radius_km)) and not all(
+        value is not None for value in (latitude, longitude, radius_km)
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="latitude, longitude i radius_km muszą być podane razem",
+        )
 
     filters = EventFilters(
         date_from=day,
@@ -66,9 +104,12 @@ def list_events(
         q=q,
         accessible_only=accessible,
         strict=strict,
+        latitude=latitude,
+        longitude=longitude,
+        radius_km=radius_km,
     )
-    found = search_events(repo.list_active(), filters)
-    page = found[offset : offset + limit]
+    found = search_events(repo.list_active(), filters, sort=sort)
+    page = found[offset : offset + limit] if limit else found[offset:]
     return {
         "date": day.isoformat(),
         "date_to": end.isoformat(),
@@ -76,11 +117,13 @@ def list_events(
         "count": len(page),
         "limit": limit,
         "offset": offset,
+        "sort": sort,
         "events": [
             {
                 **event.model_dump(mode="json"),
                 "matching_dates": [d.isoformat() for d in days],
                 "schedule_precision": schedule_precision(event),
+                **date_display(event, days),
             }
             for event, days in page
         ],
@@ -109,6 +152,10 @@ def events_schema() -> dict[str, object]:
             "app_rating",
             "source_name",
             "source_url",
+            "ticket_url",
+            "registration_url",
+            "all_day",
+            "is_online",
         ],
         "rules": {
             "no_invented_data": True,

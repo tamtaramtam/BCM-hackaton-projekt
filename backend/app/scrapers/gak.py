@@ -273,14 +273,14 @@ class GakScraper(EventScraper):
     source_name = SOURCE_NAME
     description = (
         "Kalendarz gak.gda.pl: listing miesięcy + strony szczegółów (godzina, wstęp, adres, dostępność). "
-        "Params: months_ahead (domyślnie 1), limit, save, admin_token."
+        "Params: months_ahead (domyślnie 2), limit, save, admin_token."
     )
 
     async def fetch_events(
         self, client: PoliteClient, params: dict[str, Any], logs: list[str]
     ) -> list[ScrapedEvent]:
         today = datetime.now(WARSAW).date()
-        months_ahead = int(params.get("months_ahead", 1))
+        months_ahead = int(params.get("months_ahead", 2))
         limit = params.get("limit") if isinstance(params.get("limit"), int) else None
 
         cards: dict[str, dict[str, Any]] = {}

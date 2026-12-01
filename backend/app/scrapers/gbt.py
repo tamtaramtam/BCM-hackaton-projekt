@@ -7,11 +7,13 @@ dlatego zapisujemy to w ``raw`` i niczego z opisu nie wyciągamy na siłę.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.models.event import EventLocation, EventPrice, EventSpecification, EventType
 from app.scrapers.common import PoliteClient, clean_text, split_iso_datetime
 from app.scrapers.event_scraper import EventScraper, ScrapedEvent
+from app.scrapers.link_preview import LinkPreview, RobotsCache, fetch_preview
 
 API_URL = "https://gdanskbaytech.pl/kalendarz/api/events"
 PAGE_SIZE = 100
@@ -44,12 +46,16 @@ def map_gbt_item(item: dict[str, Any]) -> ScrapedEvent | None:
 
     start_date, start_time = split_iso_datetime(item.get("starts_at"))
     end_date, end_time = split_iso_datetime(item.get("ends_at"))
-    if item.get("all_day"):
+    all_day = bool(item.get("all_day"))
+    if all_day:
         start_time = end_time = None
 
     categories = [c for c in item.get("categories") or [] if c]
     event_type = next((CATEGORY_TO_TYPE[c] for c in categories if c in CATEGORY_TO_TYPE), EventType.INNE)
     organizers = [o.get("name") for o in item.get("organizers") or [] if o.get("name")]
+    tags = sorted({*categories, *(item.get("tags") or [])})
+    city_l = city.lower()
+    is_online = True if city_l == "online" or "online" in tags else False if "offline" in tags else None
 
     return ScrapedEvent(
         title=title[:300],
@@ -66,13 +72,16 @@ def map_gbt_item(item: dict[str, Any]) -> ScrapedEvent | None:
         price=EventPrice(**COST_TO_PRICE.get(item.get("cost") or "", {})),
         specification=EventSpecification(
             event_type=event_type,
-            tags=sorted({*categories, *(item.get("tags") or [])}),
+            tags=tags,
         ),
         organizer=", ".join(organizers) or None,
         source_name="Gdańsk Bay Tech",
         source_url=url,
         external_id=str(item.get("id") or url),
         category=categories[0] if categories else None,
+        registration_url=item.get("registration_url") or None,
+        all_day=all_day,
+        is_online=is_online,
         raw=item,
     )
 
@@ -83,7 +92,8 @@ class GdanskBayTechScraper(EventScraper):
     source_name = "Gdańsk Bay Tech"
     description = (
         "Wydarzenia tech/startup z publicznego API gdanskbaytech.pl. Pomija nabory grantowe. "
-        "Params: limit, save, admin_token."
+        "Brakujący adres/godzinę/cenę uzupełnia z JSON-LD strony wydarzenia (Meetup, Luma, PG…). "
+        "Params: limit, enrich (domyślnie true), save, admin_token."
     )
 
     async def fetch_events(
@@ -107,4 +117,68 @@ class GdanskBayTechScraper(EventScraper):
             if not items or offset >= total:
                 break
         logs.append(f"GBT: rekordów {offset}, pominięto {skipped} (nabory / brak danych)")
+
+        if params.get("enrich", True):
+            limit = params.get("limit") if isinstance(params.get("limit"), int) else None
+            await enrich_from_event_pages(client, events[:limit] if limit else events, logs)
         return events
+
+
+def enrich_event(event: ScrapedEvent, preview: LinkPreview) -> list[str]:
+    """Uzupełnia BRAKUJĄCE pola GBT danymi z JSON-LD strony wydarzenia (Meetup, Luma, PG…).
+
+    Tylko JSON-LD (dane strukturalne), tylko puste pola i tylko gdy strona opisuje to samo
+    wydarzenie (ta sama data, to samo miasto). Zwraca listę uzupełnionych pól.
+    """
+    found = preview.event
+    if found is None or found.start_date is None or found.start_date != event.start_date:
+        return []
+    city = event.location.city or ""
+    if found.locality and city and city.lower() not in found.locality.lower():
+        return []  # strona mówi o innym mieście — nie mieszamy danych
+
+    filled: list[str] = []
+    if event.location.address is None and found.street:
+        postal = found.postal_code
+        if not (postal and re.fullmatch(r"\d{2}-\d{3}", postal) and postal not in found.street):
+            postal = None  # kod już jest w ulicy albo pole zawiera coś innego niż kod
+        event.location.address = " ".join(filter(None, [found.street, postal]))
+        filled.append("location.address")
+    if event.location.name is None and found.venue:
+        event.location.name = found.venue
+        filled.append("location.name")
+    if event.start_time is None and found.start_time:
+        event.start_time = found.start_time
+        filled.append("start_time")
+        if event.end_time is None and found.end_time and found.end_date == event.start_date:
+            event.end_time = found.end_time
+            filled.append("end_time")
+    if event.price.missing and (found.price_min is not None or found.is_free):
+        event.price = EventPrice(
+            amount_min=found.price_min,
+            amount_max=found.price_max,
+            is_free=found.is_free,
+            note="cena ze strony wydarzenia",
+        )
+        filled.append("price")
+    if filled and event.raw is not None:
+        event.raw["enriched_from"] = {"url": preview.final_url or preview.url, "source": "json-ld", "fields": filled}
+    return filled
+
+
+async def enrich_from_event_pages(client: PoliteClient, events: list[ScrapedEvent], logs: list[str]) -> None:
+    robots = RobotsCache(client)
+    enriched = blocked = no_jsonld = 0
+    for event in events:
+        if event.location.address is not None and event.start_time is not None and not event.price.missing:
+            continue
+        preview = await fetch_preview(client, str(event.source_url), robots)
+        if preview.blocked_by_robots:
+            blocked += 1
+        elif preview.event is None:
+            no_jsonld += 1
+        elif enrich_event(event, preview):
+            enriched += 1
+    logs.append(
+        f"GBT: uzupełniono ze stron wydarzeń {enriched}, bez JSON-LD/błąd {no_jsonld}, zablokowane przez robots.txt {blocked}"
+    )

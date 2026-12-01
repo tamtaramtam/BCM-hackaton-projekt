@@ -69,6 +69,10 @@ def row_to_event(row: dict[str, Any]) -> Event:
         source_name=row["source_name"],
         source_url=row["source_url"],
         category=row.get("category"),
+        ticket_url=row.get("ticket_url"),
+        registration_url=row.get("registration_url"),
+        all_day=bool(row.get("all_day")),
+        is_online=row.get("is_online"),
         indoor=row.get("indoor"),
         accessibility_notes=row.get("accessibility_notes"),
     )

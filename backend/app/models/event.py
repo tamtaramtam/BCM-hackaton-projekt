@@ -195,6 +195,20 @@ class EventBase(BaseModel):
     source_url: HttpUrl
     category: str | None = None
 
+    ticket_url: HttpUrl | None = Field(
+        default=None,
+        description="Link do biletów ze źródła (np. schema.org offers.url)",
+    )
+    registration_url: HttpUrl | None = Field(
+        default=None,
+        description="Link do zapisów / rejestracji ze źródła",
+    )
+    all_day: bool = False
+    is_online: bool | None = Field(
+        default=None,
+        description="True/False gdy źródło jawnie podaje tryb; None = brak danych",
+    )
+
     indoor: bool | None = None
     accessibility_notes: str | None = None
 
