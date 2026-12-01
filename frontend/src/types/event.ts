@@ -133,6 +133,7 @@ export type Event = {
   category?: string | null
   ticket_url?: string | null
   registration_url?: string | null
+  image_url?: string | null
   all_day?: boolean
   is_online?: boolean | null
   indoor?: boolean | null

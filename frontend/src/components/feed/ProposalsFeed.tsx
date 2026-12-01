@@ -168,6 +168,7 @@ export function ProposalsFeed() {
         ]}
         price={formatPrice(event)}
         distance={formatDistance(event.distanceM)}
+        imageUrl={event.image_url}
         active={selectedId === event.id}
         planned={planStopKeys.has(`event:${event.id}`)}
         addLabel={otherDay ? `Zaplanuj na ${dateShort(eventDay)}` : undefined}

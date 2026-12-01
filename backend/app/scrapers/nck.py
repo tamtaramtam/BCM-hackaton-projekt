@@ -27,6 +27,7 @@ from app.scrapers.common import (
     WARSAW,
     PoliteClient,
     clean_text,
+    normalize_image_url,
     parse_price_text,
     parse_short_dates,
     times_after_godz,
@@ -81,6 +82,25 @@ def card_end_date(text: str | None) -> date | None:
     return None
 
 
+def _listing_image(article: Tag) -> str | None:
+    for img in article.select(".c-event--teaser__image img, img"):
+        for attr in ("data-src", "src"):
+            if url := normalize_image_url(img.get(attr), BASE_URL):
+                return url
+    return None
+
+
+def _detail_image(soup: BeautifulSoup, page_url: str, fallback: str | None = None) -> str | None:
+    for attrs in ({"property": "og:image"}, {"name": "twitter:image"}):
+        if (meta := soup.find("meta", attrs=attrs)) and (url := normalize_image_url(meta.get("content"), page_url)):
+            return url
+    for img in soup.select("img.image-style-header, .c-event--full__image img, .field--name-field-image img"):
+        for attr in ("data-src", "src"):
+            if url := normalize_image_url(img.get(attr), page_url):
+                return url
+    return normalize_image_url(fallback, page_url)
+
+
 def parse_listing(html: str) -> list[dict[str, Any]]:
     soup = BeautifulSoup(html, "html.parser")
     cards = []
@@ -97,6 +117,7 @@ def parse_listing(html: str) -> list[dict[str, Any]]:
                 "end_date": card_end_date(date_text),
                 "tags": [t for li in article.select(".c-event--teaser__tags li") if (t := clean_text(li.get_text()))],
                 "place": clean_text(p.get_text()) if (p := article.select_one(".c-event--teaser__place")) else None,
+                "image_url": _listing_image(article),
             }
         )
     return cards
@@ -230,6 +251,7 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         source_url=card["url"],
         external_id=match.group(1) if match else card["url"],
         category=next((t for t in tags if not t.lower().startswith("wydarzenia ")), None),
+        image_url=_detail_image(soup, card["url"], card.get("image_url")),
         accessibility_notes=" ".join(accessibility_parts) or None,
         raw={
             "card": {**card, "end_date": card["end_date"].isoformat() if card.get("end_date") else None},

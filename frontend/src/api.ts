@@ -400,6 +400,7 @@ export function normalizeApiEvent(raw: ApiEvent): Event {
     },
     source_name: raw.source_name || 'nieznane',
     source_url: String(raw.source_url || ''),
+    image_url: (raw.image_url as string | null | undefined) ?? null,
     matching_dates: Array.isArray(raw.matching_dates) ? raw.matching_dates : [],
     schedule_precision: raw.schedule_precision,
   }

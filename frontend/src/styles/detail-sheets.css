@@ -149,6 +149,21 @@
   }
 }
 
+.event-sheet__media {
+  margin: 0 0 0.9rem;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--fog);
+}
+
+.event-sheet__media img {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  object-fit: cover;
+}
+
 .event-sheet__row dd.is-missing {
   color: var(--muted);
   font-style: italic;

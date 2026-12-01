@@ -296,10 +296,9 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.45rem;
   flex: 1 1 auto;
   width: 100%;
-  padding: 0.8rem 0.85rem 0.65rem;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -310,6 +309,37 @@
 
 .feed-card__open:focus-visible {
   outline-offset: -3px;
+}
+
+.feed-card__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 9.5rem;
+  overflow: hidden;
+  background: var(--fog);
+  border-bottom: 1px solid var(--line);
+}
+
+.feed-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.feed-card:hover .feed-card__media img {
+  transform: scale(1.03);
+}
+
+.feed-card__content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+  padding: 0.8rem 0.85rem 0.65rem;
 }
 
 .feed-card__top {

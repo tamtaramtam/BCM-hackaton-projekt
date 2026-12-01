@@ -10,8 +10,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from pydantic import HttpUrl
+
 from app.models.event import EventLocation, EventPrice, EventSpecification, EventType
-from app.scrapers.common import PoliteClient, clean_text, split_iso_datetime
+from app.scrapers.common import PoliteClient, clean_text, normalize_image_url, split_iso_datetime
 from app.scrapers.event_scraper import EventScraper, ScrapedEvent
 from app.scrapers.link_preview import LinkPreview, RobotsCache, fetch_preview
 
@@ -80,6 +82,10 @@ def map_gbt_item(item: dict[str, Any]) -> ScrapedEvent | None:
         external_id=str(item.get("id") or url),
         category=categories[0] if categories else None,
         registration_url=item.get("registration_url") or None,
+        image_url=normalize_image_url(
+            item.get("image_url") or item.get("image") or item.get("cover_url"),
+            url,
+        ),
         all_day=all_day,
         is_online=is_online,
         raw=item,
@@ -161,6 +167,9 @@ def enrich_event(event: ScrapedEvent, preview: LinkPreview) -> list[str]:
             note="cena ze strony wydarzenia",
         )
         filled.append("price")
+    if event.image_url is None and (img := normalize_image_url(preview.image, preview.final_url or preview.url)):
+        event.image_url = HttpUrl(img)
+        filled.append("image_url")
     if filled and event.raw is not None:
         event.raw["enriched_from"] = {"url": preview.final_url or preview.url, "source": "json-ld", "fields": filled}
     return filled
@@ -170,13 +179,28 @@ async def enrich_from_event_pages(client: PoliteClient, events: list[ScrapedEven
     robots = RobotsCache(client)
     enriched = blocked = no_jsonld = 0
     for event in events:
-        if event.location.address is not None and event.start_time is not None and not event.price.missing:
+        if (
+            event.location.address is not None
+            and event.start_time is not None
+            and not event.price.missing
+            and event.image_url is not None
+        ):
             continue
         preview = await fetch_preview(client, str(event.source_url), robots)
         if preview.blocked_by_robots:
             blocked += 1
         elif preview.event is None:
-            no_jsonld += 1
+            if event.image_url is None and (img := normalize_image_url(preview.image, preview.final_url or preview.url)):
+                event.image_url = HttpUrl(img)
+                if event.raw is not None:
+                    event.raw["enriched_from"] = {
+                        "url": preview.final_url or preview.url,
+                        "source": preview.sources.get("image") or "og",
+                        "fields": ["image_url"],
+                    }
+                enriched += 1
+            else:
+                no_jsonld += 1
         elif enrich_event(event, preview):
             enriched += 1
     logs.append(

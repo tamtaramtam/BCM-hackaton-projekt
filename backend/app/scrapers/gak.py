@@ -27,6 +27,7 @@ from app.scrapers.common import (
     clean_text,
     infer_years,
     month_from_name,
+    normalize_image_url,
     parse_price_text,
     parse_short_date,
     parse_times,
@@ -76,6 +77,29 @@ def month_params(today: date, months_ahead: int) -> list[tuple[int, int]]:
     return result
 
 
+def _card_image(link: Tag, base_url: str) -> str | None:
+    for img in link.select("img.gak-news-card__img, noscript img, img"):
+        for attr in ("data-src", "src"):
+            if url := normalize_image_url(img.get(attr), base_url):
+                return url
+    return None
+
+
+def _detail_image(soup: BeautifulSoup, page_url: str, fallback: str | None = None) -> str | None:
+    for attrs in ({"property": "og:image"}, {"name": "twitter:image"}):
+        if (meta := soup.find("meta", attrs=attrs)) and (url := normalize_image_url(meta.get("content"), page_url)):
+            return url
+    if sharing := soup.select_one("img.gak-hidden-sharing"):
+        for attr in ("data-src", "src"):
+            if url := normalize_image_url(sharing.get(attr), page_url):
+                return url
+    if header := soup.select_one(".gak-event-header[style]"):
+        if m := re.search(r"url\(\s*['\"]?([^'\")\s]+)['\"]?\s*\)", header.get("style", "")):
+            if url := normalize_image_url(m.group(1), page_url):
+                return url
+    return normalize_image_url(fallback, page_url)
+
+
 def parse_listing(html: str, year: int, month: int) -> list[dict[str, Any]]:
     """Karty z listingu miesiąca -> url, tytuł, kategoria, daty (z rokiem wnioskowanym z ?msc)."""
     soup = BeautifulSoup(html, "html.parser")
@@ -111,6 +135,7 @@ def parse_listing(html: str, year: int, month: int) -> list[dict[str, Any]]:
                 "category": category,
                 "is_range": is_range,
                 "dates": dates,
+                "image_url": _card_image(link, link["href"]),
             }
         )
     return cards
@@ -256,6 +281,7 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         source_url=card["url"],
         external_id=card["url"],
         category=category,
+        image_url=_detail_image(soup, card["url"], card.get("image_url")),
         accessibility_notes=_accessibility(soup),
         raw={
             "card": {**card, "dates": [d.isoformat() for d in card_dates] if card_dates else None},

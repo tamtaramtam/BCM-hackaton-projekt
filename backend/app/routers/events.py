@@ -141,6 +141,7 @@ def events_schema() -> dict[str, object]:
             "source_url",
             "ticket_url",
             "registration_url",
+            "image_url",
             "all_day",
             "is_online",
         ],

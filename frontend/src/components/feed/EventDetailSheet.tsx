@@ -41,6 +41,8 @@ export function EventDetailSheet({
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
+  const showImage = Boolean(event.image_url) && failedImageUrl !== event.image_url
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setVisible(true))
@@ -95,6 +97,19 @@ export function EventDetailSheet({
         <h2 id={titleId} className="event-sheet__title">
           {event.title}
         </h2>
+
+        {showImage && (
+          <figure className="event-sheet__media">
+            <img
+              src={event.image_url ?? undefined}
+              alt={event.title}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedImageUrl(event.image_url ?? null)}
+            />
+          </figure>
+        )}
 
         <div className="event-sheet__hero-meta">
           <p>

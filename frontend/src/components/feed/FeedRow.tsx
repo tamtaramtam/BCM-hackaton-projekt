@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 export type FeedRowProps = {
   variant: 'event' | 'place'
@@ -9,6 +9,7 @@ export type FeedRowProps = {
   meta: Array<string | null | undefined>
   price: string
   distance?: string | null
+  imageUrl?: string | null
   active?: boolean
   planned: boolean
   /** Etykieta przycisku dodawania, gdy inna niż „Dodaj” (np. „Zaplanuj na 5.12”). */
@@ -20,7 +21,7 @@ export type FeedRowProps = {
   onRemove: () => void
 }
 
-/** Karta propozycji w siatce: kategoria i godzina u góry, tytuł i miejsce w środku, cena i „+” na dole. */
+/** Karta propozycji w siatce: opcjonalne zdjęcie, kategoria i godzina, tytuł i miejsce, cena i „+” na dole. */
 export function FeedRow({
   variant,
   time,
@@ -29,6 +30,7 @@ export function FeedRow({
   meta,
   price,
   distance,
+  imageUrl,
   active = false,
   planned,
   addLabel,
@@ -37,25 +39,41 @@ export function FeedRow({
   onAdd,
   onRemove,
 }: FeedRowProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = Boolean(imageUrl) && failedUrl !== imageUrl
   const metaLines = meta.filter(Boolean) as string[]
   return (
     <li className={`feed-card feed-card--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
       <button type="button" className="feed-card__open" onClick={onOpen} aria-expanded={active}>
-        <span className="feed-card__top">
-          <span className="feed-card__kind">{kind}</span>
-          <span className="feed-card__time">{time}</span>
-        </span>
-        <span className="feed-card__title">{title}</span>
-        {(metaLines.length > 0 || distance) && (
-          <span className="feed-card__details">
-            {metaLines.map((line, index) => (
-              <span key={index} className="feed-card__meta">
-                {line}
-              </span>
-            ))}
-            {distance && <span className="feed-card__distance">{distance}</span>}
+        {showImage && (
+          <span className="feed-card__media">
+            <img
+              src={imageUrl ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedUrl(imageUrl ?? null)}
+            />
           </span>
         )}
+        <span className="feed-card__content">
+          <span className="feed-card__top">
+            <span className="feed-card__kind">{kind}</span>
+            <span className="feed-card__time">{time}</span>
+          </span>
+          <span className="feed-card__title">{title}</span>
+          {(metaLines.length > 0 || distance) && (
+            <span className="feed-card__details">
+              {metaLines.map((line, index) => (
+                <span key={index} className="feed-card__meta">
+                  {line}
+                </span>
+              ))}
+              {distance && <span className="feed-card__distance">{distance}</span>}
+            </span>
+          )}
+        </span>
       </button>
       <div className="feed-card__foot">
         <span className="feed-card__price">{price}</span>

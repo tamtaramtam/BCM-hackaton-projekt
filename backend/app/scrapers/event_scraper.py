@@ -40,6 +40,7 @@ def missing_stats(events: list[ScrapedEvent]) -> dict[str, int]:
         "price": sum(e.price.missing for e in events),
         "location_address": sum(e.location.address is None for e in events),
         "accessibility_notes": sum(e.accessibility_notes is None for e in events),
+        "image_url": sum(e.image_url is None for e in events),
     }
 
 

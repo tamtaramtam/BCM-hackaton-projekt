@@ -19,6 +19,12 @@ MAX_ROWS = 2000
 
 def row_to_event(row: dict[str, Any]) -> Event:
     """Płaski wiersz tabeli events -> model Event (odwrotność event_store.event_to_row)."""
+    raw = row.get("raw")
+    image_url = row.get("image_url")
+    if not image_url and isinstance(raw, dict):
+        candidate = raw.get("image_url")
+        if isinstance(candidate, str) and candidate.startswith(("http://", "https://")):
+            image_url = candidate
     return Event(
         id=row["id"],
         external_id=row.get("external_id"),
@@ -71,6 +77,7 @@ def row_to_event(row: dict[str, Any]) -> Event:
         category=row.get("category"),
         ticket_url=row.get("ticket_url"),
         registration_url=row.get("registration_url"),
+        image_url=image_url,
         all_day=bool(row.get("all_day")),
         is_online=row.get("is_online"),
         indoor=row.get("indoor"),
