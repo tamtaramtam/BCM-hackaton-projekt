@@ -5,7 +5,7 @@ Codzienny cyfrowy pomocnik mieszkańca Gdańska: „Mam trochę wolnego czasu. C
 Autorzy:
 - Paweł Przybysz (tamtaramtam)
 - Filip Klassa (GnizGdyni)
-- Dominik Wojtacha (Domino228)
+- Dominik Wojtacha (Dmino228)
 - Mateusz Gogiel (Matebruh)
 
 ## Stack (local)
