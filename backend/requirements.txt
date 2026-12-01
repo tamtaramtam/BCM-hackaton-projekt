@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+httpx==0.28.1
+pydantic-settings==2.7.0
+pydantic[email]==2.14.4
+email-validator==2.2.0
+supabase==2.34.1
+groq==0.15.0
+elevenlabs==1.50.3
+beautifulsoup4==4.13.3

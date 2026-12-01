@@ -1,25 +1,152 @@
-# BCM-hackaton-projekt
-Projekt [...] na BCM
+# Gdańsk na dziś – BCM Hackaton
 
-Autorzy: 
+Codzienny cyfrowy pomocnik mieszkańca Gdańska: „Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”
+
+Autorzy:
 - Paweł Przybysz (tamtaramtam)
 - Filip Klassa (GnizGdyni)
 - Dominik Wojtacha (Domino228)
 - Mateusz Gogiel (Matebruh)
 
+## Stack (local)
 
+| Część | Technologia | Port |
+|---|---|---|
+| Frontend | React + Vite (TypeScript) | `http://localhost:5173` |
+| Backend | FastAPI + Uvicorn | `http://127.0.0.1:8000` |
+| Baza / auth | Supabase (klucze w `.env`) | cloud |
+| LLM | Groq | API |
+| Głos | ElevenLabs | API |
 
-# szybka zgapka 
+Frontend na localu proxy’uje `/api/*` do FastAPI, więc przeglądarka gada z backendem bez CORS-owego bólu głowy.
+
+## Struktura
+
+```text
+backend/          # FastAPI
+  app/main.py
+  app/models/user.py              # model użytkownika / profilu
+  app/models/event.py             # model wydarzenia
+  supabase/migrations/001_*.sql   # tabela profiles
+  supabase/migrations/002_*.sql   # tabele events + event_ratings
+frontend/
+  src/types/user.ts
+  src/types/event.ts
+  src/lib/profileCookie.ts
+```
+
+## Użytkownik: cookie vs konto
+
+- **Bez konta (domyślnie):** preferencje (wiek, hobby, ulgi, transport, utrudnienia) zapisują się w cookie `gdansk_guest_profile`. Nie trzeba logowania.
+- **Z kontem:** nick + e-mail (+ opcjonalnie imię, nazwisko, telefon, miejsce) trafiają do tabeli `profiles` w Supabase; profil preferencji można scalić z cookie.
+- Profil onboardingowy da się **pominąć** (`profile_skipped`).
+- Hobby: **3–5** pozycji, jeśli ktoś uzupełnia profil.
+
+Schemat opcji: [http://127.0.0.1:8000/api/profile/schema](http://127.0.0.1:8000/api/profile/schema)
+
+### Migracja Supabase
+
+W Dashboard → **SQL Editor** wklej i uruchom po kolei:
+
+1. `backend/supabase/migrations/001_user_profiles.sql`
+2. `backend/supabase/migrations/002_events.sql`
+
+Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
+
+## Scraper Lab (testy ekipy)
+
+Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
+
+- UI: [http://localhost:5173/lab](http://localhost:5173/lab)
+- API: `GET /api/lab/scrapers`, `POST /api/lab/scrapers/{id}/run`, `GET /api/lab/runs`
+
+Dostępne scrapery na start:
+- `demo_fixture` — lokalny HTML (offline)
+- `http_preview` — podgląd dowolnego URL (status, tytuł, linki, wycinek)
+- `team_sandbox` — plik do edycji przez ekipę: `backend/app/scrapers/team_sandbox.py`
+
+Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`.
+
+## Wymagania
+
+- Node.js 20+ (npm)
+- Python 3.11+ (u was działa też 3.14)
+- (opcjonalnie) konta: Supabase, Groq, ElevenLabs
+
+## Uruchomienie lokalne
+
+### 1. Klucze (opcjonalnie na start)
+
+Bez kluczy aplikacja i tak wstanie — status usług pokaże „oczekuje na klucz”.
+
+```powershell
+copy backend\.env.example backend\.env
+copy frontend\.env.example frontend\.env
+```
+
+Uzupełnij w `backend/.env` m.in.:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `GROQ_API_KEY`
+- `ELEVENLABS_API_KEY`
+
+### 2. Backend (terminal 1)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Sprawdzenie:
+
+- API: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- Docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- Health: [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
+
+### 3. Frontend (terminal 2)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Otwórz: [http://localhost:5173](http://localhost:5173)
+
+Na stronie zobaczysz pustą bazę UI oraz status połączenia z API / Supabase / Groq / ElevenLabs.
+
+## Git – szybka zgapka
+
 1. Tworzenie brancha:
-   - git checkout main
-   - git pull origin main
-   - git checkout -b nazwa-twojego-brancha
-2. Push
-   - git add . (ewentualnie git status -> git add [nazwa pliku])
-   - git commit -m "[nazwa commitu]"
-   - git push -u origin nazwa-twojego-brancha
-3. Aktualizacja brancha o kod z main
-   - git checkout main
-   - git pull origin main
-   - git checkout nazwa-twojego-brancha
-   - git merge main
+   - `git checkout main`
+   - `git pull origin main`
+   - `git checkout -b nazwa-twojego-brancha`
+2. Push:
+   - `git add .` (ew. `git status` → `git add [nazwa pliku]`)
+   - `git commit -m "[nazwa commitu]"`
+   - `git push -u origin nazwa-twojego-brancha`
+3. Aktualizacja brancha o kod z main:
+   - `git checkout main`
+   - `git pull origin main`
+   - `git checkout nazwa-twojego-brancha`
+   - `git merge main`
+
+## Co jest już połączone
+
+- React ↔ FastAPI (`/api/health` przez Vite proxy)
+- FastAPI ↔ Supabase / placeholdery Groq / ElevenLabs
+- Model użytkownika: cookie gościa + tabela `profiles` (konto)
+- CORS pod local Vite (`5173`)
+- `.env.example` bez tajnych wartości
+
+## Co dalej (niezrobione)
+
+- UI onboardingu profilu + rejestracja/logowanie
+- ingest wydarzeń z ≥3 źródeł
+- propozycje „na dziś” + plan dnia
+- PWA / tryb uproszczony / agent głosowy ElevenLabs
