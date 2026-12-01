@@ -81,6 +81,17 @@ def test_past_events_are_dropped():
     assert not is_past(ScrapedEvent(**base), today)  # brak daty -> nie wiemy, zostaje
 
 
+def test_geocode_queries_skips_single_word_name_and_never_emits_none():
+    from app.models.event import EventLocation
+    from app.scrapers.event_scraper import ScrapedEvent, geocode_queries
+
+    base = dict(title="x", source_name="s", source_url="https://example.org/x")
+    single = ScrapedEvent(**base, location=EventLocation(name="GAK. Plama", city="Gdańsk"))
+    assert geocode_queries(single) == []
+    multi = ScrapedEvent(**base, location=EventLocation(name="GAK. Scena Muzyczna", city="Gdańsk"))
+    assert geocode_queries(multi) == ["Scena Muzyczna, Gdańsk"]
+
+
 def test_recurring_weekdays_only_explicit():
     assert recurring_weekdays("środy 15:30") == [2]
     assert recurring_weekdays("wtorki i czwartki 17:00") == [1, 3]
