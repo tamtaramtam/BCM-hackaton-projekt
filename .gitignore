@@ -30,7 +30,8 @@ __pycache__/
 # Lokalne wyniki scraperów (podgląd)
 scrape_output/
 transit_data/
-attractions_data/
+backend/attractions_data/*
+!backend/attractions_data/attractions_gdansk.json
 geocode_cache.json
 
 # Lokalna konfiguracja Claude Code
