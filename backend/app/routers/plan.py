@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
+from app.attractions.store import AttractionsMissing, load_attractions
 from app.models.event import AudienceTag, EventType
 from app.routers.events import _repository
 from app.scrapers.common import WARSAW
@@ -63,6 +64,7 @@ class PlanIn(BaseModel):
     exclude_event_ids: list[str] = []
     keep_event_ids: list[str] = []
     weather_aware: bool = True
+    include_attractions: bool = Field(default=True, description="Miejsca stałe z OSM (muzea, baseny…) wypełniają luki")
     max_items: int = Field(default=3, ge=1, le=6)
 
     model_config = {
@@ -140,7 +142,16 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         max_items=body.max_items,
     )
     forecast = get_forecast(day, *origin) if body.weather_aware else None
-    result = plan_day(repo.list_active(), request, transit, forecast)
+    attractions = None
+    attractions_note = None
+    if body.include_attractions:
+        try:
+            attractions = load_attractions()
+        except AttractionsMissing as exc:
+            attractions_note = str(exc)
+    result = plan_day(repo.list_active(), request, transit, forecast, attractions)
+    if attractions_note:
+        result["warnings"].append(f"Bez miejsc stałych: {attractions_note}")
     if transit_note:
         result["warnings"].append(f"Brak rozkładu ZTM — dojazd liczony tylko pieszo. {transit_note}")
     result["request"] = body.model_dump(mode="json")  # do odesłania z modyfikatorem

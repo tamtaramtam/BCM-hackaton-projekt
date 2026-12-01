@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+from app.routers.attractions import router as attractions_router
 from app.routers.events import router as events_router
 from app.routers.profile import router as profile_router
 from app.routers.plan import router as plan_router
@@ -34,6 +35,7 @@ app.include_router(scraper_lab_router)
 app.include_router(transit_router)
 app.include_router(weather_router)
 app.include_router(plan_router)
+app.include_router(attractions_router)
 
 
 @app.get("/")

@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     transit_data_dir: str = ""  # domyślnie backend/transit_data
     transit_data_url: str = ""  # publiczny katalog z plikami transit_YYYYMMDD.json.gz (np. Supabase Storage)
 
+    # Miejsca stałe (OpenStreetMap)
+    attractions_data_dir: str = ""  # domyślnie backend/attractions_data
+    attractions_data_url: str = ""  # publiczny URL pliku attractions_gdansk.json (produkcja)
+
     # C4 — pogoda
     weatherapi_key: str = ""
 

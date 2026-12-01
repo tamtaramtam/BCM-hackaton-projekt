@@ -103,6 +103,28 @@ python -m app.transit.gtfs_build --days 7   # -> backend/transit_data/ (ok. 1 MB
 
 Pogoda: klucz `WEATHERAPI_KEY` (darmowy plan WeatherAPI.com, 3 dni prognozy). Współrzędne wydarzeń: scrapery geokodują adresy przez Nominatim (OpenStreetMap, 1 zapytanie/s, cache w `backend/geocode_cache.json`); `{"geocode": false}` w Labie wyłącza.
 
+### Miejsca stałe (muzea, parki, baseny…) — `GET /api/attractions`
+
+Aktywności, które można zrobić kiedykolwiek, z **OpenStreetMap** (Overpass API, licencja ODbL — atrybucja „© OpenStreetMap contributors” jest w każdej odpowiedzi). Google Places odpada: płatne i regulamin zabrania pokazywania tych danych na mapie innej niż Google (mamy Leaflet + OSM).
+
+```powershell
+cd backend
+python -m app.attractions.build        # -> backend/attractions_data/ (ok. 390 miejsc w Gdańsku)
+python -m app.attractions.build --offline   # przebudowa z zapisanej odpowiedzi Overpass
+```
+
+| Parametr | Przykład | Znaczenie |
+|---|---|---|
+| `date`, `time_from`, `time_to` | `2026-12-05`, `12:00`, `16:00` | otwarte w tym dniu / oknie (zamknięte są pomijane) |
+| `kind` | `muzeum` (można powtarzać) | kategorie: `GET /api/attractions/kinds` |
+| `free`, `accessible`, `indoor` | `true` | wstęp wolny (`fee=no`), dostępne dla wózków, pod dachem |
+| `near_lat`, `near_lon`, `radius_m` | | w pobliżu (wynik ma `distance_m`) |
+| `strict` | `true` | pomiń miejsca bez godzin w OSM |
+
+Każde miejsce ma `open_status` (`open` / `unknown`), `date_label` („otwarte 10:00–18:00” albo „godziny: brak danych — sprawdź na stronie”), `source_url` (obiekt w OSM) i `website`. Godziny, wstęp i dostępność **tylko z tagów OSM** — brak tagu = brak danych (godziny ma tylko ok. 65 z 390 miejsc).
+
+W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
+
 ## Scraper Lab (testy ekipy)
 
 Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.

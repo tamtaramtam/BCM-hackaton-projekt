@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from app.attractions.opening_hours import format_ranges, hours_on
+from app.models.attraction import Attraction
 from app.models.event import AudienceTag, Event, EventType
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
@@ -178,6 +180,51 @@ class Candidate:
     end_s: int | None
     end_estimated: bool
     flexible: bool
+    visit_s: int = ESTIMATED_MINUTES[EventType.WYSTAVA] * 60
+    attraction: Attraction | None = None  # miejsce stałe z OSM (event to wtedy jego odwzorowanie)
+
+
+ATTRACTION_PENALTY = 25  # wydarzenia mają pierwszeństwo, miejsca wypełniają luki
+# Kluby/siłownie z OSM często wymagają karnetu — są w /api/attractions, ale nie trafiają do planu
+PLANNER_SKIPPED_KINDS = {"obiekt_sportowy"}
+
+
+def attraction_candidates(attractions: list[Attraction], req: PlanRequest, applied: Applied) -> list[Candidate]:
+    """Miejsca stałe otwarte w danym dniu — tylko ze ZNANYMI godzinami otwarcia z OSM."""
+    excluded = set(req.exclude_event_ids)
+    result = []
+    for a in attractions:
+        if a.id in excluded or not a.hours_known or a.kind in PLANNER_SKIPPED_KINDS:
+            continue
+        if req.budget == 0 and a.is_free is not True:
+            continue  # budżet 0 zł: tylko miejsca z potwierdzonym wstępem wolnym
+        if applied.indoor_only and a.indoor is not True:
+            continue
+        if applied.free_only and a.is_free is not True:
+            continue
+        if req.accessible_only and a.wheelchair not in ("yes", "limited"):
+            continue
+        if req.q and req.q.lower() not in f"{a.name} {a.kind_label}".lower():
+            continue
+        ranges = hours_on(a.opening_hours_raw, req.day) or []
+        window = [(o, c) for o, c in ranges if o < applied.time_to and c > req.time_from]
+        if not window:
+            continue
+        opens, closes = window[0]
+        event = Event(
+            id=a.id,
+            title=a.name,
+            location={"name": a.name, "address": a.address, "city": "Gdańsk",
+                      "latitude": a.latitude, "longitude": a.longitude},
+            price={"is_free": a.is_free},
+            source_name=a.source_name,
+            source_url=a.website or a.source_url,
+            accessibility_notes=a.accessibility_notes,
+            indoor=a.indoor,
+        )
+        result.append(Candidate(event, a.indoor, a.indoor_basis, _secs(opens), _secs(closes), True, True,
+                                visit_s=a.visit_minutes * 60, attraction=a))
+    return result
 
 
 def build_candidates(events: list[Event], req: PlanRequest, applied: Applied) -> list[Candidate]:
@@ -255,8 +302,7 @@ def _try_place(c: Candidate, now_s: int, here: tuple[float, float], here_name: s
     if c.flexible:
         opens = c.start_s or 0
         start = max(ready, opens)
-        visit = ESTIMATED_MINUTES[EventType.WYSTAVA] * 60
-        end = start + visit
+        end = start + c.visit_s
         if c.end_s is not None and end > c.end_s:
             return None
     else:
@@ -286,14 +332,18 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
         score += 60  # odbiorcy nieznani — najpierw wydarzenia jawnie dla tej grupy
     if req.types and event.specification.event_type not in req.types:
         score += 60
+    if p.candidate.attraction:
+        score += ATTRACTION_PENALTY
     return score
 
 
 def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
-             forecast: DayForecast | None) -> dict[str, Any]:
+             forecast: DayForecast | None, attractions: list[Attraction] | None = None) -> dict[str, Any]:
     applied = apply_modifiers(req)
     weather = forecast if (forecast and req.weather_aware) else None
     candidates = build_candidates(events, req, applied)
+    if attractions:
+        candidates += attraction_candidates(attractions, req, applied)
     end_limit = _secs(applied.time_to)
     now = _secs(req.time_from)
     here, here_name = req.start, req.start_name
@@ -311,7 +361,13 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
                 options.append(p)
         if not options:
             break
-        best = min(options, key=lambda p: (_score(p, now, req), p.start_s))
+        # Miejsce stałe tylko wtedy, gdy nie zabiera czasu najbliższemu możliwemu wydarzeniu
+        next_event = min((p.start_s for p in options if not p.candidate.attraction), default=None)
+        allowed = [
+            p for p in options
+            if not p.candidate.attraction or next_event is None or p.end_s + BREAK_MIN * 60 <= next_event
+        ] or [p for p in options if not p.candidate.attraction]
+        best = min(allowed, key=lambda p: (_score(p, now, req), p.start_s))
         if best.route and not best.candidate.flexible and best.start_s - best.route["arrive_s"] > BREAK_MIN * 60:
             # Długie czekanie na miejscu -> wyjdź później (przerwa w punkcie wyjścia, nie na przystanku)
             later = max(now, best.start_s - BUFFER_MIN * 60 - (best.route["duration_min"] + 15) * 60)
@@ -346,17 +402,29 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
             items.append({"kind": "break", "start": hhmm(gap_start), "end": hhmm(p.start_s),
                           "minutes": (p.start_s - gap_start) // 60})
         alternatives = _alternatives(p, candidates, used, weather)
-        items.append({
-            "kind": "event",
+        entry = {
+            "kind": "attraction" if p.candidate.attraction else "event",
             "start": hhmm(p.start_s),
             "end": hhmm(p.end_s),
             "end_time_estimated": p.candidate.end_estimated,
             "indoor": p.candidate.indoor,
             "indoor_basis": p.candidate.indoor_basis,
-            "event": p.candidate.event.model_dump(mode="json"),
             "alternatives": alternatives,
-        })
-        if p.candidate.flexible:
+        }
+        if p.candidate.attraction:
+            a = p.candidate.attraction
+            entry["attraction"] = {**a.model_dump(mode="json"),
+                                   "open_today": format_ranges(hours_on(a.opening_hours_raw, req.day) or [])}
+            warnings.append(f"„{a.name}”: czas wizyty szacowany ({a.visit_minutes} min); godziny otwarcia "
+                            f"z OpenStreetMap — sprawdź na stronie miejsca")
+            if a.is_free is None:
+                warnings.append(f"„{a.name}”: OpenStreetMap nie podaje, czy wstęp jest płatny")
+        else:
+            entry["event"] = p.candidate.event.model_dump(mode="json")
+        items.append(entry)
+        if p.candidate.attraction:
+            pass  # ostrzeżenia dla miejsc dodane wyżej
+        elif p.candidate.flexible:
             warnings.append(f"„{p.candidate.event.title}”: wystawa — źródło podaje zakres dat; "
                             f"czas wizyty szacowany, sprawdź dni otwarcia pod linkiem")
         elif p.candidate.end_estimated:
@@ -408,8 +476,8 @@ def _alternatives(p: Placed, candidates: list[Candidate], used: set[str], weathe
         scored.append((meters, c))
     scored.sort(key=lambda item: item[0])
     return [
-        {"id": str(c.event.id), "title": c.event.title, "start": hhmm(c.start_s),
-         "place": c.event.location.name, "distance_m": meters, "indoor": c.indoor}
+        {"id": str(c.event.id), "kind": "attraction" if c.attraction else "event", "title": c.event.title,
+         "start": hhmm(c.start_s), "place": c.event.location.name, "distance_m": meters, "indoor": c.indoor}
         for meters, c in scored[:limit]
     ]
 
