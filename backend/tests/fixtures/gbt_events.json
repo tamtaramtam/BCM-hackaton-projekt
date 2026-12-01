@@ -1,0 +1,220 @@
+{
+ "items": [
+  {
+   "id": "b895af83-d0f3-40ee-a15a-932776019e3c",
+   "slug": "nabor-ue-miedzynarodowa-wspolpraca-eu-i-japan-w-zakresie-polprzewodnikow-b895af83",
+   "title": "Nabór UE: Międzynarodowa współpraca EU i Japan w zakresie półprzewodników",
+   "title_en": "EU call: International collaboration EU and Japan on semiconductors",
+   "starts_at": "2026-09-24T00:00:00+00:00",
+   "ends_at": null,
+   "all_day": false,
+   "city": "online",
+   "venue_name": null,
+   "categories": [
+    "grant"
+   ],
+   "tags": [
+    "ai",
+    "conference",
+    "deeptech",
+    "english",
+    "eu-grant",
+    "grant",
+    "hardware",
+    "networking",
+    "online",
+    "photonics",
+    "practical",
+    "semiconductors"
+   ],
+   "level": "kazdy",
+   "cost": "nieznane",
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/digital-ju-chips-2026-sg-japan",
+   "registration_url": null,
+   "description": "Budżet: 5,000,000 EUR\nOczekiwane dotacje: 2\nData otwarcia: 2026-07-07\nDeadline: 2026-12-08\n\nOczekiwany wynik:\n\nOczekuje się, że projekty przyczynią się do osiągnięcia następujących oczekiwanych rezult",
+   "description_en": "Budget: EUR 5,000,000\nExpected grants: 2\nOpening date: 2026-07-07\nDeadline: 2026-12-08\n\nExpected Outcome:\n\nProjects are expected to contribute to the following expected outcomes:\n\n• Advanced heterogen",
+   "organizers": [
+    {
+     "slug": "eu-ft",
+     "name": "EU Funding & Tenders",
+     "type": "institution",
+     "logo_url": null,
+     "domysl": false,
+     "rola": "organizator"
+    }
+   ],
+   "source_name": "europa.eu",
+   "ai_processed": true,
+   "kind": "nabor",
+   "etapy": [
+    {
+     "typ": "deadline",
+     "data": "2026-12-08",
+     "nazwa": "Termin składania wniosków"
+    }
+   ],
+   "nabor_id": null,
+   "series_id": null,
+   "ma_en": true
+  },
+  {
+   "id": "74651fd1-10e4-4047-889d-e45a1c270e13",
+   "slug": "ai-salon-gdansk-2-specsight-pokazy-ai-na-zywo-i-otwarta-scena-74651fd1",
+   "title": "AI Salon Gdańsk #2: Specsight, pokazy AI na żywo i otwarta scena",
+   "title_en": "AI Salon Gdańsk #2: Specsight, live AI demos and open stage",
+   "starts_at": "2026-12-01T16:30:00+00:00",
+   "ends_at": "2026-12-01T20:00:00+00:00",
+   "all_day": false,
+   "city": "Gdańsk",
+   "venue_name": "STARTER",
+   "categories": [
+    "meetup"
+   ],
+   "tags": [
+    "ai",
+    "demo-day",
+    "food",
+    "generative-ai",
+    "investor",
+    "kultura",
+    "meetup",
+    "ml",
+    "networking",
+    "offline",
+    "pilotgo",
+    "pilotgo-ai",
+    "practical",
+    "specsight"
+   ],
+   "level": "kazdy",
+   "cost": "bezplatne",
+   "url": "https://www.meetup.com/ai-salon-gda%C5%84sk/events/317272269/",
+   "registration_url": null,
+   "description": "Zapisy: tutaj albo przez Luma: https://luma.com/wo1ghtii Drugie gdańskie spotkanie AI Salon, międzynarodowej sieci z ponad 60 oddziałami na świecie, która łączy założycieli, twórców i inwestorów AI. W",
+   "description_en": "Registration: here or by Luma: https://luma.com/wo1ghtii The second Gdańsk meeting of AI Salon, an international network with more than 60 branches worldwide, which connects AI founders, creators and ",
+   "organizers": [
+    {
+     "slug": null,
+     "name": "AI Salon Gdańsk",
+     "type": null,
+     "logo_url": null,
+     "domysl": false,
+     "rola": "organizator"
+    }
+   ],
+   "source_name": "Crossweb",
+   "ai_processed": true,
+   "kind": "event",
+   "etapy": [],
+   "nabor_id": null,
+   "series_id": null,
+   "ma_en": true
+  },
+  {
+   "id": "1c79c670-4b45-478c-ac1a-f18772b02161",
+   "slug": "od-wizji-do-dzialania-przywodztwo-osobiste-foundera-warsztaty-1c79c670",
+   "title": "Od wizji do działania – przywództwo osobiste foundera (warsztaty)",
+   "title_en": "From Vision to Action – Founder's Personal Leadership (workshop)",
+   "starts_at": "2026-12-02T23:00:00+00:00",
+   "ends_at": "2026-12-03T19:00:00+00:00",
+   "all_day": false,
+   "city": "Gdańsk",
+   "venue_name": "Gdansk University of Technology Main Building",
+   "categories": [
+    "workshop"
+   ],
+   "tags": [
+    "co-founder",
+    "community",
+    "founder",
+    "incubator",
+    "luma",
+    "mentoring",
+    "offline",
+    "politechnika-gdańska",
+    "startup",
+    "workshop"
+   ],
+   "level": "kazdy",
+   "cost": "bezplatne",
+   "url": "https://pg.edu.pl/wydarzenia/4713-od-wizji-do-dzialania-przywodztwo-osobiste-foundera-warsztaty",
+   "registration_url": null,
+   "description": "Trzeci warsztat z cyklu „Najpierw founder – fundamenty budowania startupu” poświęcimy przywództwu osobistemu – temu, jak wyznaczać sobie kierunek i angażować innych w realizację wspólnej wizji.\n\nPrzyj",
+   "description_en": "The third workshop from the series “Najpierw founder – fundamenty budowania startupu” will be dedicated to personal leadership – how to set your direction and engage others in the implementation of a ",
+   "organizers": [
+    {
+     "slug": null,
+     "name": "Agnieszka Niekurzak",
+     "type": null,
+     "logo_url": null,
+     "domysl": false,
+     "rola": "organizator"
+    }
+   ],
+   "source_name": "Luma",
+   "ai_processed": true,
+   "kind": "event",
+   "etapy": [],
+   "nabor_id": null,
+   "series_id": null,
+   "ma_en": true
+  },
+  {
+   "id": "e820d0f6-505d-4440-a40f-1e71e4c35634",
+   "slug": "gdn-25-meetup-microsoft-azure-user-group-poland-w-gdansku-e820d0f6",
+   "title": "[GDN] 25 Meetup Microsoft Azure User Group Poland w Gdańsku",
+   "title_en": null,
+   "starts_at": "2026-12-02T17:00:00+00:00",
+   "ends_at": "2026-12-02T20:00:00+00:00",
+   "all_day": false,
+   "city": "Gdańsk",
+   "venue_name": "Capgemini Polska Sp. z.o.o",
+   "categories": [
+    "meetup"
+   ],
+   "tags": [
+    "agentic-ai",
+    "ai",
+    "ai-agents",
+    "azure",
+    "cloud",
+    "community",
+    "compliance",
+    "cybersecurity",
+    "food",
+    "governance",
+    "meetup",
+    "microsoft",
+    "ml",
+    "offline",
+    "prerequisites"
+   ],
+   "level": "kazdy",
+   "cost": "nieznane",
+   "url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+   "registration_url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+   "description": "Zapraszamy na 25. spotkanie trójmiejskiej społeczności Azure! Tym razem tematem przewodnim jest governance i compliance w Azure: jak zapanować nad subskrypcjami, politykami i uprawnieniami, a także na",
+   "description_en": "Welcome to the 25th meeting of the Tricity Azure community! This time, the main topic is governance and compliance in Azure: how to get control over subscriptions, policies and permissions, as well as",
+   "organizers": [
+    {
+     "slug": null,
+     "name": "Microsoft Azure User Group Poland",
+     "type": null,
+     "logo_url": null,
+     "domysl": false,
+     "rola": "organizator"
+    }
+   ],
+   "source_name": "Crossweb",
+   "ai_processed": true,
+   "kind": "event",
+   "etapy": [],
+   "nabor_id": null,
+   "series_id": null,
+   "ma_en": true
+  }
+ ],
+ "limit": 100,
+ "offset": 0,
+ "total": 4
+}

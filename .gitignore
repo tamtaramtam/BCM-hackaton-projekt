@@ -26,3 +26,9 @@ build/
 venv/
 __pycache__/
 *.pyc
+
+# Lokalne wyniki scraperów (podgląd)
+scrape_output/
+
+# Lokalna konfiguracja Claude Code
+.claude/

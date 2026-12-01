@@ -1,8 +1,90 @@
-from fastapi import APIRouter
+from datetime import date, datetime, time, timedelta
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.models.event import AudienceTag, EventType
 from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS
+from app.scrapers.common import WARSAW
+from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+MAX_RANGE_DAYS = 31
+
+
+def _repository() -> EventRepository:
+    from app.services.event_repository import get_event_repository
+
+    try:
+        return get_event_repository()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.get("")
+def list_events(
+    repo: Annotated[EventRepository, Depends(_repository)],
+    date_from: Annotated[date | None, Query(alias="date", description="Dzień (domyślnie dziś, Europe/Warsaw)")] = None,
+    date_to: Annotated[date | None, Query(description="Koniec zakresu, np. 'w tym tygodniu'")] = None,
+    time_from: Annotated[time | None, Query(description="Wolny czas od, np. 12:00")] = None,
+    time_to: Annotated[time | None, Query(description="Wolny czas do, np. 20:00")] = None,
+    max_price: Annotated[float | None, Query(ge=0, description="Budżet w zł (darmowe zawsze pasują)")] = None,
+    free: Annotated[bool, Query(description="Tylko potwierdzone jako bezpłatne")] = False,
+    event_type: Annotated[list[EventType], Query(alias="type")] = [],  # noqa: B006
+    audience: Annotated[list[AudienceTag], Query()] = [],  # noqa: B006
+    source: Annotated[list[str], Query(description="Nazwa źródła, np. 'Gdański Archipelag Kultury'")] = [],  # noqa: B006
+    city: Annotated[str | None, Query(description="Domyślnie Gdańsk; pusty = wszystkie")] = "Gdańsk",
+    q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
+    accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
+    strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, object]:
+    """Wydarzenia na dany dzień / zakres z filtrami pod pytanie "co mogę dziś zrobić?".
+
+    Brak danych w źródle (godzina, cena, odbiorcy) nie wyklucza wydarzenia, chyba że ``strict=true``.
+    """
+    day = date_from or datetime.now(WARSAW).date()
+    end = date_to or day
+    if end < day:
+        raise HTTPException(status_code=422, detail="date_to nie może być wcześniej niż date")
+    if (end - day) > timedelta(days=MAX_RANGE_DAYS):
+        raise HTTPException(status_code=422, detail=f"Zakres maks. {MAX_RANGE_DAYS} dni")
+
+    filters = EventFilters(
+        date_from=day,
+        date_to=end,
+        time_from=time_from,
+        time_to=time_to,
+        max_price=max_price,
+        free_only=free,
+        types=event_type,
+        audience=audience,
+        sources=source,
+        city=city or None,
+        q=q,
+        accessible_only=accessible,
+        strict=strict,
+    )
+    found = search_events(repo.list_active(), filters)
+    page = found[offset : offset + limit]
+    return {
+        "date": day.isoformat(),
+        "date_to": end.isoformat(),
+        "total": len(found),
+        "count": len(page),
+        "limit": limit,
+        "offset": offset,
+        "events": [
+            {
+                **event.model_dump(mode="json"),
+                "matching_dates": [d.isoformat() for d in days],
+                "schedule_precision": schedule_precision(event),
+            }
+            for event, days in page
+        ],
+    }
 
 
 @router.get("/schema")
