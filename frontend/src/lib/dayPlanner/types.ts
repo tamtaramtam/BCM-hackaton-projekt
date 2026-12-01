@@ -82,6 +82,11 @@ export type DayPlannerApi = {
     moveStop: (stopKey: string, direction: -1 | 1) => void
     reorderStop: (fromKey: string, toKey: string) => void
     patchStop: (stopKey: string, patch: Partial<PlanStop>) => void
+    replaceStops: (
+      stops: PlanStop[],
+      timeFrom?: string,
+      timeTo?: string,
+    ) => Promise<{ items: PlanItem[]; warnings: string[] } | null>
     clear: () => void
     undo: () => void
   }

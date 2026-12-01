@@ -8,6 +8,7 @@ import { Message, MessageContent } from '../agent/Message'
 import { Orb, type AgentState } from '../agent/Orb'
 import { Response } from '../agent/Response'
 import { Sheet } from '../ui/Sheet'
+import { ElevenLabsAssistant } from '../workspace/ElevenLabsAssistant'
 
 type ChatMessage = { id: string; role: 'assistant' | 'user'; text: string; streaming?: boolean }
 
@@ -164,6 +165,8 @@ export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
           </button>
         ))}
       </div>
+
+      <ElevenLabsAssistant />
 
       <form
         className="assistant__composer"

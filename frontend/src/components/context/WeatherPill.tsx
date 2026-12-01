@@ -2,8 +2,8 @@ import { parseHm } from '../../lib/rebuildPlanTimeline'
 import type { FreeTime, WeatherState } from '../../lib/dayPlanner/types'
 import type { WeatherPeriod } from '../../types/dayPlan'
 
-function overlapping(periods: WeatherPeriod[], from: number, to: number): WeatherPeriod[] {
-  return periods.filter((period) => {
+function overlapping(periods: WeatherPeriod[] | undefined, from: number, to: number): WeatherPeriod[] {
+  return (periods ?? []).filter((period) => {
     const start = parseHm(period.from) ?? 0
     const end = parseHm(period.to) ?? 24 * 60
     return start < to && end > from
@@ -30,7 +30,7 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
 
   const from = parseHm(freeTime.timeFrom) ?? 0
   const to = parseHm(freeTime.timeTo) ?? 24 * 60
-  const hours = forecast.hours.filter((hour) => {
+  const hours = (forecast.hours ?? []).filter((hour) => {
     const h = parseHm(hour.hour) ?? 0
     return h + 60 > from && h < to
   })

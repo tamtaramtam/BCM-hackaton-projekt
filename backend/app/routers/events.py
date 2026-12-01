@@ -8,6 +8,7 @@ from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_T
 from app.scrapers.common import WARSAW
 from app.services.accessibility import analyze_notes
 from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
+from app.services.indoor import classify
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -39,6 +40,19 @@ def date_display(event: Event, days: list[date]) -> dict[str, object]:
     else:
         label = "brak daty"
     return {"next_date": days[0].isoformat() if days else None, "ongoing": ongoing, "date_label": label}
+
+
+def _serialize_event(event: Event, days: list[date]) -> dict[str, object]:
+    indoor, basis = classify(event)
+    return {
+        **event.model_dump(mode="json"),
+        "indoor": indoor,
+        "indoor_basis": basis,
+        "accessibility": analyze_notes(event.accessibility_notes, event.source_name),
+        "matching_dates": [d.isoformat() for d in days],
+        "schedule_precision": schedule_precision(event),
+        **date_display(event, days),
+    }
 
 
 @router.get("/")
@@ -113,13 +127,7 @@ def list_events(
         "offset": offset,
         "sort": sort,
         "events": [
-            {
-                **event.model_dump(mode="json"),
-                "accessibility": analyze_notes(event.accessibility_notes, event.source_name),
-                "matching_dates": [d.isoformat() for d in days],
-                "schedule_precision": schedule_precision(event),
-                **date_display(event, days),
-            }
+            _serialize_event(event, days)
             for event, days in page
         ],
     }

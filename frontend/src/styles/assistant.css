@@ -200,6 +200,38 @@
   padding: 0.7rem 1rem 0.2rem;
 }
 
+.el-assistant {
+  display: grid;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  padding: 0.35rem 1rem 0.15rem;
+}
+
+.el-assistant__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.el-assistant__status,
+.el-assistant__hint,
+.el-assistant__line,
+.el-assistant__error {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.el-assistant__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.el-assistant__error {
+  color: var(--brick);
+}
+
 .assistant__composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

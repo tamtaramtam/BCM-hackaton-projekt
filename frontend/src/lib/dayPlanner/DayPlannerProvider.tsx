@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fetchPlan, fetchWeather, replacePlanEvent } from '../../api'
-import type { DayPlanResponse, ModifierId, PlanAlternative, PlanStop } from '../../types/dayPlan'
+import type { DayPlanResponse, ModifierId, PlanAlternative, PlanItem, PlanStop } from '../../types/dayPlan'
 import type { AccessibilityNeed } from '../../types/user'
 import { loadGuestProfile, saveGuestProfile } from '../profileCookie'
 import { parseHm, rebuildPlanTimeline } from '../rebuildPlanTimeline'
@@ -179,7 +179,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
   // ---------- ścieżka lokalna: ręczne zmiany, dojazdy liczone trasa po trasie ----------
 
   const rebuildLocal = useCallback(
-    async (stops: PlanStop[], label: string, freeTimeOverride?: FreeTime) => {
+    async (stops: PlanStop[], label: string, freeTimeOverride?: FreeTime): Promise<{ items: PlanItem[]; warnings: string[] } | null> => {
       const ft = freeTimeOverride ?? freeTimeRef.current
       const seq = ++seqRef.current
       abortRef.current?.abort()
@@ -190,7 +190,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
           undo: prev.stops.length > 0 ? snapshotOf(prev) : null,
           lastChange: label,
         }))
-        return
+        return { items: [], warnings: [] }
       }
 
       setPlan((prev) => ({ ...prev, stops, status: 'loading', error: null }))
@@ -202,8 +202,9 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
           timeFrom: ft.timeFrom,
           mobility: mobilityForRoutes(profileRef.current, ft),
         })
-        if (seq !== seqRef.current) return
+        if (seq !== seqRef.current) return null
         const forecast = weatherRef.current.forecast?.date === ft.date ? weatherRef.current.forecast : null
+        const warnings = [...result.warnings, ...localWarnings(result.items, ft, forecast)]
         setPlan((prev) => {
           const alternatives: PlanState['alternatives'] = {}
           for (const stop of stops) {
@@ -216,7 +217,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
             items: result.items,
             alternatives,
             totals: computeTotals(result.items),
-            warnings: [...result.warnings, ...localWarnings(result.items, ft, forecast)],
+            warnings,
             summary: null,
             dropped: [],
             status: 'idle',
@@ -224,13 +225,15 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
             lastChange: label,
           }
         })
+        return { items: result.items, warnings }
       } catch (err) {
-        if (seq !== seqRef.current) return
+        if (seq !== seqRef.current) return null
         setPlan((prev) => ({
           ...prev,
           status: 'idle',
           error: describeError(err, 'Nie udało się przeliczyć dojazdów.'),
         }))
+        return null
       }
     },
     [],
@@ -432,6 +435,14 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         patchTimer.current = window.setTimeout(() => {
           void rebuildLocal(planRef.current.stops, 'Zmieniono godziny')
         }, 450)
+      },
+
+      replaceStops: async (stops, timeFrom, timeTo) => {
+        const patch: Partial<FreeTime> = {}
+        if (timeFrom) patch.timeFrom = timeFrom.slice(0, 5)
+        if (timeTo) patch.timeTo = timeTo.slice(0, 5)
+        if (patch.timeFrom || patch.timeTo) setFreeTime(patch)
+        return rebuildLocal(stops, 'Asystent zapisał plan')
       },
 
       clear: () => {

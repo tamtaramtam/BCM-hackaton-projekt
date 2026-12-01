@@ -193,6 +193,16 @@ export type PlanStop = {
   /** Przerwa po dojeździe, przed startem punktu (min). */
   breakBeforeMinutes?: number
   visitMinutes: number
+  /** Czas z danych. Fałsz = agent ma podać własny szacunek. */
+  visitKnown?: boolean
+  /** Minuty podane przez agenta, gdy w danych nie było czasu. */
+  visitEstimated?: boolean
+  /** Użytkownik wpisał własny czas pobytu. */
+  visitUserSet?: boolean
+  /** Poprzedni czas, zanim użytkownik go zmienił. */
+  visitBaseline?: number
+  /** Użytkownik przesunął godzinę startu. */
+  startUserSet?: boolean
   /** Okno zamiast stałej godziny (wystawa, miejsce): można przyjść później bez spóźnienia. */
   flexible?: boolean
   /** Koniec okna ze źródła (HH:MM), np. zamknięcie wystawy. */

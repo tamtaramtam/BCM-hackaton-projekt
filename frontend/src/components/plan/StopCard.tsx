@@ -190,7 +190,11 @@ export function StopCard({
                 value={stop.preferredStart || item.start}
                 disabled={busy}
                 onChange={(event) =>
-                  onPatch({ preferredStart: event.target.value || null, breakBeforeMinutes: 0 })
+                  onPatch({
+                    preferredStart: event.target.value || null,
+                    breakBeforeMinutes: 0,
+                    startUserSet: true,
+                  })
                 }
               />
             </label>
@@ -203,9 +207,15 @@ export function StopCard({
                 step={5}
                 value={stop.visitMinutes}
                 disabled={busy}
-                onChange={(event) =>
-                  onPatch({ visitMinutes: Math.max(15, Number(event.target.value) || 15) })
-                }
+                onChange={(event) => {
+                  const visitMinutes = Math.max(15, Number(event.target.value) || 15)
+                  onPatch({
+                    visitMinutes,
+                    visitUserSet: true,
+                    visitEstimated: false,
+                    visitBaseline: stop.visitUserSet ? stop.visitBaseline ?? stop.visitMinutes : stop.visitMinutes,
+                  })
+                }}
               />
             </label>
             <label className="dayplan__field">
