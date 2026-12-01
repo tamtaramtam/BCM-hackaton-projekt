@@ -29,3 +29,6 @@ __pycache__/
 
 # Lokalne wyniki scraperów (podgląd)
 scrape_output/
+
+# Lokalna konfiguracja Claude Code
+.claude/
