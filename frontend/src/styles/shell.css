@@ -29,8 +29,9 @@
   position: relative;
   z-index: 1300;
   flex: 0 0 auto;
-  background: var(--ink);
-  color: #fff;
+  background: var(--paper);
+  border-bottom: 3px solid var(--brick);
+  color: var(--ink);
 }
 
 .site-header__inner {
@@ -45,19 +46,19 @@
 }
 
 .site-header :focus-visible {
-  outline-color: var(--amber);
+  outline-color: var(--sea);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  color: #fff;
+  color: var(--ink);
   text-decoration: none;
 }
 
 .brand:hover {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* znak: przystanek na linii */
@@ -88,7 +89,7 @@
   height: 1.05rem;
   border: 0.24rem solid var(--amber);
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--paper);
   transform: translate(-50%, -50%);
 }
 
@@ -100,7 +101,7 @@
 }
 
 .brand__product {
-  color: var(--amber);
+  color: var(--brick);
 }
 
 .auth-actions {
@@ -110,27 +111,27 @@
 }
 
 .site-header .btn--ghost {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #fff;
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .site-header .btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #fff;
-  color: #fff;
+  background: var(--brick-soft);
+  border-color: var(--brick);
+  color: var(--brick-deep);
 }
 
 .site-header .btn--primary {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ink);
+  background: var(--brick);
+  border-color: var(--brick);
+  color: #fff;
 }
 
 .site-header .btn--primary:hover {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--ink);
+  background: var(--brick-deep);
+  border-color: var(--brick-deep);
+  color: #fff;
 }
 
 .auth-user {
@@ -140,7 +141,7 @@
   white-space: nowrap;
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--muted);
 }
 
 /* ---------- stopka ---------- */

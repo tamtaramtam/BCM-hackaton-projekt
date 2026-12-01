@@ -140,7 +140,7 @@ export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
     <Sheet open={open} onClose={onClose} title="Asystent" variant="auto" size="full" className="assistant">
       <div className="assistant__status">
         <span className="assistant__orb">
-          <Orb agentState={agentState} colors={['#b4232c', '#e7a93b']} />
+          <Orb agentState={agentState} colors={['#c8102e', '#d4a017']} />
         </span>
         <span aria-live="polite">
           {agentState === 'thinking' ? 'Układam…' : agentState === 'talking' ? 'Odpowiadam…' : 'Gotowy do pomocy'}

@@ -23,9 +23,11 @@ function summaryParts(totals: NonNullable<ReturnType<typeof useDayPlanner>['plan
 export function PlanPanel({
   inSheet = false,
   onOpenAssistant,
+  onCollapse,
 }: {
   inSheet?: boolean
   onOpenAssistant?: () => void
+  onCollapse?: () => void
 }) {
   const { plan, freeTime, actions } = useDayPlanner()
   const busy = plan.status === 'loading'
@@ -65,9 +67,32 @@ export function PlanPanel({
           {onOpenAssistant && (
             <button type="button" className="plan__assistant" onClick={onOpenAssistant}>
               <span className="plan__assistant-orb">
-                <Orb agentState={null} colors={['#b4232c', '#e7a93b']} />
+                <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
               </span>
               Asystent
+            </button>
+          )}
+          {onCollapse && (
+            <button
+              type="button"
+              className="plan__collapse"
+              onClick={onCollapse}
+              title="Schowaj panel Twój plan"
+              aria-label="Schowaj panel Twój plan"
+              aria-expanded={true}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 6l6 6-6 6" />
+                <path d="M11 6l6 6-6 6" />
+              </svg>
             </button>
           )}
         </div>

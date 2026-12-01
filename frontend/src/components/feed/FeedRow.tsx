@@ -20,7 +20,7 @@ export type FeedRowProps = {
   onRemove: () => void
 }
 
-/** Wiersz listy jak w rozkładzie jazdy: godzina, co i gdzie, cena, przycisk „+”. */
+/** Karta propozycji w siatce: kategoria i godzina u góry, tytuł i miejsce w środku, cena i „+” na dole. */
 export function FeedRow({
   variant,
   time,
@@ -39,36 +39,40 @@ export function FeedRow({
 }: FeedRowProps) {
   const metaLines = meta.filter(Boolean) as string[]
   return (
-    <li className={`feed-row feed-row--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
-      <button type="button" className="feed-row__open" onClick={onOpen}>
-        <span className="feed-row__time">{time}</span>
-        <span className="feed-row__body">
-          <span className="feed-row__kind">{kind}</span>
-          <span className="feed-row__title">{title}</span>
-          {metaLines.map((line, index) => (
-            <span key={index} className="feed-row__meta">
-              {line}
-            </span>
-          ))}
+    <li className={`feed-card feed-card--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
+      <button type="button" className="feed-card__open" onClick={onOpen} aria-expanded={active}>
+        <span className="feed-card__top">
+          <span className="feed-card__kind">{kind}</span>
+          <span className="feed-card__time">{time}</span>
         </span>
+        <span className="feed-card__title">{title}</span>
+        {(metaLines.length > 0 || distance) && (
+          <span className="feed-card__details">
+            {metaLines.map((line, index) => (
+              <span key={index} className="feed-card__meta">
+                {line}
+              </span>
+            ))}
+            {distance && <span className="feed-card__distance">{distance}</span>}
+          </span>
+        )}
       </button>
-      <div className="feed-row__side">
-        <span className="feed-row__price">{price}</span>
-        {distance && <span className="feed-row__distance">{distance}</span>}
+      <div className="feed-card__foot">
+        <span className="feed-card__price">{price}</span>
         {planned ? (
           <button
             type="button"
-            className="feed-row__add is-planned"
+            className="feed-card__add is-planned"
             onClick={onRemove}
             aria-label={`„${title}” jest w planie. Usuń z planu`}
           >
             <span aria-hidden="true">✓</span>
-            <span className="feed-row__add-text">W planie</span>
+            <span className="feed-card__add-text">W planie</span>
           </button>
         ) : (
           <button
             type="button"
-            className={`feed-row__add ${addLabel ? 'feed-row__add--wide' : ''}`}
+            className={`feed-card__add ${addLabel ? 'feed-card__add--wide' : ''}`}
             onClick={onAdd}
             disabled={Boolean(addDisabledReason)}
             title={addDisabledReason ?? undefined}
@@ -79,7 +83,7 @@ export function FeedRow({
             }
           >
             <span aria-hidden="true">+</span>
-            {addLabel && <span className="feed-row__add-text">{addLabel}</span>}
+            {addLabel && <span className="feed-card__add-text">{addLabel}</span>}
           </button>
         )}
       </div>

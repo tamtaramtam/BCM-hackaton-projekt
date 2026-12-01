@@ -59,9 +59,9 @@ export function StartMap({ lat, lon, radiusKm, onPick }: StartMapProps) {
       if (!circleRef.current) {
         circleRef.current = L.circle(center, {
           radius: radiusKm * 1000,
-          color: '#2c6e63',
+          color: '#15549a',
           weight: 2,
-          fillColor: '#2c6e63',
+          fillColor: '#15549a',
           fillOpacity: 0.12,
         }).addTo(map)
       } else {
@@ -73,7 +73,7 @@ export function StartMap({ lat, lon, radiusKm, onPick }: StartMapProps) {
     if (!markerRef.current) {
       markerRef.current = L.circleMarker(center, {
         radius: 8,
-        color: '#14303a',
+        color: '#c8102e',
         weight: 4,
         fillColor: '#ffffff',
         fillOpacity: 1,

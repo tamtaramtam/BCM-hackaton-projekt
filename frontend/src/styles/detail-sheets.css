@@ -8,12 +8,12 @@
   z-index: 1400;
   display: grid;
   place-items: end center;
-  background: rgba(20, 48, 58, 0);
+  background: rgba(18, 35, 56, 0);
   transition: background-color 220ms ease;
 }
 
 .event-sheet.is-open {
-  background: rgba(20, 48, 58, 0.55);
+  background: rgba(18, 35, 56, 0.52);
 }
 
 .event-sheet__panel {

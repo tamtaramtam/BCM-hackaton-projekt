@@ -31,7 +31,7 @@ p {
 }
 
 a {
-  color: var(--ink);
+  color: var(--sea);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.18em;
 }
@@ -41,12 +41,12 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--sea);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--amber);
+  background: var(--amber-soft);
   color: var(--ink);
 }
 
@@ -88,8 +88,8 @@ textarea {
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  border-color: var(--ink);
-  outline: 3px solid rgba(20, 48, 58, 0.25);
+  border-color: var(--sea);
+  outline: 3px solid rgba(21, 84, 154, 0.22);
   outline-offset: 0;
 }
 
@@ -131,9 +131,9 @@ input[type="range"] {
 }
 
 .btn:hover {
-  border-color: var(--ink);
-  background: var(--fog);
-  color: var(--ink);
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
 }
 
 .btn--primary {

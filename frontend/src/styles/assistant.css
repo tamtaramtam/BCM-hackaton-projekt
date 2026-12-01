@@ -24,9 +24,9 @@
 }
 
 .agent-message--user .agent-message__content {
-  border-color: var(--ink);
+  border-color: var(--brick);
   border-radius: 14px 14px 4px 14px;
-  background: var(--ink);
+  background: var(--brick);
   color: #fff;
 }
 
@@ -75,8 +75,8 @@
   background: radial-gradient(
     circle at 35% 30%,
     var(--orb-b),
-    var(--orb-a) 55%,
-    var(--ink) 120%
+    var(--orb-a) 58%,
+    var(--brick-deep) 115%
   );
 }
 
@@ -105,7 +105,7 @@
 
 .orb--listening .orb__glow {
   animation-duration: 1.4s;
-  background: radial-gradient(circle at center, rgba(44, 110, 99, 0.45), transparent 58%);
+  background: radial-gradient(circle at center, rgba(21, 84, 154, 0.45), transparent 58%);
 }
 
 .orb--thinking .orb__glow {
@@ -114,7 +114,7 @@
 
 .orb--talking .orb__glow {
   animation: orb-talk 0.55s ease-in-out infinite;
-  background: radial-gradient(circle at center, rgba(231, 169, 59, 0.5), transparent 60%);
+  background: radial-gradient(circle at center, rgba(212, 160, 23, 0.5), transparent 60%);
 }
 
 .orb--talking {

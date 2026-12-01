@@ -85,6 +85,7 @@ def geocode_queries(event: ScrapedEvent) -> list[str]:
         name = re.sub(r"^(NCK|GAK)\b\.?\s*[-–—]?\s*", "", name).strip() or name
     if name and len(name.split()) < 2:
         name = None  # jednowyrazowe nazwy ("Plama", "Gama") łatwo pomylić z czymś innym
+    if name:
         queries.append(f"{name}, Gdańsk")
     return list(dict.fromkeys(queries))
 

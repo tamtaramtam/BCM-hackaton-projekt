@@ -162,12 +162,13 @@ pre {
 }
 
 .ws-chip:hover {
-  border-color: var(--ink);
+  border-color: var(--brick);
+  background: var(--brick-soft);
 }
 
 .ws-chip.is-active {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--brick);
+  border-color: var(--brick);
   color: #fff;
 }
 

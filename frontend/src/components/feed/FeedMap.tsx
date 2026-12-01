@@ -67,7 +67,7 @@ export function FeedMap({ points, start, selectedId, onSelect }: FeedMapProps) {
     const bounds: L.LatLngExpression[] = [[start.lat, start.lon]]
     L.circleMarker([start.lat, start.lon], {
       radius: 8,
-      color: '#14303a',
+      color: '#15549a',
       weight: 4,
       fillColor: '#ffffff',
       fillOpacity: 1,

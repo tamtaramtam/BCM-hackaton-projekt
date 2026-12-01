@@ -18,10 +18,14 @@ from typing import Any
 from app.models.event import AudienceTag, Event, EventType
 from app.models.user import AccessibilityNeed, AgeRange, DiscountBenefit, Interest, ProfilePreferences, TransportPreference
 
-INTEREST_LABELS = {
+INTEREST_LABELS: dict[Interest, str] = {
     Interest.MUZYKA: "muzyka", Interest.SPORT: "sport", Interest.KULTURA: "kultura", Interest.RODZINA: "rodzina",
     Interest.REKODZIELLO: "rękodzieło", Interest.NATURA: "natura", Interest.JEDZENIE: "jedzenie",
     Interest.EDUKACJA: "edukacja", Interest.SPOTKANIA: "spotkania", Interest.SPACERY: "spacery",
+    Interest.FILM: "film", Interest.TEATR: "teatr", Interest.WYSTAWY: "wystawy", Interest.MUZEA: "muzea",
+    Interest.GALERIE: "galerie", Interest.WARSZTATY: "warsztaty", Interest.FESTIWALE: "festiwale",
+    Interest.PARKI: "parki", Interest.BASENY: "baseny", Interest.ROZRYWKA: "rozrywka",
+    Interest.ZOO: "zoo", Interest.BIBLIOTEKI: "biblioteki", Interest.WIDOKI: "punkty widokowe",
 }
 
 # zainteresowanie -> (typy wydarzeń, odbiorcy, kategorie miejsc z OSM, słowa w tytule/tagach)
@@ -31,7 +35,7 @@ INTEREST_MATCH: dict[Interest, tuple[set[EventType], set[AudienceTag], set[str],
                        {"muzeum", "galeria", "biblioteka"}, ("teatr", "wystaw", "spektakl")),
     Interest.RODZINA: ({EventType.RODZINNE}, {AudienceTag.DZIECI, AudienceTag.RODZINY},
                        {"zoo", "akwarium", "trampoliny", "park"}, ("rodzin", "dla dzieci", "familij")),
-    Interest.SPORT: ({EventType.SPORT}, set(), {"basen", "lodowisko", "kregle", "trampoliny"},
+    Interest.SPORT: ({EventType.SPORT}, set(), {"basen", "lodowisko", "obiekt_sportowy", "kregle", "trampoliny"},
                      ("bieg", "mecz", "turniej", "trening")),
     Interest.NATURA: ({EventType.SPACER}, set(), {"park", "punkt_widokowy", "zoo"}, ("przyrod", "eko", "ogród", "las")),
     Interest.SPACERY: ({EventType.SPACER}, set(), {"park", "punkt_widokowy"}, ("spacer",)),
@@ -40,6 +44,20 @@ INTEREST_MATCH: dict[Interest, tuple[set[EventType], set[AudienceTag], set[str],
     Interest.SPOTKANIA: ({EventType.SPOTKANIE}, set(), set(), ("spotkanie", "dyskusj", "rozmowa")),
     Interest.REKODZIELLO: ({EventType.WARSZTAT}, set(), set(), ("rękodzie", "szyci", "ceramik", "haft", "warsztat")),
     Interest.JEDZENIE: (set(), set(), set(), ("kulinar", "degustac", "jarmark", "food")),
+    Interest.FILM: ({EventType.FILM}, set(), set(), ("film", "kino", "seans", "projekcj")),
+    Interest.TEATR: ({EventType.SPEKTAKL}, set(), set(), ("teatr", "spektakl", "opera", "przedstawieni")),
+    Interest.WYSTAWY: ({EventType.WYSTAVA}, set(), {"muzeum", "galeria"}, ("wystaw", "wernisaż", "ekspozycj")),
+    Interest.MUZEA: ({EventType.WYSTAVA}, set(), {"muzeum"}, ("muzeum", "muzeal")),
+    Interest.GALERIE: ({EventType.WYSTAVA}, set(), {"galeria"}, ("galeri", "wernisaż")),
+    Interest.WARSZTATY: ({EventType.WARSZTAT}, set(), set(), ("warsztat", "zajęci", "pracowni")),
+    Interest.FESTIWALE: ({EventType.FESTIWAL}, set(), set(), ("festiwal", "przegląd")),
+    Interest.PARKI: ({EventType.SPACER}, set(), {"park"}, ("park", "ogród")),
+    Interest.BASENY: (set(), set(), {"basen"}, ("basen", "pływalni", "aquapark")),
+    Interest.ROZRYWKA: (set(), set(), {"escape_room", "kregle", "trampoliny", "lodowisko", "atrakcja"},
+                        ("escape", "kręgl", "trampolin", "zabaw", "rozrywk", "stand-up", "kabaret")),
+    Interest.ZOO: (set(), set(), {"zoo", "akwarium"}, ("zoo", "akwarium", "zwierząt", "zwierzęt")),
+    Interest.BIBLIOTEKI: (set(), set(), {"biblioteka"}, ("bibliotek", "czytelni", "książk", "literat")),
+    Interest.WIDOKI: (set(), set(), {"punkt_widokowy"}, ("widok", "taras", "wieża", "panoram")),
 }
 
 AGE_AUDIENCE: dict[AgeRange, set[AudienceTag]] = {
@@ -87,7 +105,7 @@ class ProfileEffects:
             if value not in (None, False):
                 result[key] = value
         if self.interests:
-            result["interests"] = [INTEREST_LABELS[i] for i in self.interests]
+            result["interests"] = [INTEREST_LABELS.get(i, i.value) for i in self.interests]
         if self.audience:
             result["audience"] = sorted(a.value for a in self.audience)
         if self.accessibility_patterns:
@@ -164,14 +182,17 @@ def score_and_reasons(event: Event, attraction_kind: str | None, effects: Profil
 
     matched = []
     for interest in effects.interests:
-        types, audience, kinds, words = INTEREST_MATCH[interest]
+        rule = INTEREST_MATCH.get(interest)
+        if not rule:
+            continue
+        types, audience, kinds, words = rule
         if (
             event.specification.event_type in types
             or (audience and set(event.audience) & audience)
             or (attraction_kind and attraction_kind in kinds)
             or any(word in text for word in words)
         ):
-            matched.append(INTEREST_LABELS[interest])
+            matched.append(INTEREST_LABELS.get(interest, interest.value))
     if matched:
         bonus -= 15 * len(matched)
         reasons.append("pasuje do zainteresowań: " + ", ".join(matched))

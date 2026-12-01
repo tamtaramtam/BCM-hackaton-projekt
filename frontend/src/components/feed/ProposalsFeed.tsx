@@ -21,7 +21,7 @@ const SOURCE_OPTIONS: Array<{ value: SourceFilter; label: string }> = [
 
 const RADIUS_OPTIONS = [1, 2, 5, 10, 25]
 
-const LIMITS = { timed: 10, flexible: 5, unknown: 3, places: 6, day: 6 }
+const LIMITS = { timed: 9, flexible: 6, unknown: 3, places: 6, day: 6 }
 
 function attractionPrice(attraction: Attraction): string {
   if (attraction.is_free === true) return 'Wstęp wolny'
@@ -49,6 +49,7 @@ type SectionProps = {
   id: string
   title: string
   hint?: string
+  variant?: 'event' | 'place'
   total: number
   limit: number
   expanded: boolean
@@ -56,16 +57,16 @@ type SectionProps = {
   children: ReactNode
 }
 
-function FeedSection({ id, title, hint, total, limit, expanded, onExpand, children }: SectionProps) {
+function FeedSection({ id, title, hint, variant = 'event', total, limit, expanded, onExpand, children }: SectionProps) {
   if (total === 0) return null
   return (
-    <section className="feed-section" aria-labelledby={id}>
+    <section className={`feed-section feed-section--${variant}`} aria-labelledby={id}>
       <header className="feed-section__head">
         <h3 id={id}>{title}</h3>
         <span className="feed-section__count">{total}</span>
       </header>
       {hint && <p className="feed-section__hint">{hint}</p>}
-      <ul className="feed-section__list">{children}</ul>
+      <ul className="feed-section__grid">{children}</ul>
       {!expanded && total > limit && (
         <button type="button" className="feed-section__more" onClick={onExpand}>
           Pokaż wszystkie ({total})
@@ -464,6 +465,7 @@ export function ProposalsFeed() {
                 id="feed-places"
                 title="Miejsca otwarte w tym czasie"
                 hint={`Muzea, parki, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
+                variant="place"
                 total={data.places.length}
                 limit={LIMITS.places}
                 expanded={isOpen('places')}

@@ -71,7 +71,7 @@ export function PlanDock({ onOpenPlan, onOpenAssistant }: PlanDockProps) {
       )}
       <button type="button" className="dock__assistant" onClick={onOpenAssistant} aria-label="Asystent">
         <span className="dock__orb">
-          <Orb agentState={null} colors={['#b4232c', '#e7a93b']} />
+          <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
         </span>
         <span className="dock__assistant-label">Asystent</span>
       </button>

@@ -105,7 +105,7 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
     const bounds: L.LatLngExpression[] = []
 
     for (const line of geometry.polylines) {
-      const color = line.kind === 'ride' ? '#b4232c' : '#14303a'
+      const color = line.kind === 'ride' ? '#c8102e' : '#122338'
       const poly = L.polyline(line.points, {
         color,
         weight: line.kind === 'ride' ? 4 : 3,
@@ -118,7 +118,7 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
 
     for (const marker of geometry.markers) {
       const color =
-        marker.kind === 'start' ? '#14303a' : marker.kind === 'attraction' ? '#2c6e63' : '#b4232c'
+        marker.kind === 'start' ? '#122338' : marker.kind === 'attraction' ? '#15549a' : '#c8102e'
       const circle = L.circleMarker([marker.lat, marker.lon], {
         radius: marker.kind === 'start' ? 8 : 7,
         color: '#fff',

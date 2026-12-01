@@ -47,9 +47,9 @@
 }
 
 .map-pin--active .map-pin__dot {
-  border-color: var(--ink);
-  background: var(--amber);
-  box-shadow: 0 0 0 3px rgba(231, 169, 59, 0.4);
+  border-color: var(--brick);
+  background: var(--amber-bright);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.4);
 }
 
 /* Leaflet: warstwy zostają w kontenerze mapy, nie nad całym UI */

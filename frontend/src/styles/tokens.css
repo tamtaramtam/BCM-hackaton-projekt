@@ -1,28 +1,40 @@
 /* ==========================================================================
-   Gdańsk na dziś — system wizualny „Hanza i Motława”
-   Jeden wyrazisty element: plan dnia jako linia tramwajowa (szyna, przystanki,
-   numery linii). Reszta interfejsu jest spokojna: biel, mgła, granat, cegła.
+   Gdańsk na dziś — schemat kolorystyczny Gdańska 60 / 30 / 5 / 5
+   60% biały (#ffffff / #f7f8fa) — tła, karty, panele
+   30% czerwony (#c8102e)       — nagłówek, główne akcje, akcenty sekcji i linii
+    5% niebieski (#15549a)      — miejsca stałe (OSM), autobusy, fokus, asystent
+    5% złoty/żółty (#d4a017)    — korona w nagłówku, stan „W planie”, alerty
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* paleta */
-  --ink: #14303a;
-  --ink-soft: #24505e;
-  --brick: #b4232c;
-  --brick-deep: #8e1a22;
-  --brick-soft: #fbe9ea;
-  --amber: #e7a93b;
-  --amber-soft: #fbefd5;
-  --amber-ink: #6b4a06;
-  --sea: #2c6e63;
-  --sea-soft: #e3f0ed;
-  --fog: #eef2f1;
+  /* 60% biały + neutralny tekst */
   --paper: #ffffff;
-  --muted: #52646a;
-  --line: #d3dcda;
-  --line-strong: #7f9192;
+  --fog: #f7f8fa;
+  --ink: #122338;
+  --ink-soft: #1f3c5c;
+  --muted: #516075;
+  --line: #e2e6ed;
+  --line-strong: #9aa7b8;
+
+  /* 30% gdańska czerwień */
+  --brick: #c8102e;
+  --brick-deep: #9e0c24;
+  --brick-soft: #fdf0f2;
+  --brick-line: #f0b8c1;
+
+  /* 5% gdański niebieski */
+  --sea: #15549a;
+  --sea-deep: #0e3d73;
+  --sea-soft: #eaf2fb;
+  --sea-line: #b4cef0;
+
+  /* 5% gdańskie złoto / żółty */
+  --amber: #d4a017;
+  --amber-bright: #f5c43d;
+  --amber-soft: #fdf4d7;
+  --amber-ink: #6e4e00;
 
   /* typografia */
   --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
@@ -38,7 +50,8 @@
   --r-ctl: 8px;
   --header-h: 3.5rem;
   --gutter: 1rem;
-  --shadow-float: 0 18px 50px rgba(20, 48, 58, 0.28);
+  --shadow-card: 0 8px 22px rgba(18, 35, 56, 0.08);
+  --shadow-float: 0 18px 50px rgba(18, 35, 56, 0.24);
 
   font-family: var(--font);
   font-size: 17px;

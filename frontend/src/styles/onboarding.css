@@ -10,7 +10,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(20, 48, 58, 0.6);
+  background: rgba(18, 35, 56, 0.58);
   overflow: auto;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .onboarding__progress li.is-done {
-  border-color: var(--ink);
+  border-color: var(--brick);
 }
 
 .onboarding__progress li.is-done::before {
@@ -154,13 +154,13 @@
 }
 
 .choice:hover {
-  border-color: var(--ink);
-  background: var(--fog);
+  border-color: var(--brick);
+  background: var(--brick-soft);
 }
 
 .choice.is-active {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--brick);
+  border-color: var(--brick);
   color: #fff;
 }
 

@@ -80,7 +80,7 @@
   left: 50%;
   width: 1.35rem;
   height: 1.35rem;
-  border: 0.3rem solid var(--ink);
+  border: 0.3rem solid var(--brick);
   border-radius: 50%;
   background: var(--paper);
   transform: translate(-50%, -50%);
@@ -280,7 +280,7 @@
 }
 
 .line-badge--bus {
-  background: var(--ink);
+  background: var(--sea);
 }
 
 .walk-chip {
