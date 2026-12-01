@@ -5,12 +5,19 @@ from datetime import time
 import pytest
 from fastapi.testclient import TestClient
 
+from app.attractions.build import KIND_LABELS
 from app.main import app
 from app.models.event import AudienceTag, EventType
-from app.models.user import ProfilePreferences
+from app.models.user import Interest, ProfilePreferences
 from app.routers.events import _repository
 from app.services.planner import plan_day
-from app.services.profile_mapping import effects_from_profile, route_mode_bonus, score_and_reasons
+from app.services.profile_mapping import (
+    INTEREST_LABELS,
+    INTEREST_MATCH,
+    effects_from_profile,
+    route_mode_bonus,
+    score_and_reasons,
+)
 from tests.test_plan import DAY, START, event, request
 
 EVENTS = [
@@ -107,3 +114,35 @@ def test_api_profile_and_explicit_override(client):
 
     explicit = client.post("/api/plan", json={**base, "mobility": {"max_transfers": 3}, "max_items": 3}).json()
     assert explicit["applied"]["max_transfers"] == 3 and explicit["applied"]["max_items"] == 3
+
+
+def test_every_interest_has_label_and_valid_match_rule():
+    all_interests = set(Interest)
+    assert set(INTEREST_LABELS) == all_interests
+    assert set(INTEREST_MATCH) == all_interests
+    for interest, (_, _, kinds, _) in INTEREST_MATCH.items():
+        unknown = kinds - set(KIND_LABELS)
+        assert not unknown, f"{interest} odwołuje się do nieznanych kategorii OSM: {unknown}"
+
+
+def test_api_plan_handles_all_interests_including_teatr(client):
+    theatre_event = event("Spektakl wieczorny", time(12), end=time(13, 30), etype=EventType.SPEKTAKL, place="Teatr")
+    effects = effects_from_profile(profile(interests=["teatr", "film", "muzea"]))
+    bonus, reasons = score_and_reasons(theatre_event, None, effects)
+    assert bonus < 0
+    assert "pasuje do zainteresowań: teatr" in reasons
+
+    body = {
+        "start": {"lat": START[0], "lon": START[1]},
+        "date": DAY.isoformat(),
+        "time_from": "10:00",
+        "time_to": "18:00",
+        "weather_aware": False,
+        "include_attractions": False,
+        "profile": {"interests": [i.value for i in Interest]},
+    }
+    response = client.post("/api/plan", json=body)
+    assert response.status_code == 200
+    data = response.json()
+    assert "teatr" in data["applied_profile"]["interests"]
+    assert len(data["applied_profile"]["interests"]) == len(Interest)

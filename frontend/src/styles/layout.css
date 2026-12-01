@@ -1,0 +1,195 @@
+/* Układ strony głównej: komputer (pytanie u góry, propozycje + plan) i telefon (lista + dok) */
+
+.home--desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 30vw, 420px);
+  align-items: start;
+  gap: 1.1rem;
+  width: min(1680px, 100%);
+  margin: 0 auto;
+  padding: 1rem var(--gutter) 2.5rem;
+  transition: grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home--desktop.is-plan-collapsed {
+  grid-template-columns: minmax(0, 1fr) 3rem;
+}
+
+.home__plan {
+  position: sticky;
+  top: calc(var(--ctx-h, 4rem) + 0.75rem);
+  max-height: calc(100dvh - var(--ctx-h, 4rem) - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--brick);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+
+.home__plan.is-collapsed {
+  height: calc(100dvh - var(--ctx-h, 4rem) - 1.5rem);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: transparent;
+}
+
+.home--mobile {
+  padding-bottom: 0.5rem;
+}
+
+.app-shell--mobile .site-footer {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .home--desktop {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+
+  .home--desktop.is-plan-collapsed {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+}
+
+/* ---------- komunikaty ---------- */
+
+.notice {
+  margin: 0.75rem 1rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--sea);
+  border-radius: 0 8px 8px 0;
+  background: var(--sea-soft);
+  font-size: var(--fs-sm);
+}
+
+.notice--warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.notice--error {
+  border-left-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+  font-weight: 600;
+}
+
+/* ---------- przełączniki i chipy (wspólne dla listy, planu i asystenta) ---------- */
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--fog);
+}
+
+.seg button {
+  min-height: 2.35rem;
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg button:hover {
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--brick);
+  color: #fff;
+}
+
+.seg--small button {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.7rem;
+  font-size: var(--fs-sm);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.15rem;
+  padding: 0.2rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--brick);
+  border-color: var(--brick);
+  color: #fff;
+}
+
+.chip[aria-pressed='true']::before {
+  content: '✓';
+  font-weight: 800;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0 0.8rem 0 0.6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-chip:hover {
+  border-color: var(--brick);
+}
+
+.check-chip:has(input:checked) {
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.check-chip input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+
+.check-chip:has(input:focus-visible) {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}

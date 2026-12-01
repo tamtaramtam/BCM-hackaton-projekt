@@ -1,0 +1,124 @@
+import { useState, type ReactNode } from 'react'
+import type { AccessibilitySummary } from '../../types/accessibility'
+import { BarrierSummary } from '../accessibility/BarrierInfo'
+
+export type FeedRowProps = {
+  variant: 'event' | 'place'
+  /** Kolumna czasu: duża godzina albo krótki opis („do 18:00”, „cały dzień”). */
+  time: ReactNode
+  kind: string
+  title: string
+  meta: Array<string | null | undefined>
+  price: string
+  distance?: string | null
+  imageUrl?: string | null
+  accessibility?: AccessibilitySummary | null
+  accessibilityNotes?: string | null
+  sourceName?: string | null
+  active?: boolean
+  planned: boolean
+  /** Etykieta przycisku dodawania, gdy inna niż „Dodaj” (np. „Zaplanuj na 5.12”). */
+  addLabel?: string
+  /** Powód, dla którego nie da się dodać (np. brak lokalizacji w źródle). */
+  addDisabledReason?: string | null
+  onOpen: () => void
+  onAdd: () => void
+  onRemove: () => void
+}
+
+/** Karta propozycji w siatce: opcjonalne zdjęcie, kategoria i godzina, tytuł i miejsce, cena i „+” na dole. */
+export function FeedRow({
+  variant,
+  time,
+  kind,
+  title,
+  meta,
+  price,
+  distance,
+  imageUrl,
+  accessibility,
+  accessibilityNotes,
+  sourceName,
+  active = false,
+  planned,
+  addLabel,
+  addDisabledReason,
+  onOpen,
+  onAdd,
+  onRemove,
+}: FeedRowProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = Boolean(imageUrl) && failedUrl !== imageUrl
+  const metaLines = meta.filter(Boolean) as string[]
+  return (
+    <li className={`feed-card feed-card--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
+      <button type="button" className="feed-card__open" onClick={onOpen} aria-expanded={active}>
+        {showImage && (
+          <span className="feed-card__media">
+            <img
+              src={imageUrl ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedUrl(imageUrl ?? null)}
+            />
+          </span>
+        )}
+        <span className="feed-card__content">
+          <span className="feed-card__top">
+            <span className="feed-card__kind">{kind}</span>
+            <span className="feed-card__time">{time}</span>
+          </span>
+          <span className="feed-card__title">{title}</span>
+          {(metaLines.length > 0 || distance) && (
+            <span className="feed-card__details">
+              {metaLines.map((line, index) => (
+                <span key={index} className="feed-card__meta">
+                  {line}
+                </span>
+              ))}
+              {distance && <span className="feed-card__distance">{distance}</span>}
+            </span>
+          )}
+          <BarrierSummary
+            accessibility={accessibility}
+            rawNotes={accessibilityNotes}
+            sourceName={sourceName}
+            maxPills={2}
+          />
+        </span>
+      </button>
+      <div className="feed-card__foot">
+        <span className="feed-card__price">{price}</span>
+        {planned ? (
+          <button
+            type="button"
+            className="feed-card__add is-planned"
+            onClick={onRemove}
+            aria-label={`„${title}” jest w planie. Usuń z planu`}
+          >
+            <span aria-hidden="true">✓</span>
+            <span className="feed-card__add-text">W planie</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`feed-card__add ${addLabel ? 'feed-card__add--wide' : ''}`}
+            onClick={onAdd}
+            disabled={Boolean(addDisabledReason)}
+            title={addDisabledReason ?? undefined}
+            aria-label={
+              addDisabledReason
+                ? `Nie można dodać „${title}”: ${addDisabledReason}`
+                : `${addLabel ?? 'Dodaj do planu'}: „${title}”`
+            }
+          >
+            <span aria-hidden="true">+</span>
+            {addLabel && <span className="feed-card__add-text">{addLabel}</span>}
+          </button>
+        )}
+      </div>
+    </li>
+  )
+}

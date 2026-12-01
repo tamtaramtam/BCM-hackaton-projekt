@@ -40,6 +40,7 @@ def missing_stats(events: list[ScrapedEvent]) -> dict[str, int]:
         "price": sum(e.price.missing for e in events),
         "location_address": sum(e.location.address is None for e in events),
         "accessibility_notes": sum(e.accessibility_notes is None for e in events),
+        "image_url": sum(e.image_url is None for e in events),
     }
 
 
@@ -85,6 +86,7 @@ def geocode_queries(event: ScrapedEvent) -> list[str]:
         name = re.sub(r"^(NCK|GAK)\b\.?\s*[-–—]?\s*", "", name).strip() or name
     if name and len(name.split()) < 2:
         name = None  # jednowyrazowe nazwy ("Plama", "Gama") łatwo pomylić z czymś innym
+    if name:
         queries.append(f"{name}, Gdańsk")
     return list(dict.fromkeys(queries))
 

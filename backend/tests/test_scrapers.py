@@ -81,6 +81,17 @@ def test_past_events_are_dropped():
     assert not is_past(ScrapedEvent(**base), today)  # brak daty -> nie wiemy, zostaje
 
 
+def test_geocode_queries_skips_single_word_name_and_never_emits_none():
+    from app.models.event import EventLocation
+    from app.scrapers.event_scraper import ScrapedEvent, geocode_queries
+
+    base = dict(title="x", source_name="s", source_url="https://example.org/x")
+    single = ScrapedEvent(**base, location=EventLocation(name="GAK. Plama", city="Gdańsk"))
+    assert geocode_queries(single) == []
+    multi = ScrapedEvent(**base, location=EventLocation(name="GAK. Scena Muzyczna", city="Gdańsk"))
+    assert geocode_queries(multi) == ["Scena Muzyczna, Gdańsk"]
+
+
 def test_recurring_weekdays_only_explicit():
     assert recurring_weekdays("środy 15:30") == [2]
     assert recurring_weekdays("wtorki i czwartki 17:00") == [1, 3]
@@ -140,6 +151,7 @@ def test_gak_listing_range_list_single():
 
     single = cards["warsztaty-mikolajkowe"]
     assert single["dates"] == [date(2026, 12, 5)] and single["category"] == "warsztat"
+    assert single["image_url"] == "https://gak.gda.pl/wp-content/uploads/2026/11/www-3-768x448.png"
 
 
 def test_gak_detail_single_event():
@@ -154,6 +166,7 @@ def test_gak_detail_single_event():
     assert event.audience == [AudienceTag.RODZINY]
     assert event.specification.event_type == EventType.WARSZTAT
     assert event.accessibility_notes and "Podjazd" in event.accessibility_notes
+    assert str(event.image_url) == "https://gak.gda.pl/wp-content/uploads/2026/11/www-3.png"
     assert "Kiedy:" not in (event.description or "")
 
 
@@ -218,7 +231,8 @@ def test_trojmiasto_imp_id_formats():
 def test_trojmiasto_saves_only_facts():
     event = map_trojmiasto_event(extract_jsonld_events(read("trojmiasto_listing.html"))[0])
     assert event.description is None
-    assert not {"description", "image", "performer"} & set(event.raw)
+    assert str(event.image_url) == "https://s-trojmiasto.pl/zdj/c/n/3/4453/600x0/4453706__kr.webp"
+    assert not {"description", "performer"} & set(event.raw)
     assert event.raw["url"] == str(event.source_url)
 
 
@@ -272,6 +286,28 @@ def test_nck_detail_price_from_text():
     assert event.start_time == time(19) and event.end_time is None
     assert event.specification.event_type == EventType.KONCERT
     assert "Pomorski Jazz" in event.specification.tags
+
+
+def test_nck_and_event_store_image_url_roundtrip():
+    from app.services.event_repository import row_to_event
+    from app.services.event_store import event_to_row
+
+    html = (
+        '<html><head><meta property="og:image" content="/sites/default/files/media/concert.png"></head>'
+        + read("nck_detail_jazz.html").replace("<html><body>", "<body>")
+    )
+    event = nck.parse_detail(html, _nck_card("7301"), today=date(2026, 12, 1))
+    assert str(event.image_url) == "https://www.nck.org.pl/sites/default/files/media/concert.png"
+
+    row = event_to_row(event, seen_at="2026-12-01T00:00:00Z")
+    row["id"] = "00000000-0000-0000-0000-000000000001"
+    assert row["image_url"] == "https://www.nck.org.pl/sites/default/files/media/concert.png"
+    assert row["raw"]["image_url"] == "https://www.nck.org.pl/sites/default/files/media/concert.png"
+
+    # Działa zarówno z kolumną image_url, jak i z fallbackiem z raw (przed migracją 009).
+    assert str(row_to_event(row).image_url) == "https://www.nck.org.pl/sites/default/files/media/concert.png"
+    without_col = {k: v for k, v in row.items() if k != "image_url"}
+    assert str(row_to_event(without_col).image_url) == "https://www.nck.org.pl/sites/default/files/media/concert.png"
 
 
 def test_nck_multi_day_festival_has_no_invented_schedule():

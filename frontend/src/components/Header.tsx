@@ -1,47 +1,31 @@
-import { Link, NavLink } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 type HeaderProps = {
   simplified?: boolean
-  onReplaySurvey?: () => void
+  actions?: ReactNode
 }
 
-export function Header({ simplified = false, onReplaySurvey }: HeaderProps) {
+export function Header({ simplified = false, actions }: HeaderProps) {
   const { user, loading, openLogin, openRegister, logout } = useAuth()
 
   return (
     <header className="site-header">
       <div className="site-header__inner">
         <Link to="/" className="brand" aria-label="Gdańsk na dziś – strona główna">
-          <span className="brand__mark" aria-hidden="true" />
+          <span className="brand__mark" aria-hidden="true">
+            <span />
+            <span />
+          </span>
           <span className="brand__text">
-            <span className="brand__city">Gdańsk</span>
-            <span className="brand__product">na dziś</span>
+            Gdańsk <span className="brand__product">na dziś</span>
           </span>
         </Link>
 
-        <div className="site-header__right">
-          {!simplified && (
-            <nav className="site-nav" aria-label="Główne menu">
-              <NavLink to="/" end>
-                Start
-              </NavLink>
-              <NavLink to="/lab">Scraper Lab</NavLink>
-            </nav>
-          )}
-
-          {onReplaySurvey && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--compact btn--test"
-              onClick={onReplaySurvey}
-              title="Resetuje cookie i otwiera ankietę od nowa"
-            >
-              Test: ankieta
-            </button>
-          )}
-
+        {!simplified && (
           <div className="auth-actions">
+            {actions}
             {!loading && !user && (
               <>
                 <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>
@@ -49,7 +33,7 @@ export function Header({ simplified = false, onReplaySurvey }: HeaderProps) {
                 </button>
                 <button
                   type="button"
-                  className="btn btn--primary btn--compact"
+                  className="btn btn--primary btn--compact auth-actions__register"
                   onClick={openRegister}
                 >
                   Utwórz konto
@@ -71,7 +55,7 @@ export function Header({ simplified = false, onReplaySurvey }: HeaderProps) {
               </>
             )}
           </div>
-        </div>
+        )}
       </div>
     </header>
   )

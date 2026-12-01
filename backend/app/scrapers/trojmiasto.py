@@ -35,6 +35,7 @@ from app.models.event import (
 from app.scrapers.common import (
     PoliteClient,
     clean_text,
+    normalize_image_url,
     parse_price_text,
     split_iso_datetime,
     times_after_godz,
@@ -45,8 +46,8 @@ LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
 SOURCE_NAME = "Trójmiasto.pl"
 DEFAULT_PAGES = 40  # do końca listy (ok. 19 stron, 380 imprez)
 MAX_PAGES = 60
-# Pola JSON-LD, które są utworem portalu (nie faktem) — nie zapisujemy ich nawet w ``raw``.
-COPYRIGHTED_KEYS = ("description", "image", "performer")
+# Pola JSON-LD pomijane w `raw` (opisy zostają w źródle).
+COPYRIGHTED_KEYS = ("description", "performer")
 
 # Kategoria z listingu (slug z URL /imprezy/<slug>/) -> EventType
 CATEGORY_TO_TYPE: dict[str, EventType] = {
@@ -156,6 +157,19 @@ def _classify(info: dict[str, Any] | None) -> tuple[EventType, list[EventGenre],
     return event_type, genres, tags
 
 
+def _node_image(node: dict[str, Any], base_url: str) -> str | None:
+    value = node.get("image")
+    items = value if isinstance(value, list) else [value]
+    for item in items:
+        if isinstance(item, str) and (url := normalize_image_url(item, base_url)):
+            return url
+        if isinstance(item, dict):
+            for key in ("url", "contentUrl"):
+                if isinstance(item.get(key), str) and (url := normalize_image_url(item[key], base_url)):
+                    return url
+    return None
+
+
 def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = None) -> ScrapedEvent | None:
     """JSON-LD (daty, miejsce) + opcjonalnie karta z listingu (kategoria, cena, "dla dzieci")."""
     name = clean_text(node.get("name"))
@@ -236,6 +250,7 @@ def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = Non
         external_id=f"imp{number}" if number else url,
         category=info.get("category") if info else None,
         ticket_url=ticket_url,
+        image_url=_node_image(node, url),
         is_online=is_online,
         raw={
             **{k: v for k, v in node.items() if k not in COPYRIGHTED_KEYS},

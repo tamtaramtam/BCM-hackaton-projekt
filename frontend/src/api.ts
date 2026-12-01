@@ -1,11 +1,14 @@
+import type { AccessibilitySummary } from './types/accessibility'
 import type {
   DayPlanResponse,
+  PlanModifier,
   PlanRequestBody,
   TransitRoute,
+  WeatherForecast,
 } from './types/dayPlan'
 import type { Event } from './types/event'
 
-export type { DayPlanResponse, PlanRequestBody, TransitRoute }
+export type { DayPlanResponse, PlanRequestBody, TransitRoute, WeatherForecast }
 
 export type ServiceStatus = {
   configured: boolean
@@ -100,11 +103,23 @@ export type EventsQuery = {
   sort?: EventsSort
   limit?: number
   offset?: number
+  time_from?: string
+  time_to?: string
+  max_price?: number
+  audience?: string[]
+  accessible?: boolean
+  step_free?: boolean
+  hearing_loop?: boolean
+  accessible_toilet?: boolean
+  strict?: boolean
 }
 
 export type ApiEvent = Event & {
   matching_dates?: string[]
   schedule_precision?: string
+  next_date?: string | null
+  ongoing?: boolean
+  date_label?: string | null
 }
 
 export type EventsListResponse = {
@@ -196,6 +211,7 @@ export type Attraction = {
   hours_known?: boolean
   wheelchair?: string | null
   accessibility_notes?: string | null
+  accessibility?: AccessibilitySummary | null
   is_free?: boolean | null
   website?: string | null
   phone?: string | null
@@ -204,7 +220,7 @@ export type Attraction = {
   source_name: string
   source_url: string
   open_status?: string
-  open_today?: string | null
+  open_today?: string[] | null
   date_label?: string
   distance_m?: number | null
 }
@@ -218,6 +234,10 @@ export type AttractionsQuery = {
   near_lat?: number
   near_lon?: number
   radius_m?: number
+  time_from?: string
+  time_to?: string
+  accessible?: boolean
+  strict?: boolean
 }
 
 export type AttractionsListResponse = {
@@ -255,12 +275,54 @@ export async function buildAttractions(offline = false): Promise<AttractionsBuil
   })
 }
 
-export async function fetchPlan(body: PlanRequestBody): Promise<DayPlanResponse> {
+export async function fetchPlan(
+  body: PlanRequestBody,
+  signal?: AbortSignal,
+): Promise<DayPlanResponse> {
   return apiJson<DayPlanResponse>('/api/plan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
+}
+
+/** Gdy punkt planu odpada: backend zostawia pozostałe i dobiera zamiennik. */
+export async function replacePlanEvent(
+  body: { request: PlanRequestBody; drop_event_id: string; plan_event_ids: string[] },
+  signal?: AbortSignal,
+): Promise<DayPlanResponse> {
+  return apiJson<DayPlanResponse>('/api/plan/replace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
+}
+
+export async function fetchPlanModifiers(): Promise<{ modifiers: PlanModifier[] }> {
+  return apiJson<{ modifiers: PlanModifier[] }>('/api/plan/modifiers')
+}
+
+export async function fetchWeather(
+  query: { date: string; lat: number; lon: number },
+  signal?: AbortSignal,
+): Promise<WeatherForecast> {
+  return apiJson<WeatherForecast>(`/api/weather${buildQuery(query)}`, { signal })
+}
+
+export type PlaceHit = {
+  kind: 'stop' | 'place' | string
+  name: string
+  lat: number
+  lon: number
+  description?: string | null
+  stops?: number
+}
+
+/** Punkt startu: przystanki ZTM + adresy / dzielnice (Nominatim). */
+export async function fetchPlaces(q: string, signal?: AbortSignal): Promise<{ results: PlaceHit[] }> {
+  return apiJson<{ results: PlaceHit[] }>(`/api/places${buildQuery({ q })}`, { signal })
 }
 
 export type TransitRouteQuery = {
@@ -343,6 +405,8 @@ export function normalizeApiEvent(raw: ApiEvent): Event {
     },
     source_name: raw.source_name || 'nieznane',
     source_url: String(raw.source_url || ''),
+    image_url: (raw.image_url as string | null | undefined) ?? null,
+    accessibility: raw.accessibility ?? null,
     matching_dates: Array.isArray(raw.matching_dates) ? raw.matching_dates : [],
     schedule_precision: raw.schedule_precision,
   }

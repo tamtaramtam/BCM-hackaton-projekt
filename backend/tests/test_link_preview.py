@@ -80,9 +80,16 @@ def gbt_event(index: int):
 
 def test_enrich_fills_only_missing_fields_for_same_event():
     event = gbt_event(3)  # Azure meetup 2.12, cena nieznana, brak adresu
-    preview = extract_preview(page(jsonld={**MEETUP_LIKE["@graph"][1], "startDate": "2026-12-02T18:00:00+01:00"}), "https://example.org/m")
+    preview = extract_preview(
+        page(
+            jsonld={**MEETUP_LIKE["@graph"][1], "startDate": "2026-12-02T18:00:00+01:00", "image": ["https://cdn.example.org/cover.jpg"]},
+        ),
+        "https://example.org/m",
+    )
+    assert preview.image == "https://cdn.example.org/cover.jpg" and preview.sources["image"] == "json-ld"
     filled = enrich_event(event, preview)
     assert "location.address" in filled and event.location.address == "ul. Testowa 1 80-001"
+    assert "image_url" in filled and str(event.image_url) == "https://cdn.example.org/cover.jpg"
     assert event.location.name == "Capgemini Polska Sp. z.o.o"  # nazwa z GBT zostaje
     assert event.price.amount_min == 25 and event.price.note == "cena ze strony wydarzenia"
     assert event.raw["enriched_from"]["source"] == "json-ld"

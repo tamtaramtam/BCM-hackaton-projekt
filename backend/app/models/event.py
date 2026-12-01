@@ -203,6 +203,10 @@ class EventBase(BaseModel):
         default=None,
         description="Link do zapisów / rejestracji ze źródła",
     )
+    image_url: HttpUrl | None = Field(
+        default=None,
+        description="URL zdjęcia / grafiki wydarzenia ze źródła",
+    )
     all_day: bool = False
     is_online: bool | None = Field(
         default=None,

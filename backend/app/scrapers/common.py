@@ -10,10 +10,11 @@ import asyncio
 import re
 import time as _time
 from datetime import date, datetime, time
-from urllib.parse import urlparse
+from urllib.parse import quote, urljoin, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
 import httpx
+from pydantic import HttpUrl, TypeAdapter, ValidationError
 
 WARSAW = ZoneInfo("Europe/Warsaw")
 
@@ -38,6 +39,30 @@ _MONTHS = {
     12: ("grudzień", "grudnia", "grudzien", "gru"),
 }
 MONTH_BY_NAME: dict[str, int] = {name: num for num, names in _MONTHS.items() for name in names}
+
+
+_HTTP_URL = TypeAdapter(HttpUrl)
+
+
+def normalize_image_url(value: str | None, base_url: str | None = None) -> str | None:
+    """Normalizuje i waliduje URL obrazka ze źródła; odrzuca placeholdery data:/svg itp."""
+    text = clean_text(value)
+    if not text:
+        return None
+    lowered = text.lower()
+    if lowered.startswith(("data:", "javascript:", "blob:", "#")):
+        return None
+    candidate = urljoin(base_url, text) if base_url else text
+    parsed = urlparse(candidate)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    if " " in parsed.path:
+        parsed = parsed._replace(path=quote(parsed.path, safe="/:@!$&'()*+,;=-._~%"))
+        candidate = urlunparse(parsed)
+    try:
+        return str(_HTTP_URL.validate_python(candidate))
+    except ValidationError:
+        return None
 
 
 def clean_text(value: str | None) -> str | None:

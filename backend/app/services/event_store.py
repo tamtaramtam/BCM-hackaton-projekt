@@ -36,6 +36,9 @@ def event_to_row(event: "ScrapedEvent", seen_at: str) -> dict[str, Any]:
     data = event.model_dump(mode="json")
     location, price, spec = data["location"], data["price"], data["specification"]
     travel, contact = data["travel"], data["contact"]
+    raw = dict(data["raw"]) if isinstance(data.get("raw"), dict) else data.get("raw")
+    if data.get("image_url") and isinstance(raw, dict):
+        raw.setdefault("image_url", data["image_url"])
     return {
         "title": data["title"],
         "description": data["description"],
@@ -79,11 +82,12 @@ def event_to_row(event: "ScrapedEvent", seen_at: str) -> dict[str, Any]:
         "category": data["category"],
         "ticket_url": data.get("ticket_url"),
         "registration_url": data.get("registration_url"),
+        "image_url": data.get("image_url"),
         "all_day": bool(data.get("all_day")),
         "is_online": data.get("is_online"),
         "indoor": data["indoor"],
         "accessibility_notes": data["accessibility_notes"],
-        "raw": data.get("raw"),
+        "raw": raw,
         "last_seen_at": seen_at,
         "is_active": True,
     }
@@ -103,9 +107,22 @@ def save_events(
     rows = [event_to_row(event, seen_at) for event in events]
 
     upserted = 0
+    drop_image_col = False
     for i in range(0, len(rows), BATCH_SIZE):
         batch = rows[i : i + BATCH_SIZE]
-        client.table("events").upsert(batch, on_conflict="source_name,external_id").execute()
+        if drop_image_col:
+            batch = [{k: v for k, v in row.items() if k != "image_url"} for row in batch]
+        try:
+            client.table("events").upsert(batch, on_conflict="source_name,external_id").execute()
+        except Exception as exc:  # noqa: BLE001
+            # Jeśli migracja 009_event_image_url.sql nie została jeszcze uruchomiona w Supabase,
+            # nie blokujemy zapisu — URL zdjęcia jest zachowany również w `raw.image_url`.
+            if not drop_image_col and "image_url" in str(exc):
+                drop_image_col = True
+                fallback = [{k: v for k, v in row.items() if k != "image_url"} for row in batch]
+                client.table("events").upsert(fallback, on_conflict="source_name,external_id").execute()
+            else:
+                raise
         upserted += len(batch)
 
     deactivated = 0

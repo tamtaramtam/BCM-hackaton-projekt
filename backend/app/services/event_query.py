@@ -15,6 +15,7 @@ from datetime import date, time, timedelta
 from typing import Any, Protocol
 
 from app.models.event import AudienceTag, Event, EventType
+from app.services.accessibility import analyze_notes, is_step_free_confirmed, status_map
 
 
 @dataclass
@@ -31,6 +32,9 @@ class EventFilters:
     city: str | None = None
     q: str | None = None
     accessible_only: bool = False
+    step_free_only: bool = False
+    hearing_loop_only: bool = False
+    accessible_toilet_only: bool = False
     strict: bool = False
 
 
@@ -163,6 +167,15 @@ def matches(event: Event, f: EventFilters) -> list[date] | None:
             return None
     if f.accessible_only and not event.accessibility_notes:
         return None
+    if f.step_free_only or f.hearing_loop_only or f.accessible_toilet_only:
+        summary = analyze_notes(event.accessibility_notes, event.source_name)
+        statuses = status_map(summary)
+        if f.step_free_only and not is_step_free_confirmed(summary):
+            return None
+        if f.hearing_loop_only and statuses.get("hearing_loop") != "available":
+            return None
+        if f.accessible_toilet_only and statuses.get("toilet") != "available":
+            return None
     if f.q and not _text_ok(event, f.q):
         return None
     if not _price_ok(event, f) or not _time_ok(event, days, f):

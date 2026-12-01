@@ -23,6 +23,7 @@ from typing import Any
 from app.attractions.opening_hours import format_ranges, hours_on
 from app.models.attraction import Attraction
 from app.models.event import AudienceTag, Event, EventType
+from app.services.accessibility import analyze_notes, analyze_osm_tags, has_mobility_barrier
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
 from app.services.profile_mapping import ProfileEffects, discount_note, route_mode_bonus, score_and_reasons
@@ -184,6 +185,7 @@ class Candidate:
     flexible: bool
     visit_s: int = ESTIMATED_MINUTES[EventType.WYSTAVA] * 60
     attraction: Attraction | None = None  # miejsce stałe z OSM (event to wtedy jego odwzorowanie)
+    accessibility: dict[str, Any] = field(default_factory=dict)
 
 
 ATTRACTION_PENALTY = 25  # wydarzenia mają pierwszeństwo, miejsca wypełniają luki
@@ -224,8 +226,14 @@ def attraction_candidates(attractions: list[Attraction], req: PlanRequest, appli
             accessibility_notes=a.accessibility_notes,
             indoor=a.indoor,
         )
+        accessibility = analyze_osm_tags(
+            a.osm_accessibility_tags,
+            wheelchair=a.wheelchair,
+            notes=a.accessibility_notes,
+            source_name=a.source_name,
+        )
         result.append(Candidate(event, a.indoor, a.indoor_basis, _secs(opens), _secs(closes), True, True,
-                                visit_s=a.visit_minutes * 60, attraction=a))
+                                visit_s=a.visit_minutes * 60, attraction=a, accessibility=accessibility))
     return result
 
 
@@ -258,7 +266,10 @@ def build_candidates(events: list[Event], req: PlanRequest, applied: Applied) ->
         indoor, basis = classify(event)
         if applied.indoor_only and indoor is not True:
             continue
-        result.append(Candidate(event, indoor, basis, start_s, end_s, estimated, flexible))
+        accessibility = analyze_notes(event.accessibility_notes, event.source_name)
+        if (req.profile.wheelchair or req.accessible_only) and has_mobility_barrier(accessibility):
+            continue  # źródło wprost potwierdza barierę (np. schody / bez windy / niedostępne dla wózków)
+        result.append(Candidate(event, indoor, basis, start_s, end_s, estimated, flexible, accessibility=accessibility))
     return result
 
 
@@ -361,9 +372,44 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
     if p.candidate.attraction:
         score += ATTRACTION_PENALTY
     kind = p.candidate.attraction.kind if p.candidate.attraction else None
-    score += score_and_reasons(p.candidate.event, kind, req.profile)[0]
+    score += score_and_reasons(p.candidate.event, kind, req.profile, p.candidate.accessibility)[0]
     score += route_mode_bonus(p.route, req.profile)
     return score
+
+
+def _pick(options: list[Placed], now_s: int, req: PlanRequest, next_fixed_s: int | None = None) -> Placed | None:
+    """Najlepsza opcja; miejsce stałe tylko wtedy, gdy nie zabiera czasu najbliższemu wydarzeniu."""
+    next_event = min((p.start_s for p in options if not p.candidate.attraction), default=None)
+    if next_fixed_s is not None:
+        next_event = next_fixed_s if next_event is None else min(next_event, next_fixed_s)
+    allowed = [
+        p for p in options
+        if not p.candidate.attraction or next_event is None or p.end_s + BREAK_MIN * 60 <= next_event
+    ] or [p for p in options if not p.candidate.attraction]
+    return min(allowed, key=lambda p: (_score(p, now_s, req), p.start_s)) if allowed else None
+
+
+def _fill_before_kept(kept: Placed, options: list[Placed], kept_ids: set[str], candidates: list[Candidate],
+                      used: set[str], placed_count: int, transit: TransitDay | None, req: PlanRequest,
+                      applied: Applied, end_limit_s: int, budget_left: float | None,
+                      weather: DayForecast | None) -> Placed:
+    """Wypełniacz przed najwcześniejszym zachowanym punktem albo sam ten punkt, gdy nic się nie mieści."""
+    remaining_kept = [c for c in candidates if str(c.event.id) in kept_ids and str(c.event.id) not in used]
+    if placed_count + len(remaining_kept) >= applied.max_items:
+        return kept  # brak wolnych miejsc — wypełniacz wypchnąłby zachowany punkt
+    kept_cost = sum(_price(c.event) or 0 for c in remaining_kept)
+    fillers = []
+    for p in options:
+        if str(p.candidate.event.id) in kept_ids or p.end_s + BREAK_MIN * 60 > kept.start_s:
+            continue
+        if budget_left is not None and (_price(p.candidate.event) or 0) + kept_cost > budget_left:
+            continue
+        loc = p.candidate.event.location
+        after = _try_place(kept.candidate, p.end_s + BREAK_MIN * 60, (loc.latitude, loc.longitude),
+                           loc.name or p.candidate.event.title, transit, req, applied, end_limit_s, None, weather)
+        if after is not None and after.start_s <= kept.start_s:
+            fillers.append(p)
+    return _pick(fillers, kept.route["depart_s"] if kept.route else kept.start_s, req, kept.start_s) or kept
 
 
 def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
@@ -379,6 +425,7 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     budget_left = req.budget
     placed: list[Placed] = []
     used: set[str] = set()
+    kept_ids = {str(i) for i in req.keep_event_ids}
 
     while len(placed) < applied.max_items:
         options = []
@@ -390,13 +437,13 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
                 options.append(p)
         if not options:
             break
-        # Miejsce stałe tylko wtedy, gdy nie zabiera czasu najbliższemu możliwemu wydarzeniu
-        next_event = min((p.start_s for p in options if not p.candidate.attraction), default=None)
-        allowed = [
-            p for p in options
-            if not p.candidate.attraction or next_event is None or p.end_s + BREAK_MIN * 60 <= next_event
-        ] or [p for p in options if not p.candidate.attraction]
-        best = min(allowed, key=lambda p: (_score(p, now, req), p.start_s))
+        kept_options = [p for p in options if str(p.candidate.event.id) in kept_ids]
+        if kept_options:
+            # Punkt zachowany przez użytkownika: przed nim tylko to, co zdąży się skończyć i dojechać
+            best = _fill_before_kept(min(kept_options, key=lambda p: p.start_s), options, kept_ids, candidates,
+                                     used, len(placed), transit, req, applied, end_limit, budget_left, weather)
+        else:
+            best = _pick(options, now, req)
         if best.route and not best.candidate.flexible and best.start_s - best.route["arrive_s"] > BREAK_MIN * 60:
             # Długie czekanie na miejscu -> wyjdź później (przerwa w punkcie wyjścia, nie na przystanku)
             later = max(now, best.start_s - BUFFER_MIN * 60 - (best.route["duration_min"] + 15) * 60)
@@ -440,19 +487,24 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
             "indoor_basis": p.candidate.indoor_basis,
             "alternatives": alternatives,
             "match_reasons": score_and_reasons(
-                p.candidate.event, p.candidate.attraction.kind if p.candidate.attraction else None, req.profile
+                p.candidate.event,
+                p.candidate.attraction.kind if p.candidate.attraction else None,
+                req.profile,
+                p.candidate.accessibility,
             )[1] + _fixed_reasons(p.candidate),
         }
         if p.candidate.attraction:
             a = p.candidate.attraction
             entry["attraction"] = {**a.model_dump(mode="json"),
+                                   "accessibility": p.candidate.accessibility,
                                    "open_today": format_ranges(hours_on(a.opening_hours_raw, req.day) or [])}
             warnings.append(f"„{a.name}”: czas wizyty szacowany ({a.visit_minutes} min); godziny otwarcia "
                             f"z OpenStreetMap — sprawdź na stronie miejsca")
             if a.is_free is None:
                 warnings.append(f"„{a.name}”: OpenStreetMap nie podaje, czy wstęp jest płatny")
         else:
-            entry["event"] = p.candidate.event.model_dump(mode="json")
+            entry["event"] = {**p.candidate.event.model_dump(mode="json"),
+                              "accessibility": p.candidate.accessibility}
         items.append(entry)
         if p.candidate.attraction:
             pass  # ostrzeżenia dla miejsc dodane wyżej
@@ -469,6 +521,10 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
         warnings.append(f"{unknown_cost} punkt(y) bez ceny w źródle — sprawdź pod linkiem")
     if req.weather_aware and (not forecast or not forecast.available):
         warnings.append("Brak prognozy pogody — plan B (deszcz, śnieg) nieaktywny")
+    titles_by_id = {str(e.id): e.title for e in events} | {str(c.event.id): c.event.title for c in candidates}
+    for kept_id in req.keep_event_ids:
+        if str(kept_id) not in used:
+            warnings.append(f"Nie zmieściło się w planie: {titles_by_id.get(str(kept_id), 'brak danych')}")
     if not placed:
         warnings.append("Nie znaleziono wydarzeń pasujących do kryteriów — spróbuj szerszego okna godzin lub budżetu")
     warnings.extend(req.profile.notes)

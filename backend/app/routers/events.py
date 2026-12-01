@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.models.event import AudienceTag, Event, EventType
 from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS
 from app.scrapers.common import WARSAW
+from app.services.accessibility import analyze_notes
 from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -56,6 +57,9 @@ def list_events(
     city: Annotated[str | None, Query(description="Domyślnie Gdańsk; pusty = wszystkie")] = "Gdańsk",
     q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
     accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
+    step_free: Annotated[bool, Query(description="Tylko potwierdzone bez schodów / z podjazdem / na parterze")] = False,
+    hearing_loop: Annotated[bool, Query(description="Tylko potwierdzone z pętlą indukcyjną w źródle")] = False,
+    accessible_toilet: Annotated[bool, Query(description="Tylko potwierdzone z toaletą dla OzN w źródle")] = False,
     strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
     sort: Annotated[
         str,
@@ -93,6 +97,9 @@ def list_events(
         city=city or None,
         q=q,
         accessible_only=accessible,
+        step_free_only=step_free,
+        hearing_loop_only=hearing_loop,
+        accessible_toilet_only=accessible_toilet,
         strict=strict,
     )
     found = search_events(repo.list_active(), filters, sort=sort)
@@ -108,6 +115,7 @@ def list_events(
         "events": [
             {
                 **event.model_dump(mode="json"),
+                "accessibility": analyze_notes(event.accessibility_notes, event.source_name),
                 "matching_dates": [d.isoformat() for d in days],
                 "schedule_precision": schedule_precision(event),
                 **date_display(event, days),
@@ -141,6 +149,7 @@ def events_schema() -> dict[str, object]:
             "source_url",
             "ticket_url",
             "registration_url",
+            "image_url",
             "all_day",
             "is_online",
         ],

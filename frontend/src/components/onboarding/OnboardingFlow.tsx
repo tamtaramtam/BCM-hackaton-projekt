@@ -20,6 +20,7 @@ import {
   type OnboardingState,
 } from '../../lib/onboarding'
 import { useAuth } from '../../context/AuthContext'
+import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
 
 type Step = 'welcome' | 'age' | 'interests' | 'extras' | 'account'
 
@@ -38,8 +39,22 @@ const ACCESS_OPTIONS = Object.entries(ACCESSIBILITY_LABELS) as [
   string,
 ][]
 
+function Progress({ step }: { step: number }) {
+  return (
+    <div className="onboarding__progress">
+      <p className="onboarding__step">Pytanie {step} z 3</p>
+      <ol aria-hidden="true">
+        {[1, 2, 3].map((index) => (
+          <li key={index} className={index <= step ? 'is-done' : ''} />
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
   const { openRegister } = useAuth()
+  const { setSimplified } = useAccessibilityDisplay()
   const initial = useMemo(() => loadGuestProfile(), [])
   const [step, setStep] = useState<Step>('welcome')
   const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
@@ -126,11 +141,10 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
       <div className="onboarding__panel">
         {step === 'welcome' && (
           <>
-            <p className="onboarding__eyebrow">Witamy</p>
-            <h2 id="onboarding-title">Gdańsk na dziś</h2>
+            <h2 id="onboarding-title">Masz wolny czas? Sprawdź, co dziś w Gdańsku.</h2>
             <p className="onboarding__lead">
-              Odpowiedz na kilka prostych pytań — podpowiemy lepsze pomysły na wolny czas.
-              Ankietę i konto możesz pominąć.
+              Odpowiedz na trzy krótkie pytania, a podpowiemy wydarzenia i miejsca dopasowane do
+              Ciebie. Możesz to pominąć — aplikacja działa także bez ankiety i bez konta.
             </p>
             <div className="onboarding__actions">
               <button type="button" className="btn btn--primary" onClick={goSurvey}>
@@ -140,12 +154,25 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
                 Pomiń i przejdź dalej
               </button>
             </div>
+            <div className="onboarding__a11y-box">
+              <p>Wolisz prostszy układ i większy tekst?</p>
+              <button
+                type="button"
+                className="btn btn--ghost btn--compact"
+                onClick={() => {
+                  setSimplified(true)
+                  skipAll()
+                }}
+              >
+                Włącz tryb uproszczony
+              </button>
+            </div>
           </>
         )}
 
         {step === 'age' && (
           <>
-            <p className="onboarding__step">Pytanie 1 z 3</p>
+            <Progress step={1} />
             <h2 id="onboarding-title">Jaki jest Twój przedział wiekowy?</h2>
             <p className="onboarding__lead">Wybierz jedną odpowiedź.</p>
             <div className="choice-grid" role="group" aria-label="Przedział wiekowy">
@@ -170,11 +197,10 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
         {step === 'interests' && (
           <>
-            <p className="onboarding__step">Pytanie 2 z 3</p>
+            <Progress step={2} />
             <h2 id="onboarding-title">Co lubisz robić?</h2>
             <p className="onboarding__lead">
-              Wybierz co najmniej 3 — możesz zaznaczyć tyle, ile chcesz ({INTEREST_OPTIONS.length}{' '}
-              kategorii).
+              Zaznacz co najmniej trzy. Wybrano: {prefs.interests.length}.
             </p>
             <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
               {INTEREST_OPTIONS.map(([value, label]) => (
@@ -203,7 +229,7 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
         {step === 'extras' && (
           <>
-            <p className="onboarding__step">Pytanie 3 z 3</p>
+            <Progress step={3} />
             <h2 id="onboarding-title">Jak zwykle się przemieszczasz?</h2>
             <p className="onboarding__lead">To pytanie jest opcjonalne.</p>
             <div className="choice-grid" role="group" aria-label="Transport">
@@ -257,7 +283,6 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
         {step === 'account' && (
           <>
-            <p className="onboarding__eyebrow">Opcjonalnie</p>
             <h2 id="onboarding-title">Chcesz założyć konto?</h2>
             <p className="onboarding__lead">
               Konto przyda się, jeśli chcesz zapisać ulubione pomysły na innych urządzeniach.

@@ -12,7 +12,7 @@ const emptyRegister = {
 }
 
 export function AuthModal() {
-  const { modal, closeModal, login, register, configured } = useAuth()
+  const { modal, closeModal, login, register, configured, openLogin, openRegister } = useAuth()
   const [loginForm, setLoginForm] = useState({ identifier: '', password: '' })
   const [registerForm, setRegisterForm] = useState(emptyRegister)
   const [error, setError] = useState<string | null>(null)
@@ -206,6 +206,16 @@ export function AuthModal() {
               Anuluj
             </button>
           </div>
+          <p className="auth-form__switch">
+            {modal === 'login' ? 'Nie masz konta?' : 'Masz już konto?'}{' '}
+            <button
+              type="button"
+              className="link-button"
+              onClick={modal === 'login' ? openRegister : openLogin}
+            >
+              {modal === 'login' ? 'Utwórz konto' : 'Zaloguj się'}
+            </button>
+          </p>
         </form>
       </div>
     </div>

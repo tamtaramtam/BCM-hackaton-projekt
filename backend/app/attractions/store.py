@@ -15,6 +15,7 @@ from app.attractions.opening_hours import Ranges, format_ranges, hours_on
 from app.config import get_settings
 from app.models.attraction import Attraction
 from app.scrapers.common import USER_AGENT
+from app.services.accessibility import analyze_osm_tags
 from app.transit.router import walk_meters
 
 _cache: list[Attraction] | None = None
@@ -78,6 +79,12 @@ def open_info(attraction: Attraction, day: date, time_from: time | None = None, 
 def attraction_payload(attraction: Attraction, info: OpenInfo, distance_m: int | None = None) -> dict[str, Any]:
     return {
         **attraction.model_dump(mode="json"),
+        "accessibility": analyze_osm_tags(
+            attraction.osm_accessibility_tags,
+            wheelchair=attraction.wheelchair,
+            notes=attraction.accessibility_notes,
+            source_name=attraction.source_name,
+        ),
         "open_status": info.status,
         "open_today": format_ranges(info.ranges) if info.ranges is not None else None,
         "date_label": info.label,

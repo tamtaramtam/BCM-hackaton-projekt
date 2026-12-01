@@ -147,6 +147,21 @@ def parse_event_node(node: dict[str, Any]) -> PreviewEvent:
 # --- całość -------------------------------------------------------------------
 
 
+def _jsonld_image(node: dict[str, Any] | None) -> str | None:
+    if not node:
+        return None
+    value = node.get("image")
+    items = value if isinstance(value, list) else [value]
+    for item in items:
+        if isinstance(item, str) and (url := clean_text(item)):
+            return url
+        if isinstance(item, dict):
+            for key in ("url", "contentUrl"):
+                if isinstance(item.get(key), str) and (url := clean_text(item[key])):
+                    return url
+    return None
+
+
 def _meta(soup: BeautifulSoup, **attrs: str) -> str | None:
     tag = soup.find("meta", attrs=attrs)
     return clean_text(tag.get("content")) if tag else None
@@ -169,7 +184,11 @@ def extract_preview(html: str, url: str) -> LinkPreview:
             ("og", _meta(soup, property="og:description")),
             ("meta", _meta(soup, name="description")),
         ],
-        "image": [("og", _meta(soup, property="og:image"))],
+        "image": [
+            ("json-ld", _jsonld_image(event_node)),
+            ("og", _meta(soup, property="og:image")),
+            ("meta", _meta(soup, name="twitter:image")),
+        ],
         "site_name": [("og", _meta(soup, property="og:site_name"))],
     }
     for field, options in candidates.items():
