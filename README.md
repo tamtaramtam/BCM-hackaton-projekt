@@ -50,8 +50,30 @@ W Dashboard → **SQL Editor** wklej i uruchom po kolei:
 
 1. `backend/supabase/migrations/001_user_profiles.sql`
 2. `backend/supabase/migrations/002_events.sql`
+3. `backend/supabase/migrations/003_scraper.sql` (kolumny pod scrapery + log `scrape_runs`)
 
 Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
+
+### Wyszukiwanie wydarzeń — `GET /api/events`
+
+Czyta tabelę `events` kluczem anon (`SUPABASE_URL` + `SUPABASE_ANON_KEY`; bez nich zwraca 503). Parametry (wszystkie opcjonalne):
+
+| Parametr | Przykład | Znaczenie |
+|---|---|---|
+| `date`, `date_to` | `2026-12-05`, `2026-12-07` | dzień (domyślnie dziś) lub zakres, maks. 31 dni |
+| `time_from`, `time_to` | `12:00`, `20:00` | wolny czas — wydarzenie musi zaczynać się / trwać w tym oknie |
+| `max_price` | `50` | budżet w zł (darmowe zawsze pasują) |
+| `free` | `true` | tylko potwierdzone w źródle jako bezpłatne |
+| `type` | `koncert` (można powtarzać) | typ wydarzenia |
+| `audience` | `seniorzy` (można powtarzać) | odbiorcy |
+| `source`, `city`, `q` | `q=jazz` | źródło, miasto (domyślnie Gdańsk), szukanie tekstu |
+| `accessible` | `true` | tylko z informacją o dostępności w źródle |
+| `strict` | `true` | odrzuć wydarzenia z **brakiem danych** w filtrowanym polu (domyślnie zostają i UI pokazuje „brak danych”) |
+| `limit`, `offset` | `50`, `0` | stronicowanie |
+
+Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się odbywa — oraz `schedule_precision`: `exact` (konkretny dzień / lista dni), `weekly` (cykl w jawnie podane dni tygodnia, np. „środy 15:30”) albo `range` (źródło podaje tylko zakres dat, np. wystawa — UI powinno dopisać „sprawdź dni w źródle”; `strict=true` je pomija).
+
+Do testów bez bazy: `EVENTS_DATA_SOURCE=local` w `backend/.env` — endpoint czyta wtedy najnowsze pliki z `backend/scrape_output/` (tworzy je `python -m app.scrapers.preview`). Przykład: `/api/events?date=2026-12-06&time_from=12:00&time_to=20:00&max_price=50`.
 
 ## Scraper Lab (testy ekipy)
 
@@ -63,9 +85,27 @@ Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
 Dostępne scrapery na start:
 - `demo_fixture` — lokalny HTML (offline)
 - `http_preview` — podgląd dowolnego URL (status, tytuł, linki, wycinek)
-- `team_sandbox` — plik do edycji przez ekipę: `backend/app/scrapers/team_sandbox.py`
 
-Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`.
+Scrapery prawdziwych źródeł (zapis do tabeli `events`):
+- `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych
+- `gak` — Gdański Archipelag Kultury (`gak.gda.pl/kalendarz-wydarzen`), listing + strony szczegółów (godzina, wstęp, adres, **dostępność**)
+- `nck` — Nadbałtyckie Centrum Kultury (`nck.org.pl/pl/kalendarium`), listing + strony szczegółów (termin, wstęp, **udogodnienia**: pętla indukcyjna, PJM, parter), tylko wydarzenia w Gdańsku
+- `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; zapisujemy **tylko fakty + link** (bez opisów i zdjęć — to utwory portalu). Regulamin Portalu nie zabrania pobierania, `robots.txt` pozwala na `/imprezy/`, brak zastrzeżenia TDM
+
+Parametry w Labie (pole JSON): `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
+
+Z linii poleceń (to samo uruchamia GitHub Actions co 6 h — `.github/workflows/scrape.yml`):
+
+```powershell
+cd backend
+python -m app.scrapers.cli --source gbt            # podgląd, bez zapisu
+python -m app.scrapers.cli --source all --save     # wszystkie źródła -> Supabase
+python -m pytest                                   # testy parserów (offline, na fixture'ach)
+```
+
+Zasada: scraper zapisuje tylko to, co jest w źródle. Brak godziny/ceny/adresu = `NULL` → UI pokazuje „brak danych”. Surowy rekord ze źródła trafia do kolumny `raw`.
+
+Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`. Dla źródła wydarzeń dziedziczcie po `EventScraper` (`event_scraper.py`) i zwracajcie `ScrapedEvent` — zapis, deduplikacja i statystyki braków działają wtedy same.
 
 ## Wymagania
 
