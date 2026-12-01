@@ -13,6 +13,7 @@ Parametry (wszystkie opcjonalne):
 from __future__ import annotations
 
 import json
+import re
 from abc import abstractmethod
 from typing import Any
 
@@ -21,7 +22,7 @@ from pydantic import Field
 from app.config import get_settings
 from app.models.event import EventCreate
 from app.scrapers.base import BaseScraper, ScraperItem, ScraperRunResult
-from app.scrapers.common import PoliteClient
+from app.scrapers.common import PoliteClient, clean_text
 
 
 class ScrapedEvent(EventCreate):
@@ -39,6 +40,59 @@ def missing_stats(events: list[ScrapedEvent]) -> dict[str, int]:
         "location_address": sum(e.location.address is None for e in events),
         "accessibility_notes": sum(e.accessibility_notes is None for e in events),
     }
+
+
+def geocode_queries(event: ScrapedEvent) -> list[str]:
+    """Zapytania do geokodera z danych źródła: najpierw adres, potem nazwa miejsca."""
+    def tidy(text: str | None) -> str | None:
+        text = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", text or "")  # "[wejście od ...]", "(parter)"
+        return clean_text(text.replace("–", " ").replace("—", " "))
+
+    queries = []
+    address = tidy(event.location.address)
+    if address:
+        # Nominatim najlepiej rozumie "Ulica 12, Gdańsk" — bez "ul.", kodu i dzielnicy
+        street = re.search(
+            r"(?:ul\.|al\.|aleja|pl\.)?\s*([A-ZĄĆĘŁŃÓŚŹŻ0-9][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ.\- ]*?[a-ząćęłńóśźż])\s+"
+            r"(\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)?)\b",
+            address,
+        )
+        if street:
+            queries.append(f"{street.group(1).strip()} {street.group(2)}, Gdańsk")
+        without_postal = clean_text(re.sub(r"\b\d{2}\s?[-–]\s?\d{3}\b", "", address))
+        if without_postal:
+            queries.append(without_postal if "Gdańsk" in without_postal else f"{without_postal}, Gdańsk")
+    name = tidy(re.split(r",| i ", event.location.name or "")[0])
+    if name:
+        name = re.sub(r"^(NCK|GAK)\b\.?\s*[-–—]?\s*", "", name).strip() or name
+    if name and len(name.split()) < 2:
+        name = None  # jednowyrazowe nazwy ("Plama", "Gama") łatwo pomylić z czymś innym
+        queries.append(f"{name}, Gdańsk")
+    return list(dict.fromkeys(queries))
+
+
+async def geocode_events(events: list[ScrapedEvent], logs: list[str]) -> None:
+    """Współrzędne dla wydarzeń w Gdańsku bez lat/lon (Nominatim, cache w geocode_cache.json)."""
+    from app.services.geocoding import Geocoder, nominatim_client
+
+    geocoder = Geocoder()
+    found = missing = 0
+    async with nominatim_client() as client:
+        for event in events:
+            if event.location.latitude is not None or (event.location.city or "") != "Gdańsk":
+                continue
+            for query in geocode_queries(event):
+                results = await geocoder.search(client, query)
+                if results:
+                    event.location.latitude, event.location.longitude = results[0]["lat"], results[0]["lon"]
+                    if event.raw is not None:
+                        event.raw["geocoded_from"] = {"query": query, "match": results[0]["display_name"]}
+                    found += 1
+                    break
+            else:
+                missing += 1
+    geocoder.save()
+    logs.append(f"Geokodowanie: znaleziono {found}, brak {missing}, zapytań do Nominatim {geocoder.requests}")
 
 
 class EventScraper(BaseScraper):
@@ -71,6 +125,8 @@ class EventScraper(BaseScraper):
         limit = params.get("limit")
         if isinstance(limit, int) and limit > 0:
             result = result[:limit]
+        if params.get("geocode", True):
+            await geocode_events(result, logs)
         return result, logs
 
     async def run(self, params: dict[str, Any] | None = None) -> ScraperRunResult:

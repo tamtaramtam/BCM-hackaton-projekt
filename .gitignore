@@ -29,6 +29,8 @@ __pycache__/
 
 # Lokalne wyniki scraperów (podgląd)
 scrape_output/
+transit_data/
+geocode_cache.json
 
 # Lokalna konfiguracja Claude Code
 .claude/

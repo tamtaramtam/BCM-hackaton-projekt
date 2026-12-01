@@ -1,0 +1,438 @@
+"""Plan całego dnia (C1) z planem B na deszcz (C4).
+
+Algorytm zachłanny i deterministyczny:
+1. kandydaci = wydarzenia z ``search_events`` na dany dzień (okno godzin, budżet, filtry) ze współrzędnymi,
+2. od punktu startu wybieramy kolejne wydarzenie z najlepszym wynikiem (krótki dojazd, mało czekania,
+   dopasowanie do filtrów), na które zdążymy (przyjazd + zapas <= początek),
+3. między punktami: dojazd ZTM (``transit.router``) i przerwy, gdy jest luka.
+
+Zasady uczciwości:
+- dane wydarzenia są ze źródła; jeśli źródło nie podaje końca, planer przyjmuje SZACOWANY czas pobytu
+  (``end_time_estimated = true``) — to założenie planu, nie dana wydarzenia,
+- przy deszczu (prognoza) wydarzenia nie-pod-dachem zastępujemy alternatywą pod dachem.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
+from typing import Any
+
+from app.models.event import AudienceTag, Event, EventType
+from app.services.event_query import EventFilters, schedule_precision, search_events
+from app.services.indoor import classify
+from app.services.weather import DayForecast
+from app.transit.router import RouteOptions, hhmm, plan_route, walk_meters
+from app.transit.store import TransitDay
+
+BUFFER_MIN = 10  # zapas przed wydarzeniem
+BREAK_MIN = 30  # luka >= tyle -> blok "przerwa"
+CLOSER_TRAVEL_MIN = 20
+NO_EVENING_END = time(18, 0)
+DEFAULT_MAX_ITEMS = 3
+ESTIMATED_MINUTES: dict[EventType, int] = {
+    EventType.KONCERT: 120,
+    EventType.SPEKTAKL: 120,
+    EventType.FILM: 120,
+    EventType.WYSTAVA: 60,
+    EventType.WARSZTAT: 90,
+    EventType.SPOTKANIE: 90,
+}
+DEFAULT_ESTIMATE_MIN = 90
+
+MODIFIERS: dict[str, dict[str, str]] = {
+    "closer": {"label": "Coś bliżej", "description": f"Dojazd do każdego punktu najwyżej {CLOSER_TRAVEL_MIN} min"},
+    "no_evening": {"label": "Bez wieczoru", "description": f"Koniec planu najpóźniej o {NO_EVENING_END:%H:%M}"},
+    "cheaper": {"label": "Taniej", "description": "Tylko wydarzenia potwierdzone jako bezpłatne"},
+    "indoor_only": {"label": "Tylko pod dachem", "description": "Tylko wydarzenia pod dachem (np. gdy pada)"},
+    "fewer_transfers": {"label": "Bez przesiadek", "description": "Dojazd bez przesiadek"},
+    "slower": {"label": "Wolniejsze tempo", "description": "Wolniejszy marsz, mniej chodzenia"},
+    "shorter": {"label": "Mniej punktów", "description": "O jeden punkt mniej"},
+}
+
+
+@dataclass
+class Mobility:
+    max_transfers: int = 2
+    walk_speed: str = "normal"
+    max_walk_m: int = 800
+    wheelchair: bool = False
+
+
+@dataclass
+class PlanRequest:
+    start: tuple[float, float]
+    start_name: str
+    day: date
+    time_from: time
+    time_to: time
+    budget: float | None = None
+    types: list[EventType] = field(default_factory=list)
+    audience: list[AudienceTag] = field(default_factory=list)
+    q: str | None = None
+    accessible_only: bool = False
+    mobility: Mobility = field(default_factory=Mobility)
+    modifiers: list[str] = field(default_factory=list)
+    exclude_event_ids: list[str] = field(default_factory=list)
+    keep_event_ids: list[str] = field(default_factory=list)
+    weather_aware: bool = True
+    max_items: int = DEFAULT_MAX_ITEMS
+
+
+@dataclass
+class Applied:
+    time_to: time
+    max_travel_min: int | None = None
+    free_only: bool = False
+    indoor_only: bool = False
+    max_transfers: int = 2
+    walk_speed: str = "normal"
+    max_walk_m: int = 800
+    max_items: int = DEFAULT_MAX_ITEMS
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "time_to": f"{self.time_to:%H:%M}",
+            "max_travel_min": self.max_travel_min,
+            "free_only": self.free_only,
+            "indoor_only": self.indoor_only,
+            "max_transfers": self.max_transfers,
+            "walk_speed": self.walk_speed,
+            "max_walk_m": self.max_walk_m,
+            "max_items": self.max_items,
+        }
+
+
+def apply_modifiers(req: PlanRequest) -> Applied:
+    applied = Applied(
+        time_to=req.time_to,
+        max_transfers=req.mobility.max_transfers,
+        walk_speed=req.mobility.walk_speed,
+        max_walk_m=req.mobility.max_walk_m,
+        max_items=req.max_items,
+    )
+    for modifier in req.modifiers:
+        if modifier == "closer":
+            applied.max_travel_min = CLOSER_TRAVEL_MIN
+        elif modifier == "no_evening":
+            applied.time_to = min(applied.time_to, NO_EVENING_END)
+        elif modifier == "cheaper":
+            applied.free_only = True
+        elif modifier == "indoor_only":
+            applied.indoor_only = True
+        elif modifier == "fewer_transfers":
+            applied.max_transfers = min(applied.max_transfers, 0)
+        elif modifier == "slower":
+            applied.walk_speed = "slow"
+            applied.max_walk_m = min(applied.max_walk_m, 500)
+        elif modifier == "shorter":
+            applied.max_items = max(1, applied.max_items - 1)
+    return applied
+
+
+def _secs(t: time) -> int:
+    return t.hour * 3600 + t.minute * 60
+
+
+def _event_slot(event: Event, day: date) -> tuple[int | None, int | None, bool, bool]:
+    """(start_s, end_s, end_estimated, flexible) — flexible = wystawa/zakres bez stałej godziny."""
+    start = event.start_time
+    for entry in event.opening_hours:
+        if entry.note is None and entry.opens_at and (entry.on_date == day or entry.weekday == day.weekday()):
+            start = entry.opens_at
+            break
+    estimate = ESTIMATED_MINUTES.get(event.specification.event_type, DEFAULT_ESTIMATE_MIN) * 60
+    flexible = schedule_precision(event) == "range" and event.specification.event_type == EventType.WYSTAVA
+    if start is None:
+        return None, None, True, flexible
+    start_s = _secs(start)
+    if event.end_time and event.end_time > start and not flexible:
+        return start_s, _secs(event.end_time), False, False
+    if flexible:
+        # Wystawa: godzina ze źródła to otwarcie, end_time to zamknięcie — wizyta to szacowany czas pobytu
+        close_s = _secs(event.end_time) if event.end_time and event.end_time > start else None
+        return start_s, close_s, True, True
+    return start_s, start_s + estimate, True, False
+
+
+def is_online(event: Event) -> bool:
+    text = " ".join(filter(None, [event.title, event.location.name, event.location.raw, event.location.city,
+                                  event.category, " ".join(event.specification.tags)])).lower()
+    return bool(re.search(r"\bonline\b", text))
+
+
+def _price(event: Event) -> float | None:
+    if event.price.is_free:
+        return 0.0
+    return event.price.amount_min
+
+
+@dataclass
+class Candidate:
+    event: Event
+    indoor: bool | None
+    indoor_basis: str
+    start_s: int | None
+    end_s: int | None
+    end_estimated: bool
+    flexible: bool
+
+
+def build_candidates(events: list[Event], req: PlanRequest, applied: Applied) -> list[Candidate]:
+    filters = EventFilters(
+        date_from=req.day,
+        date_to=req.day,
+        time_from=req.time_from,
+        time_to=applied.time_to,
+        max_price=req.budget,
+        free_only=applied.free_only,
+        types=req.types,
+        audience=req.audience,
+        q=req.q,
+        accessible_only=req.accessible_only,
+        city="Gdańsk",
+    )
+    excluded = set(req.exclude_event_ids)
+    result = []
+    for event, _days in search_events(events, filters):
+        if str(event.id) in excluded or event.location.latitude is None or event.location.longitude is None:
+            continue
+        start_s, end_s, estimated, flexible = _event_slot(event, req.day)
+        if start_s is None:
+            continue  # bez godziny (ani godzin otwarcia) nie da się uczciwie ułożyć harmonogramu
+        if schedule_precision(event) == "range" and not flexible:
+            continue  # cykl bez podanych dni tygodnia — nie wiemy, czy odbywa się akurat tego dnia
+        if is_online(event):
+            continue  # plan dnia to wyjścia z domu — wydarzenia online są w /api/events
+        indoor, basis = classify(event)
+        if applied.indoor_only and indoor is not True:
+            continue
+        result.append(Candidate(event, indoor, basis, start_s, end_s, estimated, flexible))
+    return result
+
+
+@dataclass
+class Placed:
+    candidate: Candidate
+    start_s: int
+    end_s: int
+    route: dict[str, Any] | None
+
+
+def _route(transit: TransitDay | None, a: tuple[float, float], b: tuple[float, float], depart_s: int,
+           applied: Applied, req: PlanRequest, a_name: str, b_name: str) -> dict[str, Any] | None:
+    opts = RouteOptions(max_transfers=applied.max_transfers, walk_speed=applied.walk_speed,
+                        max_walk_m=applied.max_walk_m, wheelchair=req.mobility.wheelchair)
+    if transit is not None:
+        return plan_route(transit, a, b, depart_s, opts, a_name, b_name)
+    # Bez rozkładu: tylko pieszo (jawnie, bez wymyślania linii)
+    meters = walk_meters(*a, *b)
+    minutes = math.ceil(meters / opts.walk_mps / 60)
+    if meters > 3000:
+        return None
+    return {"depart": hhmm(depart_s), "arrive": hhmm(depart_s + minutes * 60), "depart_s": depart_s,
+            "arrive_s": depart_s + minutes * 60, "duration_min": minutes, "transfers": 0, "walk_meters": meters,
+            "lines": [], "legs": [{"type": "walk", "from": {"name": a_name, "lat": a[0], "lon": a[1]},
+                                   "to": {"name": b_name, "lat": b[0], "lon": b[1]}, "meters": meters,
+                                   "minutes": minutes, "depart": hhmm(depart_s), "arrive": hhmm(depart_s + minutes * 60)}]}
+
+
+def _try_place(c: Candidate, now_s: int, here: tuple[float, float], here_name: str, transit: TransitDay | None,
+               req: PlanRequest, applied: Applied, end_limit_s: int, budget_left: float | None,
+               forecast: DayForecast | None) -> Placed | None:
+    price = _price(c.event)
+    if budget_left is not None and price is not None and price > budget_left:
+        return None
+    target = (c.event.location.latitude, c.event.location.longitude)
+    route = _route(transit, here, target, now_s, applied, req, here_name, c.event.location.name or c.event.title)
+    if route is None:
+        return None
+    if applied.max_travel_min is not None and route["duration_min"] > applied.max_travel_min:
+        return None
+    ready = route["arrive_s"] + BUFFER_MIN * 60
+    if c.flexible:
+        opens = c.start_s or 0
+        start = max(ready, opens)
+        visit = ESTIMATED_MINUTES[EventType.WYSTAVA] * 60
+        end = start + visit
+        if c.end_s is not None and end > c.end_s:
+            return None
+    else:
+        if c.start_s is None or ready > c.start_s:
+            return None
+        start, end = c.start_s, c.end_s or c.start_s
+    if end > end_limit_s:
+        return None
+    if forecast and forecast.available and c.indoor is not True:
+        if forecast.rainy_between(time(start // 3600 % 24, start % 3600 // 60), time(min(23, end // 3600), end % 3600 // 60)):
+            return None  # plan B: przy deszczu tylko pod dachem
+    return Placed(c, start, end, route)
+
+
+def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
+    wait_min = max(0, p.start_s - p.route["arrive_s"]) / 60 if p.route else 0
+    travel_min = p.route["duration_min"] if p.route else 0
+    score = travel_min * 1.0 + wait_min * 0.5 + p.route.get("transfers", 0) * 8
+    if str(p.candidate.event.id) in req.keep_event_ids:
+        score -= 1000  # zachowaj punkty, które użytkownik chce zostawić
+    if p.candidate.end_estimated:
+        score += 5
+    if p.candidate.indoor is None:
+        score += 3
+    event = p.candidate.event
+    if req.audience and not event.audience:
+        score += 60  # odbiorcy nieznani — najpierw wydarzenia jawnie dla tej grupy
+    if req.types and event.specification.event_type not in req.types:
+        score += 60
+    return score
+
+
+def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
+             forecast: DayForecast | None) -> dict[str, Any]:
+    applied = apply_modifiers(req)
+    weather = forecast if (forecast and req.weather_aware) else None
+    candidates = build_candidates(events, req, applied)
+    end_limit = _secs(applied.time_to)
+    now = _secs(req.time_from)
+    here, here_name = req.start, req.start_name
+    budget_left = req.budget
+    placed: list[Placed] = []
+    used: set[str] = set()
+
+    while len(placed) < applied.max_items:
+        options = []
+        for c in candidates:
+            if str(c.event.id) in used:
+                continue
+            p = _try_place(c, now, here, here_name, transit, req, applied, end_limit, budget_left, weather)
+            if p:
+                options.append(p)
+        if not options:
+            break
+        best = min(options, key=lambda p: (_score(p, now, req), p.start_s))
+        if best.route and not best.candidate.flexible and best.start_s - best.route["arrive_s"] > BREAK_MIN * 60:
+            # Długie czekanie na miejscu -> wyjdź później (przerwa w punkcie wyjścia, nie na przystanku)
+            later = max(now, best.start_s - BUFFER_MIN * 60 - (best.route["duration_min"] + 15) * 60)
+            target = (best.candidate.event.location.latitude, best.candidate.event.location.longitude)
+            rerouted = _route(transit, here, target, later, applied, req, here_name,
+                              best.candidate.event.location.name or best.candidate.event.title)
+            if rerouted and rerouted["arrive_s"] + BUFFER_MIN * 60 <= best.start_s:
+                best.route = rerouted
+        placed.append(best)
+        used.add(str(best.candidate.event.id))
+        price = _price(best.candidate.event)
+        if budget_left is not None and price is not None:
+            budget_left -= price
+        now = best.end_s
+        here = (best.candidate.event.location.latitude, best.candidate.event.location.longitude)
+        here_name = best.candidate.event.location.name or best.candidate.event.title
+
+    items: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    prev_end = _secs(req.time_from)
+    for p in placed:
+        route = p.route or {}
+        if route.get("depart_s", prev_end) - prev_end >= BREAK_MIN * 60:
+            items.append({"kind": "break", "start": hhmm(prev_end), "end": hhmm(route["depart_s"]),
+                          "minutes": (route["depart_s"] - prev_end) // 60})
+        if route.get("legs"):
+            items.append({"kind": "travel", "depart": route["depart"], "arrive": route["arrive"],
+                          "duration_min": route["duration_min"], "transfers": route["transfers"],
+                          "lines": route["lines"], "legs": route["legs"]})
+        gap_start = route.get("arrive_s", prev_end)
+        if p.start_s - gap_start >= BREAK_MIN * 60:
+            items.append({"kind": "break", "start": hhmm(gap_start), "end": hhmm(p.start_s),
+                          "minutes": (p.start_s - gap_start) // 60})
+        alternatives = _alternatives(p, candidates, used, weather)
+        items.append({
+            "kind": "event",
+            "start": hhmm(p.start_s),
+            "end": hhmm(p.end_s),
+            "end_time_estimated": p.candidate.end_estimated,
+            "indoor": p.candidate.indoor,
+            "indoor_basis": p.candidate.indoor_basis,
+            "event": p.candidate.event.model_dump(mode="json"),
+            "alternatives": alternatives,
+        })
+        if p.candidate.flexible:
+            warnings.append(f"„{p.candidate.event.title}”: wystawa — źródło podaje zakres dat; "
+                            f"czas wizyty szacowany, sprawdź dni otwarcia pod linkiem")
+        elif p.candidate.end_estimated:
+            warnings.append(f"„{p.candidate.event.title}”: godzina końca szacowana — źródło jej nie podaje")
+        prev_end = p.end_s
+
+    known_cost = sum(_price(p.candidate.event) or 0 for p in placed)
+    unknown_cost = sum(1 for p in placed if _price(p.candidate.event) is None)
+    if unknown_cost:
+        warnings.append(f"{unknown_cost} punkt(y) bez ceny w źródle — sprawdź pod linkiem")
+    if req.weather_aware and (not forecast or not forecast.available):
+        warnings.append("Brak prognozy pogody — plan B na deszcz nieaktywny")
+    if not placed:
+        warnings.append("Nie znaleziono wydarzeń pasujących do kryteriów — spróbuj szerszego okna godzin lub budżetu")
+
+    return {
+        "date": req.day.isoformat(),
+        "start": {"name": req.start_name, "lat": req.start[0], "lon": req.start[1]},
+        "time_from": f"{req.time_from:%H:%M}",
+        "items": items,
+        "totals": {
+            "events": len(placed),
+            "known_cost": known_cost,
+            "unknown_cost_items": unknown_cost,
+            "travel_min": sum((p.route or {}).get("duration_min", 0) for p in placed),
+            "transfers": sum((p.route or {}).get("transfers", 0) for p in placed),
+        },
+        "applied": applied.to_dict(),
+        "modifiers": req.modifiers,
+        "weather": forecast.to_dict() if forecast else None,
+        "warnings": warnings,
+        "summary": _summary(req, placed),
+    }
+
+
+def _alternatives(p: Placed, candidates: list[Candidate], used: set[str], weather: DayForecast | None,
+                  limit: int = 2) -> list[dict[str, Any]]:
+    """Zamienniki na wypadek, gdyby punkt odpadł: podobny czas, blisko, przy deszczu pod dachem."""
+    here = (p.candidate.event.location.latitude, p.candidate.event.location.longitude)
+    scored = []
+    for c in candidates:
+        if str(c.event.id) in used or c.start_s is None:
+            continue
+        if abs(c.start_s - p.start_s) > 90 * 60 and not c.flexible:
+            continue
+        if weather and weather.available and c.indoor is not True:
+            continue
+        meters = walk_meters(*here, c.event.location.latitude, c.event.location.longitude)
+        scored.append((meters, c))
+    scored.sort(key=lambda item: item[0])
+    return [
+        {"id": str(c.event.id), "title": c.event.title, "start": hhmm(c.start_s),
+         "place": c.event.location.name, "distance_m": meters, "indoor": c.indoor}
+        for meters, c in scored[:limit]
+    ]
+
+
+def _summary(req: PlanRequest, placed: list[Placed]) -> str:
+    if not placed:
+        return "Nie udało się ułożyć planu dla podanych kryteriów."
+    parts = []
+    for p in placed:
+        route = p.route or {}
+        how = f"linią {', '.join(route['lines'])}" if route.get("lines") else "pieszo"
+        parts.append(f"o {hhmm(p.start_s)} „{p.candidate.event.title}” ({how})")
+    return f"Plan na {req.day:%d.%m}: " + "; ".join(parts) + "."
+
+
+def parse_hhmm(value: str | time | None, default: time) -> time:
+    if value is None:
+        return default
+    if isinstance(value, time):
+        return value
+    return datetime.strptime(value, "%H:%M").time()
+
+
+def default_day_window(now: datetime) -> tuple[time, time]:
+    start = (now + timedelta(minutes=15)).time().replace(second=0, microsecond=0)
+    return start, time(22, 0)

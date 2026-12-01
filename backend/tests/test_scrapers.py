@@ -244,7 +244,7 @@ def test_nck_detail_with_accessibility_and_time_range():
     assert event.accessibility_notes.startswith("Udogodnienia: pętla indukcyjna")
     assert "szczególnymi potrzebami" in event.accessibility_notes
     assert event.location.name.startswith("NCK – Ratusz Staromiejski")
-    assert event.location.address is None  # źródło nie podaje ulicy
+    assert event.location.address == "ul. Korzenna 33/35, 80-851 Gdańsk"  # ze strony kontaktowej NCK
     assert event.specification.event_type == EventType.SPOTKANIE
     assert event.external_id == "7302"
     assert "Termin:" not in event.description

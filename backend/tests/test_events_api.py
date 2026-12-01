@@ -81,7 +81,7 @@ def test_roundtrip_keeps_source_facts():
     salon = next(e for t, e in events.items() if t.startswith("263. Krakowski Salon"))
     assert salon.accessibility_notes.startswith("Udogodnienia: pętla indukcyjna")
     assert str(salon.start_time) == "11:00:00" and salon.price.is_free is True
-    assert salon.location.address is None
+    assert salon.location.address == "ul. Korzenna 33/35, 80-851 Gdańsk"
 
 
 def test_single_day(client):

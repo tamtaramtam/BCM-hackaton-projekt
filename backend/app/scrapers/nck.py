@@ -134,6 +134,22 @@ def _schedule(termin: str | None, start: date | None, end: date | None):
     return times[0], None, occurrences
 
 
+# Adresy obiektów NCK ze strony kontaktowej NCK (https://www.nck.org.pl/pl/kontakt, sprawdzone 2026-12-01).
+# Używane tylko, gdy "Miejsce wydarzenia" wskazuje dokładnie jeden z tych obiektów.
+NCK_VENUE_ADDRESSES = {
+    "ratusz staromiejski": "ul. Korzenna 33/35, 80-851 Gdańsk",
+    "centrum św. jana": "ul. Świętojańska 50, 80-840 Gdańsk",
+}
+
+
+def venue_address(place: str | None) -> str | None:
+    if not place:
+        return None
+    lowered = place.lower()
+    matches = {address for venue, address in NCK_VENUE_ADDRESSES.items() if venue in lowered}
+    return matches.pop() if len(matches) == 1 else None  # dwa obiekty naraz -> nie wybieramy
+
+
 def _is_in_gdansk(place: str | None) -> bool:
     """Miejsca NCK ("NCK – Centrum św. Jana", "NCK – Ratusz Staromiejski") są w Gdańsku.
 
@@ -206,7 +222,7 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         start_time=start_time,
         end_time=end_time,
         opening_hours=occurrences,
-        location=EventLocation(name=place, city="Gdańsk", raw=place),
+        location=EventLocation(name=place, address=venue_address(place), city="Gdańsk", raw=place),
         price=EventPrice(**price_kwargs),
         specification=EventSpecification(event_type=event_type, tags=tags),
         organizer=fields.get("Organizator projektu") or SOURCE_NAME,

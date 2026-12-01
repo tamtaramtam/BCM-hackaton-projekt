@@ -33,6 +33,14 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     elevenlabs_api_key: str = ""
 
+    # C1 — komunikacja (GTFS ZTM Gdańsk)
+    mobility_db_refresh_token: str = ""  # opcjonalnie; bez niego GTFS z linku producenta
+    transit_data_dir: str = ""  # domyślnie backend/transit_data
+    transit_data_url: str = ""  # publiczny katalog z plikami transit_YYYYMMDD.json.gz (np. Supabase Storage)
+
+    # C4 — pogoda
+    weatherapi_key: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

@@ -77,6 +77,30 @@ Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się
 
 Do testów bez bazy: `EVENTS_DATA_SOURCE=local` w `backend/.env` — endpoint czyta wtedy najnowsze pliki z `backend/scrape_output/` (tworzy je `python -m app.scrapers.preview`). Przykład: `/api/events?date=2026-12-06&time_from=12:00&time_to=20:00&max_price=50`.
 
+### Plan dnia, dojazd i pogoda (C1 + C4)
+
+| Endpoint | Do czego |
+|---|---|
+| `GET /api/places?q=Zaspa` | podpowiedzi punktu startu: przystanki ZTM (grupa słupków) + dzielnice/adresy (OpenStreetMap) |
+| `GET /api/transit/route?from_lat&from_lon&to_lat&to_lon&date&time` | trasa ZTM + dojście pieszo; `max_transfers`, `walk_speed=slow`, `max_walk_m`, `wheelchair=true` |
+| `GET /api/weather?date=` | prognoza godzinowa + okresy deszczu (`rain_periods`), `available=false` bez klucza |
+| `POST /api/plan` | plan dnia: wydarzenia + dojazd + przerwy; przy deszczu tylko pod dachem |
+| `POST /api/plan/replace` | punkt odpada → zamiennik, reszta planu zostaje |
+| `GET /api/plan/modifiers` | „Coś bliżej”, „Bez wieczoru”, „Taniej”, „Tylko pod dachem”, „Bez przesiadek”… (etykiety do przycisków / dla agenta) |
+
+`POST /api/plan` — minimalne body: `{"start": {"query": "Zaspa"}, "date": "2026-12-05", "time_from": "12:00", "time_to": "20:00", "budget": 50}` (pełny przykład w `/docs`). Zmiana planu: odeślij `request` z odpowiedzi z dodanym `"modifiers": ["closer"]`. Odpowiedź: `items` (`travel` z odcinkami do narysowania na mapie, `event`, `break`), `totals`, `applied`, `warnings`, `summary` (zdanie po polsku dla UI/agenta).
+
+Zasady: godzina końca, której źródło nie podaje, jest **szacowana** (`end_time_estimated: true`, ostrzeżenie w `warnings`); „pod dachem” (`indoor`) wynika z reguł typu/miejsca i ma uzasadnienie (`indoor_basis`); do planu nie trafiają wydarzenia bez godziny, online ani cykle bez podanych dni tygodnia.
+
+Dane do tras — rozkład ZTM Gdańsk (GTFS z Mobility Database `mdb-2093`, CC0), budowany do plików dziennych:
+
+```powershell
+cd backend
+python -m app.transit.gtfs_build --days 7   # -> backend/transit_data/ (ok. 1 MB na dzień)
+```
+
+Pogoda: klucz `WEATHERAPI_KEY` (darmowy plan WeatherAPI.com, 3 dni prognozy). Współrzędne wydarzeń: scrapery geokodują adresy przez Nominatim (OpenStreetMap, 1 zapytanie/s, cache w `backend/geocode_cache.json`); `{"geocode": false}` w Labie wyłącza.
+
 ## Scraper Lab (testy ekipy)
 
 Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
