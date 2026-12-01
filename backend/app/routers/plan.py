@@ -15,11 +15,13 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.attractions.store import AttractionsMissing, load_attractions
 from app.models.event import AudienceTag, EventType
+from app.models.user import ProfilePreferences
 from app.routers.events import _repository
 from app.scrapers.common import WARSAW
 from app.services.event_query import EventRepository
 from app.services.geocoding import Geocoder, nominatim_client
-from app.services.planner import MODIFIERS, Mobility, PlanRequest, default_day_window, plan_day
+from app.services.planner import DEFAULT_MAX_ITEMS, MODIFIERS, Mobility, PlanRequest, default_day_window, plan_day
+from app.services.profile_mapping import effects_from_profile
 from app.services.weather import get_forecast
 from app.transit.places import search_stops
 from app.transit.store import TransitDataMissing, get_day
@@ -65,7 +67,11 @@ class PlanIn(BaseModel):
     keep_event_ids: list[str] = []
     weather_aware: bool = True
     include_attractions: bool = Field(default=True, description="Miejsca stałe z OSM (muzea, baseny…) wypełniają luki")
-    max_items: int = Field(default=3, ge=1, le=6)
+    max_items: int | None = Field(default=None, ge=1, le=6, description="Domyślnie 3 (2 przy profilu 60+ / prosty język)")
+    profile: ProfilePreferences | None = Field(
+        default=None,
+        description="Profil z onboardingu (cookie / konto). Jawne pola zapytania (mobility, max_items) mają pierwszeństwo.",
+    )
 
     model_config = {
         "json_schema_extra": {
@@ -117,11 +123,25 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         raise HTTPException(status_code=422, detail="time_to musi być później niż time_from")
 
     origin, origin_name = await resolve_start(body.start, day)
+    effects = effects_from_profile(body.profile)
     try:
-        transit = get_day(day)
+        transit = None if effects.walk_only else get_day(day)
         transit_note = None
     except TransitDataMissing as exc:
         transit, transit_note = None, str(exc)
+
+    # Mobilność: jawne pola z zapytania > profil > domyślne
+    explicit = body.mobility.model_fields_set
+    mobility = Mobility(
+        max_transfers=body.mobility.max_transfers if "max_transfers" in explicit or effects.max_transfers is None
+        else effects.max_transfers,
+        walk_speed=body.mobility.walk_speed if "walk_speed" in explicit or effects.walk_speed is None
+        else effects.walk_speed,
+        max_walk_m=body.mobility.max_walk_m if "max_walk_m" in explicit or effects.max_walk_m is None
+        else effects.max_walk_m,
+        wheelchair=body.mobility.wheelchair if "wheelchair" in explicit else (body.mobility.wheelchair or effects.wheelchair),
+    )
+    max_items = body.max_items or effects.max_items or DEFAULT_MAX_ITEMS
 
     request = PlanRequest(
         start=origin,
@@ -134,12 +154,13 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         audience=body.audience,
         q=body.q,
         accessible_only=body.accessible,
-        mobility=Mobility(**body.mobility.model_dump()),
+        mobility=mobility,
         modifiers=list(body.modifiers),
         exclude_event_ids=body.exclude_event_ids,
         keep_event_ids=body.keep_event_ids,
         weather_aware=body.weather_aware,
-        max_items=body.max_items,
+        max_items=max_items,
+        profile=effects,
     )
     forecast = get_forecast(day, *origin) if body.weather_aware else None
     attractions = None
@@ -154,7 +175,10 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         result["warnings"].append(f"Bez miejsc stałych: {attractions_note}")
     if transit_note:
         result["warnings"].append(f"Brak rozkładu ZTM — dojazd liczony tylko pieszo. {transit_note}")
-    result["request"] = body.model_dump(mode="json")  # do odesłania z modyfikatorem
+    if effects.walk_only:
+        result["warnings"].append("Profil: pieszo — trasy tylko pieszo, bez komunikacji miejskiej")
+    # Do odesłania z modyfikatorem. exclude_unset: domyślna mobilność nie nadpisze potem profilu.
+    result["request"] = body.model_dump(mode="json", exclude_unset=True)
     return result
 
 

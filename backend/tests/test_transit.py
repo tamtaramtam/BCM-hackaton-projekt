@@ -86,7 +86,8 @@ def test_route_with_transfer_is_fastest():
     rides = [leg for leg in route["legs"] if leg["type"] == "ride"]
     assert (rides[0]["depart"], rides[-1]["arrive"]) == ("10:00", "10:16")
     assert any(leg["type"] == "walk" and leg["from"]["name"] == "Beta 01" for leg in route["legs"])  # przejście na Beta 02
-    assert "linią 1" in describe_route(route)
+    assert "tramwajem 1" in describe_route(route)  # route_type 0 = tramwaj
+    assert route["modes"] == ["tram", "bus"]
 
 
 def test_max_transfers_zero_takes_direct_line():
