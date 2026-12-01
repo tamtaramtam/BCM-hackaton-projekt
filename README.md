@@ -71,7 +71,9 @@ Czyta tabelę `events` kluczem anon (`SUPABASE_URL` + `SUPABASE_ANON_KEY`; bez n
 | `source`, `city`, `q` | `q=jazz` | źródło, miasto (domyślnie Gdańsk), szukanie tekstu |
 | `accessible` | `true` | tylko z informacją o dostępności w źródle |
 | `strict` | `true` | odrzuć wydarzenia z **brakiem danych** w filtrowanym polu (domyślnie zostają i UI pokazuje „brak danych”) |
-| `limit`, `offset` | `50`, `0` | stronicowanie |
+| `limit`, `offset` | `200`, `0` | stronicowanie (domyślnie 200, maks. 500) |
+
+**Do wyświetlania daty używajcie `date_label` (np. „trwa do 24.01.2027”) i `next_date`, a nie `start_date`** — wydarzenia trwające (wystawy, cykle) mają `start_date` w przeszłości, bo tak podaje źródło (`ongoing: true`). Zakończone wydarzenia scrapery odrzucają już przy pobieraniu.
 
 Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się odbywa — oraz `schedule_precision`: `exact` (konkretny dzień / lista dni), `weekly` (cykl w jawnie podane dni tygodnia, np. „środy 15:30”) albo `range` (źródło podaje tylko zakres dat, np. wystawa — UI powinno dopisać „sprawdź dni w źródle”; `strict=true` je pomija).
 

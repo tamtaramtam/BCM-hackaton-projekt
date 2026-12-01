@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 from abc import abstractmethod
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import Field
@@ -22,7 +23,7 @@ from pydantic import Field
 from app.config import get_settings
 from app.models.event import EventCreate
 from app.scrapers.base import BaseScraper, ScraperItem, ScraperRunResult
-from app.scrapers.common import PoliteClient, clean_text
+from app.scrapers.common import WARSAW, PoliteClient, clean_text
 
 
 class ScrapedEvent(EventCreate):
@@ -40,6 +41,23 @@ def missing_stats(events: list[ScrapedEvent]) -> dict[str, int]:
         "location_address": sum(e.location.address is None for e in events),
         "accessibility_notes": sum(e.accessibility_notes is None for e in events),
     }
+
+
+def last_date(event: ScrapedEvent) -> date | None:
+    """Ostatni dzień wydarzenia wg źródła (koniec zakresu albo najpóźniejszy termin z listy)."""
+    days = [d for d in [event.start_date, event.end_date] if d]
+    days += [o.on_date for o in event.opening_hours if o.on_date]
+    return max(days) if days else None
+
+
+def is_past(event: ScrapedEvent, today: date) -> bool:
+    """Zakończone wydarzenia nie trafiają ani do Labu, ani do bazy.
+
+    Wydarzenie bez daty końca, które zaczęło się przed dziś, też uznajemy za zakończone —
+    źródło nie mówi, że trwa (np. Trójmiasto.pl ma na liście imprezy sprzed miesięcy).
+    """
+    last = last_date(event)
+    return last is not None and last < today
 
 
 def geocode_queries(event: ScrapedEvent) -> list[str]:
@@ -120,7 +138,10 @@ class EventScraper(BaseScraper):
                 logs.append(f"Duplikat pominięty: {key}")
                 continue
             unique[key] = event
-        result = list(unique.values())
+        today = datetime.now(WARSAW).date()
+        result = [e for e in unique.values() if not is_past(e, today)]
+        if len(result) < len(unique):
+            logs.append(f"Pominięto zakończone wydarzenia: {len(unique) - len(result)}")
 
         limit = params.get("limit")
         if isinstance(limit, int) and limit > 0:

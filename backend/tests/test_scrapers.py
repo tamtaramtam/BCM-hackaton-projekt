@@ -65,6 +65,22 @@ def test_parse_price_never_invents():
     assert parse_price_text(None) == {"note": None}
 
 
+def test_past_events_are_dropped():
+    from app.models.event import OpeningHoursEntry
+    from app.scrapers.event_scraper import ScrapedEvent, is_past
+
+    today = date(2026, 12, 1)
+    base = dict(title="x", source_name="s", source_url="https://example.org/x")
+    assert is_past(ScrapedEvent(**base, start_date=date(2026, 11, 30)), today)
+    assert is_past(ScrapedEvent(**base, start_date=date(2025, 1, 9)), today)  # stara impreza bez końca
+    assert not is_past(ScrapedEvent(**base, start_date=date(2026, 11, 19), end_date=date(2027, 1, 24)), today)
+    assert not is_past(ScrapedEvent(**base, start_date=date(2026, 12, 1)), today)
+    with_future_date = ScrapedEvent(**base, start_date=date(2026, 11, 3),
+                                    opening_hours=[OpeningHoursEntry(on_date=date(2026, 12, 8))])
+    assert not is_past(with_future_date, today)
+    assert not is_past(ScrapedEvent(**base), today)  # brak daty -> nie wiemy, zostaje
+
+
 def test_recurring_weekdays_only_explicit():
     assert recurring_weekdays("środy 15:30") == [2]
     assert recurring_weekdays("wtorki i czwartki 17:00") == [1, 3]

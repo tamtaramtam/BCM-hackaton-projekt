@@ -107,6 +107,16 @@ def test_range_has_matching_dates(client):
     assert starts == sorted(starts)
 
 
+def test_ongoing_events_get_date_label(client):
+    data = client.get("/api/events", params={"date": "2026-12-11"}).json()
+    festival = next(e for e in data["events"] if e["title"] == "Actus Humanus Nativitas 2026")  # 9–13.12
+    assert festival["ongoing"] is True and festival["next_date"] == "2026-12-11"
+    assert festival["date_label"] == "trwa do 13.12.2026"
+    single = client.get("/api/events", params={"date": "2026-12-05"}).json()["events"]
+    warsztaty = next(e for e in single if e["title"] == "Warsztaty mikołajkowe")
+    assert warsztaty["ongoing"] is False and warsztaty["date_label"] == "05.12.2026"
+
+
 def test_time_window_keeps_unknown_time_unless_strict(client):
     params = {"date": "2026-12-03", "time_from": "12:00", "time_to": "16:00"}
     # PG z GBT: 3.12 bez godziny -> zostaje (brak danych), odpada przy strict

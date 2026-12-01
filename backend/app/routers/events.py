@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.models.event import AudienceTag, EventType
+from app.models.event import AudienceTag, Event, EventType
 from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS
 from app.scrapers.common import WARSAW
 from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
@@ -22,6 +22,24 @@ def _repository() -> EventRepository:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
+def date_display(event: Event, days: list[date]) -> dict[str, object]:
+    """Data do pokazania w UI zamiast surowego start_date.
+
+    Wydarzenie trwające (np. wystawa od 19.11 do 24.01) ma start_date w przeszłości —
+    to fakt ze źródła, ale w UI powinno być "trwa do 24.01", a nie "19.11".
+    """
+    ongoing = bool(event.start_date and days and event.start_date < days[0])
+    if ongoing and event.end_date:
+        label = f"trwa do {event.end_date:%d.%m.%Y}"
+    elif event.end_date and event.start_date and event.end_date > event.start_date:
+        label = f"{event.start_date:%d.%m} – {event.end_date:%d.%m.%Y}"
+    elif days:
+        label = f"{days[0]:%d.%m.%Y}"
+    else:
+        label = "brak daty"
+    return {"next_date": days[0].isoformat() if days else None, "ongoing": ongoing, "date_label": label}
+
+
 @router.get("")
 def list_events(
     repo: Annotated[EventRepository, Depends(_repository)],
@@ -38,7 +56,7 @@ def list_events(
     q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
     accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
     strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
-    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, object]:
     """Wydarzenia na dany dzień / zakres z filtrami pod pytanie "co mogę dziś zrobić?".
@@ -81,6 +99,7 @@ def list_events(
                 **event.model_dump(mode="json"),
                 "matching_dates": [d.isoformat() for d in days],
                 "schedule_precision": schedule_precision(event),
+                **date_display(event, days),
             }
             for event, days in page
         ],
