@@ -16,6 +16,7 @@ from app.scrapers.common import (
     parse_times,
     split_iso_datetime,
     time_after_godz,
+    times_after_godz,
 )
 from app.scrapers.gak import parse_detail, parse_listing
 from app.scrapers.gbt import map_gbt_item
@@ -46,6 +47,7 @@ def test_parse_times_and_dates():
     assert parse_times("brak") == (None, None)
     assert time_after_godz("Koncert 5 grudnia 2026 (sobota), godz. 20:00") == time(20)
     assert time_after_godz("Koncert 5 grudnia 2026") is None
+    assert times_after_godz("Stand-up 3 grudnia 2026 (czwartek), godz. 17:00, 20:00") == [time(17), time(20)]
     assert parse_short_date("05.12.26 sobota") == date(2026, 12, 5)
     assert parse_short_date("5 grudnia") is None
 

@@ -71,8 +71,18 @@ def time_after_godz(text: str | None) -> time | None:
     """Godzina tylko z jawnego zapisu 'godz. HH:MM' (np. w tytułach Trójmiasto.pl)."""
     if not text:
         return None
-    match = re.search(r"godz\.?\s*([01]?\d|2[0-3])[:.]([0-5]\d)", text)
-    return time(int(match.group(1)), int(match.group(2))) if match else None
+    times = times_after_godz(text)
+    return times[0] if times else None
+
+
+def times_after_godz(text: str | None) -> list[time]:
+    """'godz. 17:00, 20:00' -> [17:00, 20:00] (kilka seansów/spektakli tego dnia)."""
+    if not text:
+        return []
+    match = re.search(r"godz\.?\s*((?:(?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*,\s*|\s+i\s+)?)+)", text)
+    if not match:
+        return []
+    return [time(int(h), int(m)) for h, m in _TIME_RE.findall(match.group(1))]
 
 
 def parse_short_date(text: str | None) -> date | None:

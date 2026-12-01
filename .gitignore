@@ -26,3 +26,6 @@ build/
 venv/
 __pycache__/
 *.pyc
+
+# Lokalne wyniki scraperów (podgląd)
+scrape_output/

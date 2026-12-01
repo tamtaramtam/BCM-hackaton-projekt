@@ -16,8 +16,8 @@ from typing import Any
 
 from bs4 import BeautifulSoup
 
-from app.models.event import EventLocation, EventPrice
-from app.scrapers.common import PoliteClient, clean_text, split_iso_datetime, time_after_godz
+from app.models.event import EventLocation, EventPrice, OpeningHoursEntry
+from app.scrapers.common import PoliteClient, clean_text, split_iso_datetime, times_after_godz
 from app.scrapers.event_scraper import EventScraper, ScrapedEvent
 
 LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
@@ -87,12 +87,20 @@ def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
 
     match = re.search(r"imp(\d+)", url)
     organizer = node.get("organizer")
+    times = times_after_godz(name)
+    # Kilka godzin tego samego dnia (np. "godz. 17:00, 20:00") -> osobne terminy
+    opening_hours = (
+        [OpeningHoursEntry(on_date=start_date, opens_at=t) for t in times]
+        if start_date and len(times) > 1
+        else []
+    )
     return ScrapedEvent(
         title=_clean_title(name, venue)[:300],
         description=clean_text(node.get("description")),
         start_date=start_date,
         end_date=end_date if end_date and start_date and end_date >= start_date else None,
-        start_time=time_after_godz(name),
+        start_time=times[0] if times else None,
+        opening_hours=opening_hours,
         location=EventLocation(
             name=venue,
             address=" ".join(filter(None, [street, postal])) or None,
