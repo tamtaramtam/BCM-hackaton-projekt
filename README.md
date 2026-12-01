@@ -2,10 +2,10 @@
 Projekt [...] na BCM
 
 Autorzy: 
-- Paweł Przybysz
-- Filip Klassa
-- Dominik Wojtacha
-- Mateusz Gogiel
+- Paweł Przybysz (tamtaramtam)
+- Filip Klassa (GnizGdyni)
+- Dominik Wojtacha (Domino228)
+- Mateusz Gogiel (Matebruh)
 
 
 
