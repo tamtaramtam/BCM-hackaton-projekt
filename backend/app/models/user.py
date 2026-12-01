@@ -18,6 +18,10 @@ class Interest(StrEnum):
     MUZYKA = "muzyka"
     SPORT = "sport"
     KULTURA = "kultura"
+    LITERATURA = "literatura"
+    KINO = "kino"
+    TANIEC = "taniec"
+    TEATR = "teatr"
     RODZINA = "rodzina"
     REKODZIELLO = "rekodzielo"
     NATURA = "natura"
@@ -56,14 +60,14 @@ class AccessibilityNeed(StrEnum):
     CISZA = "cisza"
 
 
-InterestsList = Annotated[list[Interest], Field(default_factory=list, max_length=5)]
+InterestsList = Annotated[list[Interest], Field(default_factory=list)]
 DiscountsList = Annotated[list[DiscountBenefit], Field(default_factory=list)]
 AccessibilityList = Annotated[list[AccessibilityNeed], Field(default_factory=list)]
 
 
 def _validate_interests_count(interests: list[Interest]) -> list[Interest]:
-    if interests and not (3 <= len(interests) <= 5):
-        raise ValueError("Wybierz od 3 do 5 zainteresowań (albo zostaw puste przy pominięciu profilu).")
+    if interests and len(interests) < 3:
+        raise ValueError("Wybierz co najmniej 3 zainteresowania.")
     if len(set(interests)) != len(interests):
         raise ValueError("Zainteresowania nie mogą się powtarzać.")
     return interests
@@ -77,6 +81,7 @@ class ProfilePreferences(BaseModel):
     discounts: DiscountsList = Field(default_factory=list)
     preferred_transport: TransportPreference | None = None
     accessibility_needs: AccessibilityList = Field(default_factory=list)
+    include_paid_events: bool = True
     profile_skipped: bool = False
     profile_completed: bool = False
 
@@ -91,8 +96,21 @@ class ProfilePreferences(BaseModel):
             self.profile_completed = False
             return self
 
-        has_core = self.age_range is not None and len(self.interests) >= 3
-        self.profile_completed = has_core
+        self.profile_completed = len(self.interests) >= 3
+        return self
+
+
+class SearchArea(BaseModel):
+    district: Annotated[str | None, Field(default=None, max_length=100)] = None
+    street: Annotated[str | None, Field(default=None, max_length=120)] = None
+    radius_km: Annotated[int, Field(ge=1, le=25)] = 5
+    latitude: Annotated[float | None, Field(default=None, ge=-90, le=90)] = None
+    longitude: Annotated[float | None, Field(default=None, ge=-180, le=180)] = None
+
+    @model_validator(mode="after")
+    def coordinates_are_a_pair(self) -> "SearchArea":
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Szerokość i długość geograficzna muszą być podane razem.")
         return self
 
 
@@ -107,6 +125,7 @@ class UserAccountCreate(BaseModel):
     phone: Annotated[str | None, Field(default=None, max_length=32)]
     residence: Annotated[str | None, Field(default=None, max_length=120)]
     preferences: ProfilePreferences = Field(default_factory=ProfilePreferences)
+    search_area: SearchArea = Field(default_factory=SearchArea)
 
 
 class UserProfileUpdate(BaseModel):
@@ -118,6 +137,7 @@ class UserProfileUpdate(BaseModel):
     phone: Annotated[str | None, Field(default=None, max_length=32)]
     residence: Annotated[str | None, Field(default=None, max_length=120)]
     preferences: ProfilePreferences | None = None
+    search_area: SearchArea | None = None
 
 
 class UserProfile(BaseModel):
@@ -131,6 +151,7 @@ class UserProfile(BaseModel):
     phone: str | None = None
     residence: str | None = None
     preferences: ProfilePreferences
+    search_area: SearchArea = Field(default_factory=SearchArea)
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -143,6 +164,7 @@ class GuestProfileCookie(BaseModel):
 
     version: int = 1
     preferences: ProfilePreferences = Field(default_factory=ProfilePreferences)
+    search_area: SearchArea = Field(default_factory=SearchArea)
     first_name: str | None = None
     residence: str | None = None
 

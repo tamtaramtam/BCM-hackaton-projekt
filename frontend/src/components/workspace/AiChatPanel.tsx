@@ -3,6 +3,8 @@ import { Message, MessageContent } from '../agent/Message'
 import { Orb, type AgentState } from '../agent/Orb'
 import { Response } from '../agent/Response'
 import { RangeMap } from './RangeMap'
+import type { Event } from '../../types/event'
+import type { SearchArea } from '../../types/user'
 
 type ChatMessage = {
   id: string
@@ -21,7 +23,23 @@ function tokenize(text: string): string[] {
   return text.split(/(\s+)/).filter((part) => part.length > 0)
 }
 
-export function AiChatPanel() {
+type AiChatPanelProps = {
+  area: SearchArea
+  events: Event[]
+  eventsWithoutLocation: number
+  mapSaveError: string | null
+  onRadiusChange: (radiusKm: number) => void
+  onRadiusCommit: (radiusKm: number) => void
+}
+
+export function AiChatPanel({
+  area,
+  events,
+  eventsWithoutLocation,
+  mapSaveError,
+  onRadiusChange,
+  onRadiusCommit,
+}: AiChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'welcome', role: 'assistant', text: WELCOME },
   ])
@@ -162,7 +180,14 @@ export function AiChatPanel() {
       </div>
 
       <div className="ws-chat__map">
-        <RangeMap />
+        <RangeMap
+          area={area}
+          events={events}
+          eventsWithoutLocation={eventsWithoutLocation}
+          saveError={mapSaveError}
+          onRadiusChange={onRadiusChange}
+          onRadiusCommit={onRadiusCommit}
+        />
       </div>
     </section>
   )

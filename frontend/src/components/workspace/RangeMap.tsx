@@ -1,39 +1,49 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import type { Event } from '../../types/event'
+import type { SearchArea } from '../../types/user'
 
-const FALLBACK_CENTER: L.LatLngExpression = [54.352, 18.6466] // Gdańsk
+const FALLBACK_CENTER: L.LatLngExpression = [54.352, 18.6466]
 const MIN_KM = 1
 const MAX_KM = 25
-const DEFAULT_KM = 5
 
-export function RangeMap() {
+type RangeMapProps = {
+  area: SearchArea
+  events: Event[]
+  eventsWithoutLocation: number
+  saveError: string | null
+  onRadiusChange: (radiusKm: number) => void
+  onRadiusCommit: (radiusKm: number) => void
+}
+
+export function RangeMap({
+  area,
+  events,
+  eventsWithoutLocation,
+  saveError,
+  onRadiusChange,
+  onRadiusCommit,
+}: RangeMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const circleRef = useRef<L.Circle | null>(null)
   const markerRef = useRef<L.CircleMarker | null>(null)
-  const [radiusKm, setRadiusKm] = useState(DEFAULT_KM)
-  const [center, setCenter] = useState<L.LatLngExpression>(FALLBACK_CENTER)
-  const [locationLabel, setLocationLabel] = useState('Centrum Gdańska (domyślnie)')
-
-  useEffect(() => {
-    if (!navigator.geolocation) return
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const next: L.LatLngExpression = [
-          position.coords.latitude,
-          position.coords.longitude,
-        ]
-        setCenter(next)
-        setLocationLabel('Twoja lokalizacja')
-      },
-      () => {
-        setLocationLabel('Centrum Gdańska (brak zgody na lokalizację)')
-      },
-      { enableHighAccuracy: false, timeout: 8000 },
-    )
-  }, [])
+  const eventsLayerRef = useRef<L.LayerGroup | null>(null)
+  const hasSavedLocation = area.latitude !== null && area.longitude !== null
+  const center = useMemo<L.LatLngExpression>(
+    () => {
+      if (area.latitude !== null && area.longitude !== null) {
+        return [area.latitude, area.longitude]
+      }
+      return FALLBACK_CENTER
+    },
+    [area.latitude, area.longitude],
+  )
+  const radiusKm = area.radius_km
+  const locationLabel = hasSavedLocation
+    ? [area.street, area.district].filter(Boolean).join(', ')
+    : 'Nie ustawiono lokalizacji — mapa pokazuje centrum Gdańska'
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -46,15 +56,14 @@ export function RangeMap() {
     })
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map)
 
     mapRef.current = map
+    eventsLayerRef.current = L.layerGroup().addTo(map)
 
-    const resizeObserver = new ResizeObserver(() => {
-      map.invalidateSize()
-    })
+    const resizeObserver = new ResizeObserver(() => map.invalidateSize())
     resizeObserver.observe(containerRef.current)
 
     return () => {
@@ -63,6 +72,7 @@ export function RangeMap() {
       mapRef.current = null
       circleRef.current = null
       markerRef.current = null
+      eventsLayerRef.current = null
     }
   }, [])
 
@@ -71,7 +81,6 @@ export function RangeMap() {
     if (!map) return
 
     const radiusMeters = radiusKm * 1000
-
     if (!circleRef.current) {
       circleRef.current = L.circle(center, {
         radius: radiusMeters,
@@ -97,10 +106,35 @@ export function RangeMap() {
       markerRef.current.setLatLng(center)
     }
 
-    map.setView(center, map.getZoom(), { animate: false })
-    const bounds = circleRef.current.getBounds()
-    map.fitBounds(bounds, { padding: [18, 18], maxZoom: 14, animate: false })
+    map.fitBounds(circleRef.current.getBounds(), {
+      padding: [18, 18],
+      maxZoom: 14,
+      animate: false,
+    })
   }, [center, radiusKm])
+
+  useEffect(() => {
+    const layer = eventsLayerRef.current
+    if (!layer) return
+
+    layer.clearLayers()
+    events.forEach((event) => {
+      const { latitude, longitude } = event.location
+      if (latitude == null || longitude == null) return
+
+      const marker = L.circleMarker([latitude, longitude], {
+        radius: 5,
+        color: '#9e0c24',
+        weight: 1,
+        fillColor: '#c8102e',
+        fillOpacity: 0.9,
+      })
+      const tooltip = document.createElement('span')
+      tooltip.textContent = event.title
+      marker.bindTooltip(tooltip)
+      marker.addTo(layer)
+    })
+  }, [events])
 
   return (
     <div className="range-map">
@@ -116,10 +150,21 @@ export function RangeMap() {
             max={MAX_KM}
             step={1}
             value={radiusKm}
-            onChange={(event) => setRadiusKm(Number(event.target.value))}
+            onChange={(event) => {
+              const nextRadius = Number(event.target.value)
+              onRadiusChange(nextRadius)
+            }}
+            onPointerUp={(event) => onRadiusCommit(Number(event.currentTarget.value))}
+            onKeyUp={(event) => onRadiusCommit(Number(event.currentTarget.value))}
           />
         </label>
-        <p className="range-map__hint">{locationLabel}</p>
+        <p className="range-map__hint" title={locationLabel}>
+          {locationLabel} · {events.length} wydarzeń w zasięgu
+          {eventsWithoutLocation > 0
+            ? ` · pominięto ${eventsWithoutLocation} bez lokalizacji`
+            : ''}
+        </p>
+        {saveError && <p className="form-error" role="alert">{saveError}</p>}
       </div>
       <div className="range-map__canvas" ref={containerRef} />
     </div>

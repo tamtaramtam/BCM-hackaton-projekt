@@ -14,6 +14,11 @@ export type HealthResponse = {
   }
 }
 
+export type GeocodeResponse = {
+  latitude: number
+  longitude: number
+}
+
 export type ScraperInfo = {
   id: string
   name: string
@@ -53,6 +58,17 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export async function fetchHealth(): Promise<HealthResponse> {
   return apiJson<HealthResponse>('/api/health')
+}
+
+export async function geocodeLocation(
+  district: string,
+  street: string | null,
+): Promise<GeocodeResponse> {
+  return apiJson<GeocodeResponse>('/api/profile/geocode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ district, street }),
+  })
 }
 
 export async function fetchLabScrapers(): Promise<{ scrapers: ScraperInfo[] }> {

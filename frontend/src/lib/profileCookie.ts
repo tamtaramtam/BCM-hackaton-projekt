@@ -1,5 +1,6 @@
 import {
   GUEST_PROFILE_COOKIE,
+  emptySearchArea,
   emptyPreferences,
   type GuestProfileCookie,
 } from '../types/user'
@@ -23,6 +24,7 @@ export function loadGuestProfile(): GuestProfileCookie {
     return {
       version: 1,
       preferences: emptyPreferences(),
+      search_area: emptySearchArea(),
       first_name: null,
       residence: null,
     }
@@ -36,6 +38,10 @@ export function loadGuestProfile(): GuestProfileCookie {
         ...emptyPreferences(),
         ...parsed.preferences,
       },
+      search_area: {
+        ...emptySearchArea(),
+        ...parsed.search_area,
+      },
       first_name: parsed.first_name ?? null,
       residence: parsed.residence ?? null,
     }
@@ -43,6 +49,7 @@ export function loadGuestProfile(): GuestProfileCookie {
     return {
       version: 1,
       preferences: emptyPreferences(),
+      search_area: emptySearchArea(),
       first_name: null,
       residence: null,
     }
@@ -53,6 +60,7 @@ export function saveGuestProfile(profile: GuestProfileCookie): void {
   const payload: GuestProfileCookie = {
     version: 1,
     preferences: profile.preferences,
+    search_area: profile.search_area ?? emptySearchArea(),
     first_name: profile.first_name ?? null,
     residence: profile.residence ?? null,
   }

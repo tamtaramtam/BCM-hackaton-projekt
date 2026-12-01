@@ -2,7 +2,7 @@ const ONBOARDING_COOKIE = 'gdansk_onboarding'
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 180
 
 export type OnboardingState = {
-  version: 1
+  version: 2
   finished: boolean
   survey_done: boolean
   survey_skipped: boolean
@@ -11,7 +11,7 @@ export type OnboardingState = {
 
 export function defaultOnboarding(): OnboardingState {
   return {
-    version: 1,
+    version: 2,
     finished: false,
     survey_done: false,
     survey_skipped: false,
@@ -33,7 +33,9 @@ export function loadOnboarding(): OnboardingState {
   const raw = readRaw(ONBOARDING_COOKIE)
   if (!raw) return defaultOnboarding()
   try {
-    return { ...defaultOnboarding(), ...(JSON.parse(raw) as OnboardingState), version: 1 }
+    const saved = JSON.parse(raw) as Partial<OnboardingState>
+    if (saved.version !== 2) return defaultOnboarding()
+    return { ...defaultOnboarding(), ...saved, version: 2 }
   } catch {
     return defaultOnboarding()
   }

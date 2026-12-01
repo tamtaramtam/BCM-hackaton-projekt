@@ -37,12 +37,14 @@ frontend/
 
 ## Użytkownik: cookie vs konto
 
-- **Bez konta (domyślnie):** preferencje (wiek, hobby, ulgi, transport, utrudnienia) zapisują się w cookie `gdansk_guest_profile`. Nie trzeba logowania.
+- **Bez konta (domyślnie):** zainteresowania, zasięg wyszukiwania i wybór płatnych wydarzeń zapisują się w cookie `gdansk_guest_profile`. Nie trzeba logowania.
 - **Z kontem:** nick + e-mail (+ opcjonalnie imię, nazwisko, telefon, miejsce) trafiają do tabeli `profiles` w Supabase; profil preferencji można scalić z cookie.
-- Profil onboardingowy da się **pominąć** (`profile_skipped`).
-- Hobby: **3–5** pozycji, jeśli ktoś uzupełnia profil.
+- Przy pierwszym uruchomieniu kreator zbiera dzielnicę, opcjonalną ulicę, zasięg 1–25 km, co najmniej 3 zainteresowania oraz wybór, czy pokazywać płatne wydarzenia.
+- Geokodowanie dzielnicy i opcjonalnej nazwy ulicy wykonuje backend przez Nominatim/OpenStreetMap. Nie wpisuj numeru budynku; zapytania są buforowane i ograniczane do jednego na sekundę. Interfejs informuje o wysłaniu lokalizacji do tej usługi.
 
 Schemat opcji: [http://127.0.0.1:8000/api/profile/schema](http://127.0.0.1:8000/api/profile/schema)
+
+Geokodowanie: `POST /api/profile/geocode`
 
 ### Migracja Supabase
 
@@ -53,6 +55,7 @@ W Dashboard → **SQL Editor** wklej i uruchom po kolei:
 3. `backend/supabase/migrations/003_scraper.sql` *(kolumny pod scrapery + log `scrape_runs`)*
 4. `backend/supabase/migrations/005_profiles_signup_trigger.sql` *(naprawa zapisu profilu przy rejestracji)*
 5. `backend/supabase/migrations/006_login_by_nick.sql` *(logowanie nickiem albo e-mailem)*
+6. `backend/supabase/migrations/007_onboarding_search_area.sql` *(nowe zainteresowania, zasięg i filtr płatnych wydarzeń)*
 
 Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
 

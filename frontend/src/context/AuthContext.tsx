@@ -38,6 +38,7 @@ async function syncProfilePreferences(
 
   const guest = loadGuestProfile()
   const preferences = payload.preferences ?? guest.preferences
+  const searchArea = payload.search_area ?? guest.search_area
 
   const { error } = await supabase.from('profiles').upsert({
     id: userId,
@@ -52,8 +53,14 @@ async function syncProfilePreferences(
     discounts: preferences.discounts,
     preferred_transport: preferences.preferred_transport,
     accessibility_needs: preferences.accessibility_needs,
+    include_paid_events: preferences.include_paid_events,
     profile_skipped: preferences.profile_skipped,
     profile_completed: preferences.profile_completed,
+    search_district: searchArea.district,
+    search_street: searchArea.street,
+    search_radius_km: searchArea.radius_km,
+    search_latitude: searchArea.latitude,
+    search_longitude: searchArea.longitude,
   })
 
   // Preferencje to bonus — profil bazowy tworzy trigger w bazie.

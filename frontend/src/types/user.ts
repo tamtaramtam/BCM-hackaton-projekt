@@ -4,6 +4,10 @@ export type Interest =
   | 'muzyka'
   | 'sport'
   | 'kultura'
+  | 'literatura'
+  | 'kino'
+  | 'taniec'
+  | 'teatr'
   | 'rodzina'
   | 'rekodzielo'
   | 'natura'
@@ -44,14 +48,24 @@ export type ProfilePreferences = {
   discounts: DiscountBenefit[]
   preferred_transport: TransportPreference | null
   accessibility_needs: AccessibilityNeed[]
+  include_paid_events: boolean
   profile_skipped: boolean
   profile_completed: boolean
+}
+
+export type SearchArea = {
+  district: string | null
+  street: string | null
+  radius_km: number
+  latitude: number | null
+  longitude: number | null
 }
 
 /** Gość bez konta — cookie. */
 export type GuestProfileCookie = {
   version: 1
   preferences: ProfilePreferences
+  search_area: SearchArea
   first_name?: string | null
   residence?: string | null
 }
@@ -66,6 +80,7 @@ export type UserProfile = {
   phone?: string | null
   residence?: string | null
   preferences: ProfilePreferences
+  search_area?: SearchArea
   created_at?: string | null
   updated_at?: string | null
 }
@@ -79,6 +94,7 @@ export type UserAccountCreate = {
   phone?: string | null
   residence?: string | null
   preferences?: ProfilePreferences
+  search_area?: SearchArea
 }
 
 export const GUEST_PROFILE_COOKIE = 'gdansk_guest_profile'
@@ -89,6 +105,15 @@ export const emptyPreferences = (): ProfilePreferences => ({
   discounts: [],
   preferred_transport: null,
   accessibility_needs: [],
+  include_paid_events: true,
   profile_skipped: false,
   profile_completed: false,
+})
+
+export const emptySearchArea = (): SearchArea => ({
+  district: null,
+  street: null,
+  radius_km: 5,
+  latitude: null,
+  longitude: null,
 })

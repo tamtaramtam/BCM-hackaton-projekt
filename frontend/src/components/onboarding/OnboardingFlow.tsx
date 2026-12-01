@@ -1,287 +1,274 @@
 import { useMemo, useState } from 'react'
+import { geocodeLocation } from '../../api'
+import { GDANSK_DISTRICTS } from '../../data/gdanskDistricts'
+import { useAuth } from '../../context/AuthContext'
+import { loadGuestProfile, saveGuestProfile } from '../../lib/profileCookie'
+import { loadOnboarding, saveOnboarding } from '../../lib/onboarding'
+import { supabase } from '../../lib/supabase'
+import { INTEREST_LABELS } from '../../types/labels'
 import {
-  ACCESSIBILITY_LABELS,
-  AGE_RANGE_LABELS,
-  INTEREST_LABELS,
-  TRANSPORT_LABELS,
-} from '../../types/labels'
-import {
-  emptyPreferences,
-  type AgeRange,
+  type GuestProfileCookie,
   type Interest,
   type ProfilePreferences,
-  type TransportPreference,
-  type AccessibilityNeed,
+  type SearchArea,
 } from '../../types/user'
-import { loadGuestProfile, saveGuestProfile } from '../../lib/profileCookie'
-import {
-  loadOnboarding,
-  saveOnboarding,
-  type OnboardingState,
-} from '../../lib/onboarding'
-import { useAuth } from '../../context/AuthContext'
-
-type Step = 'welcome' | 'age' | 'interests' | 'extras' | 'account'
 
 type OnboardingFlowProps = {
   onFinished: () => void
+  initialProfile?: GuestProfileCookie
 }
 
-const AGE_OPTIONS = Object.entries(AGE_RANGE_LABELS) as [AgeRange, string][]
 const INTEREST_OPTIONS = Object.entries(INTEREST_LABELS) as [Interest, string][]
-const TRANSPORT_OPTIONS = Object.entries(TRANSPORT_LABELS) as [
-  TransportPreference,
-  string,
-][]
-const ACCESS_OPTIONS = Object.entries(ACCESSIBILITY_LABELS) as [
-  AccessibilityNeed,
-  string,
-][]
 
-export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
-  const { openRegister } = useAuth()
-  const initial = useMemo(() => loadGuestProfile(), [])
-  const [step, setStep] = useState<Step>('welcome')
+export function OnboardingFlow({ onFinished, initialProfile }: OnboardingFlowProps) {
+  const { user } = useAuth()
+  const initial = useMemo(
+    () => initialProfile ?? loadGuestProfile(),
+    [initialProfile],
+  )
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [area, setArea] = useState<SearchArea>(initial.search_area)
   const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
   const [error, setError] = useState<string | null>(null)
+  const [geocoding, setGeocoding] = useState(false)
+  const [saving, setSaving] = useState(false)
 
-  function persistOnboarding(patch: Partial<OnboardingState>) {
-    const next = { ...loadOnboarding(), ...patch }
-    saveOnboarding(next)
-  }
-
-  function persistPrefs(next: ProfilePreferences) {
-    setPrefs(next)
-    const guest = loadGuestProfile()
-    saveGuestProfile({ ...guest, preferences: next })
-  }
-
-  function finishEverything(extra?: Partial<OnboardingState>) {
-    persistOnboarding({
-      finished: true,
-      account_prompt_done: true,
-      ...extra,
-    })
-    onFinished()
-  }
-
-  function skipAll() {
-    const skipped: ProfilePreferences = {
-      ...emptyPreferences(),
-      profile_skipped: true,
-      profile_completed: false,
+  async function continueFromLocation() {
+    if (!area.district) {
+      setError('Wybierz dzielnicę Gdańska.')
+      return
     }
-    persistPrefs(skipped)
-    finishEverything({
-      survey_done: false,
-      survey_skipped: true,
-    })
-  }
 
-  function goSurvey() {
     setError(null)
-    setStep('age')
-  }
-
-  function chooseAge(age: AgeRange) {
-    persistPrefs({ ...prefs, age_range: age, profile_skipped: false })
-    setStep('interests')
+    setGeocoding(true)
+    try {
+      const location = await geocodeLocation(area.district, area.street)
+      setArea((current) => ({ ...current, ...location }))
+      setStep(2)
+    } catch (geocodeError) {
+      setError(
+        geocodeError instanceof Error
+          ? geocodeError.message
+          : 'Nie udało się ustalić lokalizacji.',
+      )
+    } finally {
+      setGeocoding(false)
+    }
   }
 
   function toggleInterest(interest: Interest) {
-    const selected = prefs.interests.includes(interest)
-    let interests = selected
+    const interests = prefs.interests.includes(interest)
       ? prefs.interests.filter((item) => item !== interest)
       : [...prefs.interests, interest]
-
-    if (!selected && interests.length > 5) {
-      setError('Możesz wybrać maksymalnie 5 zainteresowań.')
-      return
-    }
-
+    setPrefs({ ...prefs, interests, profile_skipped: false })
     setError(null)
-    persistPrefs({ ...prefs, interests, profile_skipped: false })
   }
 
-  function continueFromInterests() {
+  async function finish() {
     if (prefs.interests.length < 3) {
-      setError('Wybierz od 3 do 5 zainteresowań.')
+      setError('Wybierz co najmniej 3 zainteresowania.')
       return
     }
-    setError(null)
-    setStep('extras')
-  }
 
-  function finishSurvey() {
-    const completed: ProfilePreferences = {
+    const preferences: ProfilePreferences = {
       ...prefs,
       profile_skipped: false,
-      profile_completed: Boolean(prefs.age_range && prefs.interests.length >= 3),
+      profile_completed: true,
     }
-    persistPrefs(completed)
-    persistOnboarding({
-      survey_done: true,
-      survey_skipped: false,
-    })
-    setStep('account')
+    const searchArea = { ...area, street: area.street?.trim() || null }
+    const guest = loadGuestProfile()
+    saveGuestProfile({ ...guest, preferences, search_area: searchArea })
+    setSaving(true)
+    setError(null)
+
+    try {
+      if (user && supabase) {
+        const { error: saveError } = await supabase
+          .from('profiles')
+          .update({
+            interests: preferences.interests,
+            include_paid_events: preferences.include_paid_events,
+            profile_skipped: false,
+            profile_completed: true,
+            search_district: searchArea.district,
+            search_street: searchArea.street,
+            search_radius_km: searchArea.radius_km,
+            search_latitude: searchArea.latitude,
+            search_longitude: searchArea.longitude,
+          })
+          .eq('id', user.id)
+
+        if (saveError) throw saveError
+      }
+
+      saveOnboarding({
+        ...loadOnboarding(),
+        finished: true,
+        survey_done: true,
+        survey_skipped: false,
+        account_prompt_done: true,
+      })
+      onFinished()
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? `Nie udało się zapisać profilu: ${saveError.message}`
+          : 'Nie udało się zapisać profilu.',
+      )
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
     <div className="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
       <div className="onboarding__panel">
-        {step === 'welcome' && (
+        <p className="onboarding__step">Krok {step} z 3</p>
+
+        {step === 1 && (
           <>
-            <p className="onboarding__eyebrow">Witamy</p>
-            <h2 id="onboarding-title">Gdańsk na dziś</h2>
+            <h2 id="onboarding-title">Gdzie szukamy wydarzeń?</h2>
             <p className="onboarding__lead">
-              Odpowiedz na kilka prostych pytań — podpowiemy lepsze pomysły na wolny czas.
-              Ankietę i konto możesz pominąć.
+              Wybierz dzielnicę. Ulica jest opcjonalna i pozwoli dokładniej ustalić punkt na mapie.
+            </p>
+            <label className="field">
+              <span>Dzielnica Gdańska</span>
+              <select
+                value={area.district ?? ''}
+                disabled={geocoding}
+                onChange={(event) =>
+                  setArea({
+                    ...area,
+                    district: event.target.value || null,
+                    latitude: null,
+                    longitude: null,
+                  })
+                }
+              >
+                <option value="">Wybierz dzielnicę</option>
+                {GDANSK_DISTRICTS.map((district) => (
+                  <option key={district} value={district}>{district}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Ulica (opcjonalnie)</span>
+              <input
+                type="text"
+                maxLength={120}
+                autoComplete="address-line1"
+                placeholder="np. Długa"
+                disabled={geocoding}
+                value={area.street ?? ''}
+                onChange={(event) =>
+                  setArea({
+                    ...area,
+                    street: event.target.value || null,
+                    latitude: null,
+                    longitude: null,
+                  })
+                }
+              />
+            </label>
+            <p className="hint">
+              Dzielnica i opcjonalna nazwa ulicy zostaną wysłane do Nominatim
+              (OpenStreetMap), aby wyznaczyć punkt mapy. Nie wpisuj numeru budynku.
+              {' '}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                © OpenStreetMap
+              </a>
             </p>
             <div className="onboarding__actions">
-              <button type="button" className="btn btn--primary" onClick={goSurvey}>
-                Zrób krótką ankietę
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń i przejdź dalej
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 'age' && (
-          <>
-            <p className="onboarding__step">Pytanie 1 z 3</p>
-            <h2 id="onboarding-title">Jaki jest Twój przedział wiekowy?</h2>
-            <p className="onboarding__lead">Wybierz jedną odpowiedź.</p>
-            <div className="choice-grid" role="group" aria-label="Przedział wiekowy">
-              {AGE_OPTIONS.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`choice ${prefs.age_range === value ? 'is-active' : ''}`}
-                  onClick={() => chooseAge(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="onboarding__actions">
-              <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń ankietę
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => void continueFromLocation()}
+                disabled={geocoding || !area.district}
+              >
+                {geocoding ? 'Ustalam lokalizację…' : 'Dalej'}
               </button>
             </div>
           </>
         )}
 
-        {step === 'interests' && (
+        {step === 2 && (
           <>
-            <p className="onboarding__step">Pytanie 2 z 3</p>
-            <h2 id="onboarding-title">Co lubisz robić?</h2>
-            <p className="onboarding__lead">Wybierz od 3 do 5 rzeczy.</p>
-            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
-              {INTEREST_OPTIONS.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`choice ${prefs.interests.includes(value) ? 'is-active' : ''}`}
-                  onClick={() => toggleInterest(value)}
-                  aria-pressed={prefs.interests.includes(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {error && <p className="form-error">{error}</p>}
+            <h2 id="onboarding-title">Jak daleko szukać?</h2>
+            <p className="onboarding__lead">
+              Wydarzenia w większej odległości od wybranego punktu nie będą pokazywane.
+            </p>
+            <label className="field">
+              <span>Zasięg: <strong>{area.radius_km} km</strong></span>
+              <input
+                type="range"
+                min={1}
+                max={25}
+                step={1}
+                value={area.radius_km}
+                onChange={(event) =>
+                  setArea({ ...area, radius_km: Number(event.target.value) })
+                }
+              />
+            </label>
             <div className="onboarding__actions">
-              <button type="button" className="btn btn--primary" onClick={continueFromInterests}>
+              <button type="button" className="btn btn--ghost" onClick={() => setStep(1)}>
+                Wstecz
+              </button>
+              <button type="button" className="btn btn--primary" onClick={() => setStep(3)}>
                 Dalej
               </button>
-              <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń ankietę
-              </button>
             </div>
           </>
         )}
 
-        {step === 'extras' && (
+        {step === 3 && (
           <>
-            <p className="onboarding__step">Pytanie 3 z 3</p>
-            <h2 id="onboarding-title">Jak zwykle się przemieszczasz?</h2>
-            <p className="onboarding__lead">To pytanie jest opcjonalne.</p>
-            <div className="choice-grid" role="group" aria-label="Transport">
-              {TRANSPORT_OPTIONS.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`choice ${prefs.preferred_transport === value ? 'is-active' : ''}`}
-                  onClick={() =>
-                    persistPrefs({ ...prefs, preferred_transport: value, profile_skipped: false })
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <h3 className="onboarding__sub">Ułatwienia (opcjonalnie)</h3>
-            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ułatwienia">
-              {ACCESS_OPTIONS.map(([value, label]) => {
-                const active = prefs.accessibility_needs.includes(value)
+            <h2 id="onboarding-title">Co Cię interesuje?</h2>
+            <p className="onboarding__lead">Wybierz co najmniej 3 kategorie.</p>
+            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
+              {INTEREST_OPTIONS.map(([value, label]) => {
+                const active = prefs.interests.includes(value)
                 return (
                   <button
                     key={value}
                     type="button"
                     className={`choice ${active ? 'is-active' : ''}`}
+                    onClick={() => toggleInterest(value)}
                     aria-pressed={active}
-                    onClick={() => {
-                      const accessibility_needs = active
-                        ? prefs.accessibility_needs.filter((item) => item !== value)
-                        : [...prefs.accessibility_needs, value]
-                      persistPrefs({ ...prefs, accessibility_needs, profile_skipped: false })
-                    }}
+                    disabled={saving}
                   >
                     {label}
                   </button>
                 )
               })}
             </div>
-
+            <label className="ws-check onboarding__paid">
+              <input
+                type="checkbox"
+                checked={prefs.include_paid_events}
+                disabled={saving}
+                onChange={(event) =>
+                  setPrefs({ ...prefs, include_paid_events: event.target.checked })
+                }
+              />
+              Pokazuj również płatne wydarzenia
+            </label>
+            {error && <p className="form-error" role="alert">{error}</p>}
             <div className="onboarding__actions">
-              <button type="button" className="btn btn--primary" onClick={finishSurvey}>
-                Zakończ ankietę
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={finishSurvey}>
-                Pomiń to pytanie
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 'account' && (
-          <>
-            <p className="onboarding__eyebrow">Opcjonalnie</p>
-            <h2 id="onboarding-title">Chcesz założyć konto?</h2>
-            <p className="onboarding__lead">
-              Konto przyda się, jeśli chcesz zapisać ulubione pomysły na innych urządzeniach.
-              Nie musisz go zakładać — wszystko działa też bez logowania.
-            </p>
-            <div className="onboarding__actions">
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => {
-                  finishEverything({ account_prompt_done: true })
-                  openRegister()
-                }}
-              >
-                Utwórz konto
-              </button>
               <button
                 type="button"
                 className="btn btn--ghost"
-                onClick={() => finishEverything({ account_prompt_done: true })}
+                onClick={() => setStep(2)}
+                disabled={saving}
               >
-                Kontynuuj bez konta
+                Wstecz
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => void finish()}
+                disabled={saving || prefs.interests.length < 3}
+              >
+                {saving ? 'Zapisuję…' : 'Zapisz i przejdź do aplikacji'}
               </button>
             </div>
           </>

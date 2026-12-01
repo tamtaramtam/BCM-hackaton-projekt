@@ -1,5 +1,12 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
 
+from app.services.geocoder import (
+    GDANSK_DISTRICTS,
+    GeocoderError,
+    GeocoderNotFoundError,
+    geocode_gdansk_location,
+)
 from app.models.labels import (
     ACCESSIBILITY_LABELS,
     AGE_RANGE_LABELS,
@@ -10,6 +17,11 @@ from app.models.labels import (
 from app.models.user import GuestProfileCookie
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
+
+
+class GeocodeRequest(BaseModel):
+    district: str = Field(min_length=1, max_length=100)
+    street: str | None = Field(default=None, max_length=120)
 
 
 @router.get("/schema")
@@ -27,7 +39,8 @@ def profile_schema() -> dict[str, object]:
         "interests": [
             {"value": key.value, "label": label} for key, label in INTEREST_LABELS.items()
         ],
-        "interests_rules": {"min": 3, "max": 5, "optional_if_skipped": True},
+        "interests_rules": {"min": 3, "max": None, "optional_if_skipped": True},
+        "districts": list(GDANSK_DISTRICTS),
         "discounts": [
             {"value": key.value, "label": label} for key, label in DISCOUNT_LABELS.items()
         ],
@@ -43,3 +56,16 @@ def profile_schema() -> dict[str, object]:
             "optional": ["first_name", "last_name", "phone", "residence"],
         },
     }
+
+
+@router.post("/geocode")
+def geocode_location(payload: GeocodeRequest) -> dict[str, float]:
+    if payload.district not in GDANSK_DISTRICTS:
+        raise HTTPException(status_code=422, detail="Wybierz dzielnicę Gdańska z listy.")
+
+    try:
+        return geocode_gdansk_location(payload.district, payload.street)
+    except GeocoderNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except GeocoderError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error

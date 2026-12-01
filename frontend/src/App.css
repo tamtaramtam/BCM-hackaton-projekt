@@ -380,6 +380,10 @@ h2 {
   box-shadow: inset 0 0 0 1px var(--red);
 }
 
+.onboarding__paid {
+  margin-top: 1rem;
+}
+
 .field {
   display: grid;
   gap: 0.35rem;
@@ -402,6 +406,12 @@ h2 {
   background: #fff;
   color: var(--ink);
   font: inherit;
+}
+
+.field input[type='range'] {
+  border: 0;
+  padding: 0;
+  accent-color: var(--red);
 }
 
 .actions {
