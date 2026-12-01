@@ -192,15 +192,13 @@ def build(payload: dict[str, Any]) -> list[Attraction]:
     return sorted(seen.values(), key=lambda a: (a.kind, a.name))
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    parser = argparse.ArgumentParser(description="Miejsca stałe w Gdańsku z OpenStreetMap")
-    parser.add_argument("--offline", action="store_true", help="przebuduj z zapisanej odpowiedzi Overpass")
-    args = parser.parse_args()
-
+def build_dataset(*, offline: bool = False) -> dict[str, Any]:
+    """Pobiera Overpass (albo raw offline), zapisuje JSON i zwraca podsumowanie."""
     path = data_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    if args.offline:
+    if offline:
+        if not raw_path().exists():
+            raise FileNotFoundError(f"Brak {raw_path()} — najpierw uruchom build online")
         payload = json.loads(raw_path().read_text(encoding="utf-8"))
     else:
         try:
@@ -212,19 +210,44 @@ def main() -> None:
             print(f"{exc} — używam zapisanej odpowiedzi {raw_path()}", file=sys.stderr)
             payload = json.loads(raw_path().read_text(encoding="utf-8"))
     attractions = build(payload)
-    path.write_text(json.dumps({
-        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "attribution": ATTRIBUTION,
-        "attractions": [a.model_dump(mode="json") for a in attractions],
-    }, ensure_ascii=False), encoding="utf-8")
+    built_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    path.write_text(
+        json.dumps(
+            {
+                "built_at": built_at,
+                "attribution": ATTRIBUTION,
+                "attractions": [a.model_dump(mode="json") for a in attractions],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
     counts: dict[str, list[int]] = {}
-    for a in attractions:
-        c = counts.setdefault(a.kind_label, [0, 0])
-        c[0] += 1
-        c[1] += a.hours_known
-    print(f"Miejsc: {len(attractions)} -> {path}")
-    for label, (total, known) in sorted(counts.items(), key=lambda kv: -kv[1][0]):
-        print(f"  {label:22} {total:4}  (z godzinami: {known})")
+    for attraction in attractions:
+        entry = counts.setdefault(attraction.kind_label, [0, 0])
+        entry[0] += 1
+        entry[1] += int(attraction.hours_known)
+    return {
+        "path": str(path),
+        "built_at": built_at,
+        "count": len(attractions),
+        "kinds": {
+            label: {"total": total, "with_hours": known}
+            for label, (total, known) in sorted(counts.items(), key=lambda item: -item[1][0])
+        },
+        "attribution": ATTRIBUTION,
+    }
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    parser = argparse.ArgumentParser(description="Miejsca stałe w Gdańsku z OpenStreetMap")
+    parser.add_argument("--offline", action="store_true", help="przebuduj z zapisanej odpowiedzi Overpass")
+    args = parser.parse_args()
+    result = build_dataset(offline=args.offline)
+    print(f"Miejsc: {result['count']} -> {result['path']}")
+    for label, stats in result["kinds"].items():
+        print(f"  {label:22} {stats['total']:4}  (z godzinami: {stats['with_hours']})")
 
 
 if __name__ == "__main__":

@@ -90,14 +90,9 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
   function toggleInterest(interest: Interest) {
     const selected = prefs.interests.includes(interest)
-    let interests = selected
+    const interests = selected
       ? prefs.interests.filter((item) => item !== interest)
       : [...prefs.interests, interest]
-
-    if (!selected && interests.length > 5) {
-      setError('Możesz wybrać maksymalnie 5 zainteresowań.')
-      return
-    }
 
     setError(null)
     persistPrefs({ ...prefs, interests, profile_skipped: false })
@@ -105,7 +100,7 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
   function continueFromInterests() {
     if (prefs.interests.length < 3) {
-      setError('Wybierz od 3 do 5 zainteresowań.')
+      setError('Wybierz co najmniej 3 zainteresowania.')
       return
     }
     setError(null)
@@ -177,7 +172,10 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
           <>
             <p className="onboarding__step">Pytanie 2 z 3</p>
             <h2 id="onboarding-title">Co lubisz robić?</h2>
-            <p className="onboarding__lead">Wybierz od 3 do 5 rzeczy.</p>
+            <p className="onboarding__lead">
+              Wybierz co najmniej 3 — możesz zaznaczyć tyle, ile chcesz ({INTEREST_OPTIONS.length}{' '}
+              kategorii).
+            </p>
             <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
               {INTEREST_OPTIONS.map(([value, label]) => (
                 <button

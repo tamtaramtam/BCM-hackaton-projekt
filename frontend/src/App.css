@@ -775,6 +775,12 @@ pre {
   gap: 0.4rem;
 }
 
+.ws-filter-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted, #5a6577);
+}
+
 .ws-chip {
   border: 2px solid var(--line);
   background: #fff;
@@ -941,6 +947,14 @@ pre {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.event-card--attraction {
+  border-style: dashed;
+}
+
+.event-card--attraction .event-card__type {
+  color: var(--accent, #0b6e4f);
 }
 
 .event-card__type {

@@ -27,7 +27,7 @@ def profile_schema() -> dict[str, object]:
         "interests": [
             {"value": key.value, "label": label} for key, label in INTEREST_LABELS.items()
         ],
-        "interests_rules": {"min": 3, "max": 5, "optional_if_skipped": True},
+        "interests_rules": {"min": 3, "max": 25, "optional_if_skipped": True},
         "discounts": [
             {"value": key.value, "label": label} for key, label in DISCOUNT_LABELS.items()
         ],

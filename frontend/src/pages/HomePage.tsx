@@ -4,12 +4,14 @@ import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { AiChatPanel } from '../components/workspace/AiChatPanel'
 import { EventsPanel } from '../components/workspace/EventsPanel'
 import { loadOnboarding, resetOnboarding } from '../lib/onboarding'
+import { DEFAULT_MAP_RANGE, type MapRange } from '../types/mapRange'
 
 export function HomePage() {
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
   const [onboardingKey, setOnboardingKey] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<'events' | 'chat'>('events')
+  const [mapRange, setMapRange] = useState<MapRange>(DEFAULT_MAP_RANGE)
 
   function replaySurvey() {
     resetOnboarding()
@@ -35,7 +37,7 @@ export function HomePage() {
             className={mobileTab === 'events' ? 'is-active' : ''}
             onClick={() => setMobileTab('events')}
           >
-            Wydarzenia
+            Wydarzenia i atrakcje
           </button>
           <button
             type="button"
@@ -52,11 +54,12 @@ export function HomePage() {
           <EventsPanel
             selectedId={selectedId}
             onSelect={setSelectedId}
+            mapRange={mapRange}
           />
         </div>
 
         <div className={`workspace__col workspace__col--chat is-${mobileTab}`}>
-          <AiChatPanel />
+          <AiChatPanel mapRange={mapRange} onMapRangeChange={setMapRange} />
         </div>
       </main>
     </Layout>

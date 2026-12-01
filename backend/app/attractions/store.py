@@ -25,6 +25,12 @@ class AttractionsMissing(RuntimeError):
     pass
 
 
+def clear_attractions_cache() -> None:
+    global _cache
+    with _lock:
+        _cache = None
+
+
 def load_attractions() -> list[Attraction]:
     global _cache
     with _lock:
@@ -36,7 +42,10 @@ def load_attractions() -> list[Attraction]:
     elif url := get_settings().attractions_data_url:
         payload = httpx.get(url, headers={"User-Agent": USER_AGENT}, timeout=30, follow_redirects=True).json()
     else:
-        raise AttractionsMissing("Brak listy miejsc. Uruchom: python -m app.attractions.build")
+        raise AttractionsMissing(
+            "Brak listy miejsc. Uruchom: python -m app.attractions.build "
+            "albo POST /api/attractions/build"
+        )
     loaded = [Attraction.model_validate(item) for item in payload.get("attractions", [])]
     with _lock:
         _cache = loaded

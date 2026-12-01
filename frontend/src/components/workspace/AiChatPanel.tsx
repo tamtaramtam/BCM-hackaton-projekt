@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Message, MessageContent } from '../agent/Message'
 import { Orb, type AgentState } from '../agent/Orb'
 import { Response } from '../agent/Response'
+import type { MapRange } from '../../types/mapRange'
 import { RangeMap } from './RangeMap'
 
 type ChatMessage = {
@@ -21,7 +22,12 @@ function tokenize(text: string): string[] {
   return text.split(/(\s+)/).filter((part) => part.length > 0)
 }
 
-export function AiChatPanel() {
+type AiChatPanelProps = {
+  mapRange: MapRange
+  onMapRangeChange: (next: MapRange) => void
+}
+
+export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'welcome', role: 'assistant', text: WELCOME },
   ])
@@ -162,7 +168,7 @@ export function AiChatPanel() {
       </div>
 
       <div className="ws-chat__map">
-        <RangeMap />
+        <RangeMap value={mapRange} onChange={onMapRangeChange} />
       </div>
     </section>
   )

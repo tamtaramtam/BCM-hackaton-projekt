@@ -15,7 +15,7 @@ export const AGE_RANGE_LABELS: Record<AgeRange, string> = {
 }
 
 export const INTEREST_LABELS: Record<Interest, string> = {
-  muzyka: 'Muzyka',
+  muzyka: 'Muzyka / koncerty',
   sport: 'Sport',
   kultura: 'Kultura',
   rodzina: 'Rodzina',
@@ -25,6 +25,19 @@ export const INTEREST_LABELS: Record<Interest, string> = {
   edukacja: 'Edukacja',
   spotkania: 'Spotkania',
   spacery: 'Spacery',
+  film: 'Film',
+  teatr: 'Teatr / spektakle',
+  wystawy: 'Wystawy',
+  muzea: 'Muzea',
+  galerie: 'Galerie',
+  warsztaty: 'Warsztaty',
+  festiwale: 'Festiwale',
+  parki: 'Parki',
+  baseny: 'Baseny',
+  rozrywka: 'Rozrywka',
+  zoo: 'Zoo',
+  biblioteki: 'Biblioteki',
+  widoki: 'Punkty widokowe',
 }
 
 export const DISCOUNT_LABELS: Record<DiscountBenefit, string> = {

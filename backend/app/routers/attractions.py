@@ -1,15 +1,45 @@
 from datetime import date, datetime, time
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.attractions.store import AttractionsMissing, kinds, load_attractions, search_attractions
+from app.attractions.store import (
+    AttractionsMissing,
+    clear_attractions_cache,
+    kinds,
+    load_attractions,
+    search_attractions,
+)
 from app.models.attraction import ATTRIBUTION
 from app.scrapers.common import WARSAW
 
 router = APIRouter(prefix="/api/attractions", tags=["attractions"])
 
 
+@router.post("/build")
+def build_attractions(
+    offline: Annotated[
+        bool,
+        Query(description="Przebuduj z lokalnego overpass_raw.json bez sieci"),
+    ] = False,
+) -> dict[str, Any]:
+    """Pobiera miejsca z Overpass OSM i zapisuje ``attractions_gdansk.json``.
+
+    Publiczne serwery Overpass bywają wolne (ok. 1–kilka minut). Do labu / lokalnego setupu.
+    """
+    from app.attractions.build import build_dataset
+
+    try:
+        result = build_dataset(offline=offline)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 - komunikat do UI labu
+        raise HTTPException(status_code=502, detail=f"Build atrakcji nieudany: {exc}") from exc
+    clear_attractions_cache()
+    return {"ok": True, **result}
+
+
+@router.get("/")
 @router.get("")
 def list_attractions(
     date_: Annotated[date | None, Query(alias="date", description="Domyślnie dziś")] = None,

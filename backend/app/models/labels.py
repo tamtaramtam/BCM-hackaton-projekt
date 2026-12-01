@@ -17,7 +17,7 @@ AGE_RANGE_LABELS: dict[AgeRange, str] = {
 }
 
 INTEREST_LABELS: dict[Interest, str] = {
-    Interest.MUZYKA: "Muzyka",
+    Interest.MUZYKA: "Muzyka / koncerty",
     Interest.SPORT: "Sport",
     Interest.KULTURA: "Kultura",
     Interest.RODZINA: "Rodzina",
@@ -27,6 +27,19 @@ INTEREST_LABELS: dict[Interest, str] = {
     Interest.EDUKACJA: "Edukacja",
     Interest.SPOTKANIA: "Spotkania",
     Interest.SPACERY: "Spacery",
+    Interest.FILM: "Film",
+    Interest.TEATR: "Teatr / spektakle",
+    Interest.WYSTAWY: "Wystawy",
+    Interest.MUZEA: "Muzea",
+    Interest.GALERIE: "Galerie",
+    Interest.WARSZTATY: "Warsztaty",
+    Interest.FESTIWALE: "Festiwale",
+    Interest.PARKI: "Parki",
+    Interest.BASENY: "Baseny",
+    Interest.ROZRYWKA: "Rozrywka",
+    Interest.ZOO: "Zoo",
+    Interest.BIBLIOTEKI: "Biblioteki",
+    Interest.WIDOKI: "Punkty widokowe",
 }
 
 DISCOUNT_LABELS: dict[DiscountBenefit, str] = {

@@ -25,6 +25,19 @@ class Interest(StrEnum):
     EDUKACJA = "edukacja"
     SPOTKANIA = "spotkania"
     SPACERY = "spacery"
+    FILM = "film"
+    TEATR = "teatr"
+    WYSTAWY = "wystawy"
+    MUZEA = "muzea"
+    GALERIE = "galerie"
+    WARSZTATY = "warsztaty"
+    FESTIWALE = "festiwale"
+    PARKI = "parki"
+    BASENY = "baseny"
+    ROZRYWKA = "rozrywka"
+    ZOO = "zoo"
+    BIBLIOTEKI = "biblioteki"
+    WIDOKI = "widoki"
 
 
 class DiscountBenefit(StrEnum):
@@ -56,14 +69,14 @@ class AccessibilityNeed(StrEnum):
     CISZA = "cisza"
 
 
-InterestsList = Annotated[list[Interest], Field(default_factory=list, max_length=5)]
+InterestsList = Annotated[list[Interest], Field(default_factory=list, max_length=25)]
 DiscountsList = Annotated[list[DiscountBenefit], Field(default_factory=list)]
 AccessibilityList = Annotated[list[AccessibilityNeed], Field(default_factory=list)]
 
 
 def _validate_interests_count(interests: list[Interest]) -> list[Interest]:
-    if interests and not (3 <= len(interests) <= 5):
-        raise ValueError("Wybierz od 3 do 5 zainteresowań (albo zostaw puste przy pominięciu profilu).")
+    if interests and not (3 <= len(interests) <= 25):
+        raise ValueError("Wybierz co najmniej 3 zainteresowania (albo zostaw puste przy pominięciu profilu).")
     if len(set(interests)) != len(interests):
         raise ValueError("Zainteresowania nie mogą się powtarzać.")
     return interests

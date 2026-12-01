@@ -87,6 +87,7 @@ export type EventsQuery = {
   date_to?: string
   free?: boolean
   type?: string[]
+  source?: string[]
   q?: string
   city?: string | null
   sort?: EventsSort
@@ -109,7 +110,9 @@ export type EventsListResponse = {
   events: ApiEvent[]
 }
 
-function buildQuery(params: EventsQuery): string {
+function buildQuery(
+  params: Record<string, string | number | boolean | string[] | null | undefined>,
+): string {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value == null || value === '') continue
@@ -166,6 +169,83 @@ export function formatIsoDatePl(isoDate: string): string {
 
 export async function fetchEvents(query: EventsQuery = {}): Promise<EventsListResponse> {
   return apiJson<EventsListResponse>(`/api/events/${buildQuery(query)}`)
+}
+
+export type AttractionKind = {
+  id: string
+  label: string
+}
+
+export type Attraction = {
+  id: string
+  osm_id: string
+  name: string
+  kind: string
+  kind_label: string
+  latitude: number
+  longitude: number
+  address?: string | null
+  opening_hours_raw?: string | null
+  hours_known?: boolean
+  wheelchair?: string | null
+  accessibility_notes?: string | null
+  is_free?: boolean | null
+  website?: string | null
+  phone?: string | null
+  indoor?: boolean | null
+  visit_minutes?: number
+  source_name: string
+  source_url: string
+  open_status?: string
+  open_today?: string | null
+  date_label?: string
+  distance_m?: number | null
+}
+
+export type AttractionsQuery = {
+  date?: string
+  kind?: string | string[]
+  free?: boolean
+  q?: string
+  indoor?: boolean
+  near_lat?: number
+  near_lon?: number
+  radius_m?: number
+}
+
+export type AttractionsListResponse = {
+  date: string
+  total: number
+  attractions: Attraction[]
+  attribution?: string
+}
+
+export async function fetchAttractionKinds(): Promise<{ kinds: AttractionKind[] }> {
+  return apiJson<{ kinds: AttractionKind[] }>('/api/attractions/kinds')
+}
+
+export async function fetchAttractions(
+  query: AttractionsQuery = {},
+): Promise<AttractionsListResponse> {
+  return apiJson<AttractionsListResponse>(`/api/attractions/${buildQuery(query)}`)
+}
+
+export type AttractionsBuildResponse = {
+  ok: boolean
+  path: string
+  built_at: string
+  count: number
+  kinds: Record<string, { total: number; with_hours: number }>
+  attribution?: string
+}
+
+/** Budowa pliku OSM — potrafi trwać kilka minut (Overpass). */
+export async function buildAttractions(offline = false): Promise<AttractionsBuildResponse> {
+  const qs = offline ? '?offline=true' : ''
+  return apiJson<AttractionsBuildResponse>(`/api/attractions/build${qs}`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(15 * 60 * 1000),
+  })
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
