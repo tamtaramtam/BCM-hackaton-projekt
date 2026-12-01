@@ -54,6 +54,25 @@ W Dashboard → **SQL Editor** wklej i uruchom po kolei:
 
 Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
 
+### Wyszukiwanie wydarzeń — `GET /api/events`
+
+Czyta tabelę `events` kluczem anon (`SUPABASE_URL` + `SUPABASE_ANON_KEY`; bez nich zwraca 503). Parametry (wszystkie opcjonalne):
+
+| Parametr | Przykład | Znaczenie |
+|---|---|---|
+| `date`, `date_to` | `2026-12-05`, `2026-12-07` | dzień (domyślnie dziś) lub zakres, maks. 31 dni |
+| `time_from`, `time_to` | `12:00`, `20:00` | wolny czas — wydarzenie musi zaczynać się / trwać w tym oknie |
+| `max_price` | `50` | budżet w zł (darmowe zawsze pasują) |
+| `free` | `true` | tylko potwierdzone w źródle jako bezpłatne |
+| `type` | `koncert` (można powtarzać) | typ wydarzenia |
+| `audience` | `seniorzy` (można powtarzać) | odbiorcy |
+| `source`, `city`, `q` | `q=jazz` | źródło, miasto (domyślnie Gdańsk), szukanie tekstu |
+| `accessible` | `true` | tylko z informacją o dostępności w źródle |
+| `strict` | `true` | odrzuć wydarzenia z **brakiem danych** w filtrowanym polu (domyślnie zostają i UI pokazuje „brak danych”) |
+| `limit`, `offset` | `50`, `0` | stronicowanie |
+
+Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się odbywa. Przykład: `/api/events?date=2026-12-06&time_from=12:00&time_to=20:00&max_price=50`.
+
 ## Scraper Lab (testy ekipy)
 
 Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
