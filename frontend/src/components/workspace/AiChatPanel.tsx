@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { fetchPlan, toLocalIsoDate } from '../../api'
 import { Message, MessageContent } from '../agent/Message'
 import { Orb, type AgentState } from '../agent/Orb'
 import { Response } from '../agent/Response'
+import type { PlanItem, PlanStop } from '../../types/dayPlan'
 import type { MapRange } from '../../types/mapRange'
 import { RangeMap } from './RangeMap'
 
@@ -13,21 +15,41 @@ type ChatMessage = {
 }
 
 const WELCOME =
-  'Cześć! Jestem asystentem **Gdańsk na dziś**. Zapytaj np. „Co mogę zrobić dziś po 17 we Wrzeszczu?”.'
+  'Cześć! Jestem asystentem **Gdańsk na dziś**. Napisz „ułóż plan” albo kliknij przycisk — zbuduję oś czasu z dojazdami ZTM.'
 
 const FALLBACK_REPLY =
-  'Asystent AI podłączymy wkrótce (**Groq** / **ElevenLabs**).\n\n1. Powiedz, skąd ruszasz\n2. Ile masz czasu i budżetu\n3. Co lubisz robić\n\nNa razie to podgląd UI agenta.'
+  'Na razie mogę **ułożyć plan dnia** (przycisk poniżej albo komenda „plan” / „ułóż”).\n\nPełny dialog AI (**Groq** / **ElevenLabs**) podłączymy wkrótce.'
 
 function tokenize(text: string): string[] {
   return text.split(/(\s+)/).filter((part) => part.length > 0)
 }
 
+function wantsPlan(text: string): boolean {
+  return /plan|ułóż|uloz|zaplanuj|co robić|co robic|dziś|dzis/i.test(text)
+}
+
+type AutoPlanPayload = {
+  stops: PlanStop[]
+  items: PlanItem[]
+  warnings: string[]
+  summary: string
+  date: string
+  start: { lat: number; lon: number; name: string }
+}
+
 type AiChatPanelProps = {
   mapRange: MapRange
   onMapRangeChange: (next: MapRange) => void
+  planDate?: string
+  onAutoPlan?: (payload: AutoPlanPayload) => void
 }
 
-export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
+export function AiChatPanel({
+  mapRange,
+  onMapRangeChange,
+  planDate,
+  onAutoPlan,
+}: AiChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'welcome', role: 'assistant', text: WELCOME },
   ])
@@ -78,6 +100,86 @@ export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
     }, 45)
   }
 
+  async function runAutoPlan() {
+    if (!onAutoPlan) {
+      streamAssistant('Panel planu nie jest podłączony.')
+      return
+    }
+
+    setAgentState('thinking')
+    const date = planDate || toLocalIsoDate()
+    try {
+      const response = await fetchPlan({
+        start: {
+          lat: mapRange.lat,
+          lon: mapRange.lon,
+          name: mapRange.label || 'Twoja lokalizacja',
+        },
+        date,
+        time_from: '10:00',
+        time_to: '22:00',
+        include_attractions: true,
+        max_items: 4,
+        weather_aware: true,
+      })
+
+      const stops: PlanStop[] = []
+      for (const item of response.items) {
+        if (item.kind === 'event') {
+          const lat = item.event.location.latitude
+          const lon = item.event.location.longitude
+          if (lat == null || lon == null) continue
+          stops.push({
+            key: `event:${item.event.id}`,
+            kind: 'event',
+            refId: item.event.id,
+            title: item.event.title,
+            lat,
+            lon,
+            preferredStart: item.start,
+            visitMinutes: 90,
+            event: item.event,
+          })
+        }
+        if (item.kind === 'attraction') {
+          stops.push({
+            key: `attraction:${item.attraction.id}`,
+            kind: 'attraction',
+            refId: item.attraction.id,
+            title: item.attraction.name,
+            lat: item.attraction.latitude,
+            lon: item.attraction.longitude,
+            preferredStart: item.start,
+            visitMinutes: item.attraction.visit_minutes ?? 60,
+            attraction: item.attraction,
+          })
+        }
+      }
+
+      onAutoPlan({
+        stops,
+        items: response.items,
+        warnings: response.warnings ?? [],
+        summary: response.summary,
+        date: response.date,
+        start: {
+          lat: response.start.lat,
+          lon: response.start.lon,
+          name: response.start.name || mapRange.label,
+        },
+      })
+
+      const count = response.totals?.events ?? stops.length
+      const travel = response.totals?.travel_min ?? 0
+      streamAssistant(
+        `Gotowe — ułożyłem plan na **${response.date}**: **${count}** punkt(ów), dojazd łącznie ok. **${travel} min**.\n\n${response.summary}\n\nOtwórz zakładkę **Plan dnia**, żeby zobaczyć oś czasu i mapę trasy.`,
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Błąd planu'
+      streamAssistant(`Nie udało się ułożyć planu: ${message}`)
+    }
+  }
+
   function sendMessage() {
     const text = draft.trim()
     if (!text || agentState === 'talking' || agentState === 'thinking') return
@@ -87,8 +189,13 @@ export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
       ...current,
       { id: `u-${Date.now()}`, role: 'user', text },
     ])
-    setAgentState('thinking')
 
+    if (wantsPlan(text) && onAutoPlan) {
+      void runAutoPlan()
+      return
+    }
+
+    setAgentState('thinking')
     window.setTimeout(() => {
       streamAssistant(FALLBACK_REPLY)
     }, 550)
@@ -134,6 +241,23 @@ export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
           ))}
         </div>
 
+        <div className="ws-chat__plan-actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--compact"
+            disabled={agentState === 'talking' || agentState === 'thinking' || !onAutoPlan}
+            onClick={() => {
+              setMessages((current) => [
+                ...current,
+                { id: `u-${Date.now()}`, role: 'user', text: 'Ułóż mi plan dnia' },
+              ])
+              void runAutoPlan()
+            }}
+          >
+            Ułóż plan dnia
+          </button>
+        </div>
+
         <form
           className="ws-chat__composer agent-composer"
           onSubmit={(event) => {
@@ -147,7 +271,7 @@ export function AiChatPanel({ mapRange, onMapRangeChange }: AiChatPanelProps) {
           <textarea
             id="chat-input"
             rows={2}
-            placeholder="Napisz, czego szukasz…"
+            placeholder="Napisz „ułóż plan” albo pytanie…"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => {

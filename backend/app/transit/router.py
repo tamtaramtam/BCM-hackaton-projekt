@@ -49,15 +49,33 @@ def _stop_point(day: TransitDay, index: int) -> dict[str, Any]:
 
 
 def _walk_leg(start: dict, end: dict, meters: int, depart: float, opts: RouteOptions) -> dict[str, Any]:
-    minutes = math.ceil(meters / opts.walk_mps / 60) if meters else 0
+    from app.services.ors_routing import resolve_foot_route
+
+    geometry = resolve_foot_route(
+        float(start["lat"]),
+        float(start["lon"]),
+        float(end["lat"]),
+        float(end["lon"]),
+        walk_mps=opts.walk_mps,
+    )
+    # ORS ma pierwszeństwo; bez klucza / limitu = prosta z szacunkiem meters
+    use_meters = int(geometry["meters"]) if geometry.get("geometry_source") == "ors" else meters
+    use_minutes = (
+        int(geometry["minutes"])
+        if geometry.get("geometry_source") == "ors"
+        else (math.ceil(use_meters / opts.walk_mps / 60) if use_meters else 0)
+    )
     return {
         "type": "walk",
         "from": start,
         "to": end,
-        "meters": meters,
-        "minutes": minutes,
+        "meters": use_meters,
+        "minutes": use_minutes,
         "depart": hhmm(depart),
-        "arrive": hhmm(depart + minutes * 60),
+        "arrive": hhmm(depart + use_minutes * 60),
+        "path": geometry.get("path")
+        or [[float(start["lat"]), float(start["lon"])], [float(end["lat"]), float(end["lon"])]],
+        "geometry_source": geometry.get("geometry_source", "straight"),
     }
 
 

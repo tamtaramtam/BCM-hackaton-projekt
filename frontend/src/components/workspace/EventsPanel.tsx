@@ -13,7 +13,9 @@ import {
 import type { Event } from '../../types/event'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { FEED_CATEGORIES, resolveCategoryFilters } from '../../types/feedCategories'
+import type { PlanStop } from '../../types/dayPlan'
 import type { MapRange } from '../../types/mapRange'
+import { planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
 import { AttractionDetailSheet } from './AttractionDetailSheet'
 import { EventDetailSheet } from './EventDetailSheet'
 import { formatPlace, formatPrice, formatWhen } from './eventFormat'
@@ -22,6 +24,8 @@ type EventsPanelProps = {
   selectedId: string | null
   onSelect: (id: string | null) => void
   mapRange: MapRange
+  planStopKeys?: Set<string>
+  onAddToPlan?: (stop: PlanStop) => void
   pageSize?: number
 }
 
@@ -65,6 +69,8 @@ export function EventsPanel({
   selectedId,
   onSelect,
   mapRange,
+  planStopKeys,
+  onAddToPlan,
   pageSize = PAGE_SIZE_DEFAULT,
 }: EventsPanelProps) {
   const today = useMemo(() => toLocalIsoDate(), [])
@@ -595,12 +601,28 @@ export function EventsPanel({
           event={openEvent}
           focusDate={range.date}
           onClose={() => onSelect(null)}
+          inPlan={planStopKeys?.has(`event:${openEvent.id}`) ?? false}
+          onAddToPlan={
+            onAddToPlan
+              ? (event) => {
+                  const stop = planStopFromEvent(event, range.date)
+                  if (!stop) return
+                  onAddToPlan(stop)
+                }
+              : undefined
+          }
         />
       )}
       {openAttraction && (
         <AttractionDetailSheet
           attraction={openAttraction}
           onClose={() => onSelect(null)}
+          inPlan={planStopKeys?.has(`attraction:${openAttraction.id}`) ?? false}
+          onAddToPlan={
+            onAddToPlan
+              ? (attraction) => onAddToPlan(planStopFromAttraction(attraction))
+              : undefined
+          }
         />
       )}
     </section>

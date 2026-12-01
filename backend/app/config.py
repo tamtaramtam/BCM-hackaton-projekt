@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # C4 — pogoda
     weatherapi_key: str = ""
 
+    # Routing pieszy po drogach/chodnikach (OpenRouteService). Puste = zawsze linia prosta.
+    openrouteservice_api_key: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
@@ -60,6 +63,10 @@ class Settings(BaseSettings):
     @property
     def elevenlabs_configured(self) -> bool:
         return bool(self.elevenlabs_api_key)
+
+    @property
+    def openrouteservice_configured(self) -> bool:
+        return bool(self.openrouteservice_api_key.strip())
 
 
 @lru_cache

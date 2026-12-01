@@ -57,12 +57,89 @@ def transit_route(
     max_walk_m: Annotated[int, Query(ge=100, le=2000)] = 800,
     wheelchair: bool = False,
 ) -> dict[str, object]:
-    """Trasa komunikacją ZTM (tramwaje, autobusy) + dojście pieszo. Godziny wg rozkładu GTFS."""
+    """Trasa komunikacją ZTM (tramwaje, autobusy) + dojście pieszo. Godziny wg rozkładu GTFS.
+
+    Odcinki piesze: OpenRouteService (po drogach), a gdy brak klucza/limitu — linia prosta.
+    """
     now = datetime.now(WARSAW)
     day = date_ or now.date()
     start = time_ or now.time()
     opts = RouteOptions(max_transfers=max_transfers, walk_speed=walk_speed, max_walk_m=max_walk_m, wheelchair=wheelchair)
-    route = plan_route(load_day(day), (from_lat, from_lon), (to_lat, to_lon), start.hour * 3600 + start.minute * 60, opts)
+    route = None
+    try:
+        transit_day = get_day(day)
+        route = plan_route(
+            transit_day,
+            (from_lat, from_lon),
+            (to_lat, to_lon),
+            start.hour * 3600 + start.minute * 60,
+            opts,
+        )
+    except TransitDataMissing:
+        route = None
+    except Exception:  # noqa: BLE001 — ZTM nie może wywalić całej strony planu
+        route = None
+
     if route is None:
-        raise HTTPException(status_code=404, detail="Nie znaleziono połączenia w ciągu 4 godzin od podanej godziny")
-    return {**route, "date": day.isoformat(), "summary": describe_route(route), "attribution": TRANSIT_ATTRIBUTION}
+        # Czysto pieszo z ORS/prostą — zamiast 404 crashującego UI planu
+        from app.services.ors_routing import resolve_foot_route
+        from app.transit.router import WALK_KMH, hhmm
+
+        walk_mps = WALK_KMH.get(walk_speed, WALK_KMH["normal"]) * 1000 / 3600
+        depart_s = start.hour * 3600 + start.minute * 60
+        geometry = resolve_foot_route(from_lat, from_lon, to_lat, to_lon, walk_mps=walk_mps)
+        minutes = int(geometry["minutes"])
+        arrive_s = depart_s + minutes * 60
+        leg = {
+            "type": "walk",
+            "from": {"name": "Start", "lat": from_lat, "lon": from_lon},
+            "to": {"name": "Cel", "lat": to_lat, "lon": to_lon},
+            "meters": geometry["meters"],
+            "minutes": minutes,
+            "depart": hhmm(depart_s),
+            "arrive": hhmm(arrive_s),
+            "path": geometry["path"],
+            "geometry_source": geometry["geometry_source"],
+        }
+        return {
+            "depart": leg["depart"],
+            "arrive": leg["arrive"],
+            "depart_s": depart_s,
+            "arrive_s": arrive_s,
+            "duration_min": minutes,
+            "transfers": 0,
+            "walk_meters": geometry["meters"],
+            "lines": [],
+            "legs": [leg],
+            "date": day.isoformat(),
+            "summary": f"Pieszo ok. {minutes} min ({geometry['meters']} m).",
+            "attribution": TRANSIT_ATTRIBUTION,
+            "geometry_source": geometry["geometry_source"],
+        }
+
+    walk_sources = {
+        leg.get("geometry_source")
+        for leg in route.get("legs", [])
+        if leg.get("type") == "walk" and leg.get("geometry_source")
+    }
+    return {
+        **route,
+        "date": day.isoformat(),
+        "summary": describe_route(route),
+        "attribution": TRANSIT_ATTRIBUTION,
+        "walk_geometry_sources": sorted(s for s in walk_sources if s),
+    }
+
+
+@router.get("/routing/walk")
+def walk_route(
+    from_lat: float,
+    from_lon: float,
+    to_lat: float,
+    to_lon: float,
+) -> dict[str, object]:
+    """Pieszo: ORS po chodnikach albo linia prosta. Nigdy nie zwraca błędu limitu — zawsze path."""
+    from app.services.ors_routing import resolve_foot_route
+
+    geometry = resolve_foot_route(from_lat, from_lon, to_lat, to_lon)
+    return {"ok": True, **geometry}

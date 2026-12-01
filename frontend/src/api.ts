@@ -1,4 +1,11 @@
+import type {
+  DayPlanResponse,
+  PlanRequestBody,
+  TransitRoute,
+} from './types/dayPlan'
 import type { Event } from './types/event'
+
+export type { DayPlanResponse, PlanRequestBody, TransitRoute }
 
 export type ServiceStatus = {
   configured: boolean
@@ -246,6 +253,31 @@ export async function buildAttractions(offline = false): Promise<AttractionsBuil
     method: 'POST',
     signal: AbortSignal.timeout(15 * 60 * 1000),
   })
+}
+
+export async function fetchPlan(body: PlanRequestBody): Promise<DayPlanResponse> {
+  return apiJson<DayPlanResponse>('/api/plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export type TransitRouteQuery = {
+  from_lat: number
+  from_lon: number
+  to_lat: number
+  to_lon: number
+  date?: string
+  time?: string
+  max_transfers?: number
+  walk_speed?: 'normal' | 'slow'
+  max_walk_m?: number
+  wheelchair?: boolean
+}
+
+export async function fetchTransitRoute(query: TransitRouteQuery): Promise<TransitRoute> {
+  return apiJson<TransitRoute>(`/api/transit/route${buildQuery(query)}`)
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

@@ -72,6 +72,8 @@ a {
 }
 
 .site-header {
+  position: relative;
+  z-index: 20;
   background: var(--white);
   border-bottom: 3px solid var(--red);
   height: var(--header-h);
@@ -315,7 +317,7 @@ h2 {
 .onboarding {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 1200;
   background: linear-gradient(
     180deg,
     rgba(11, 31, 58, 0.55),
@@ -532,7 +534,7 @@ pre {
 .auth-modal {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 1300;
   background: rgba(11, 31, 58, 0.62);
   display: grid;
   place-items: center;
@@ -633,6 +635,10 @@ pre {
 
 .workspace--no-map {
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+}
+
+.workspace--with-plan {
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr) minmax(240px, 0.9fr);
 }
 
 .workspace__mobile-tabs {
@@ -988,7 +994,7 @@ pre {
 .event-sheet {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 1400;
   display: grid;
   place-items: end center;
   padding: 0;
@@ -1178,6 +1184,9 @@ pre {
 }
 
 .ws-chat__map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   border-top: 1px solid var(--line);
 }
 
@@ -1396,6 +1405,10 @@ pre {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
 }
 
 .range-map__controls {
@@ -1427,6 +1440,9 @@ pre {
 .range-map__canvas {
   flex: 1;
   min-height: 0;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
 }
 
 .chat-bubble {
@@ -1495,7 +1511,8 @@ pre {
     gap: 0.4rem;
   }
 
-  .workspace--no-map {
+  .workspace--no-map,
+  .workspace--with-plan {
     grid-template-columns: 1fr;
   }
 
@@ -1505,7 +1522,7 @@ pre {
 
   .workspace__mobile-tabs {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 0.3rem;
   }
 
@@ -1531,9 +1548,317 @@ pre {
   }
 
   .workspace__col--events.is-events,
+  .workspace__col--plan.is-plan,
   .workspace__col--chat.is-chat {
     display: flex;
   }
+}
+
+.ws-dayplan {
+  min-height: 0;
+}
+
+.dayplan__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.dayplan__time-from {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dayplan__time-from input {
+  min-height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.dayplan__hint {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dayplan__warnings {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(212, 160, 23, 0.12);
+  font-size: 0.78rem;
+  color: var(--navy);
+}
+
+.dayplan__warnings p {
+  margin: 0.15rem 0;
+}
+
+.dayplan__summary {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dayplan__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.1fr) minmax(140px, 0.9fr);
+}
+
+.dayplan__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  overflow: auto;
+  min-height: 0;
+}
+
+.dayplan__empty {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+
+.dayplan__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 0.55rem;
+  padding: 0 0 0.7rem;
+}
+
+.dayplan__rail {
+  width: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  margin-top: 0.35rem;
+  min-height: 2.5rem;
+}
+
+.dayplan__item--travel .dayplan__rail {
+  background: #2f6fed;
+}
+
+.dayplan__item--event .dayplan__rail {
+  background: var(--red);
+}
+
+.dayplan__item--attraction .dayplan__rail {
+  background: #0b6e4f;
+}
+
+.dayplan__item--break .dayplan__rail {
+  background: #c4c4c4;
+}
+
+.dayplan__card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+  background: #fff;
+}
+
+.dayplan__card--muted {
+  background: #fafafa;
+}
+
+.dayplan__item.is-dragging .dayplan__card {
+  opacity: 0.65;
+  border-color: #2f6fed;
+}
+
+.dayplan__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.dayplan__reorder {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.dayplan__icon-btn {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+  color: var(--navy);
+}
+
+.dayplan__icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dayplan__kind {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dayplan__card h3 {
+  margin: 0.15rem 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.dayplan__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.35rem 0 0.2rem;
+}
+
+.dayplan__field {
+  display: grid;
+  gap: 0.12rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dayplan__field input {
+  width: 100%;
+  min-height: 1.9rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.dayplan__meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dayplan__remove {
+  margin-top: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .dayplan__fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dayplan__map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.plan-route-map {
+  height: 100%;
+  min-height: 140px;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.plan-route-map__canvas {
+  height: 100%;
+  min-height: 140px;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.plan-route-map__empty {
+  position: absolute;
+  z-index: 2;
+  left: 0.5rem;
+  top: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 0.45rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Leaflet: trzymaj warstwy w kontenerze mapy, nie nad całym UI */
+.range-map .leaflet-container,
+.plan-route-map .leaflet-container,
+.ws-chat__map .leaflet-container,
+.dayplan__map .leaflet-container {
+  z-index: 0 !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.range-map .leaflet-pane,
+.plan-route-map .leaflet-pane,
+.ws-chat__map .leaflet-pane,
+.dayplan__map .leaflet-pane {
+  z-index: auto !important;
+}
+
+.range-map .leaflet-top,
+.range-map .leaflet-bottom,
+.plan-route-map .leaflet-top,
+.plan-route-map .leaflet-bottom,
+.ws-chat__map .leaflet-top,
+.ws-chat__map .leaflet-bottom,
+.dayplan__map .leaflet-top,
+.dayplan__map .leaflet-bottom {
+  z-index: 1 !important;
+}
+
+.ws-chat__plan-actions {
+  padding: 0.35rem 0.65rem 0;
+  flex: 0 0 auto;
 }
 
 @media (min-width: 1101px) and (max-width: 1280px) {

@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Attraction } from '../../api'
 
 type AttractionDetailSheetProps = {
   attraction: Attraction
   onClose: () => void
+  onAddToPlan?: (attraction: Attraction) => void
+  inPlan?: boolean
 }
 
 function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
@@ -28,7 +31,12 @@ function indoorLabel(attraction: Attraction): string | null {
   return null
 }
 
-export function AttractionDetailSheet({ attraction, onClose }: AttractionDetailSheetProps) {
+export function AttractionDetailSheet({
+  attraction,
+  onClose,
+  onAddToPlan,
+  inPlan = false,
+}: AttractionDetailSheetProps) {
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
@@ -52,7 +60,7 @@ export function AttractionDetailSheet({ attraction, onClose }: AttractionDetailS
 
   const link = attraction.website || attraction.source_url
 
-  return (
+  return createPortal(
     <div
       className={`event-sheet ${visible ? 'is-open' : ''}`}
       role="dialog"
@@ -116,7 +124,22 @@ export function AttractionDetailSheet({ attraction, onClose }: AttractionDetailS
         </dl>
 
         <div className="event-sheet__actions">
-          <a className="btn btn--primary" href={link} target="_blank" rel="noreferrer">
+          {onAddToPlan && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={inPlan}
+              onClick={() => onAddToPlan(attraction)}
+            >
+              {inPlan ? 'Już w planie' : 'Dodaj do planu'}
+            </button>
+          )}
+          <a
+            className={`btn ${onAddToPlan ? 'btn--ghost' : 'btn--primary'}`}
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+          >
             {attraction.website ? 'Strona miejsca' : 'OpenStreetMap'}
           </a>
           {attraction.website && (
@@ -131,6 +154,7 @@ export function AttractionDetailSheet({ attraction, onClose }: AttractionDetailS
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

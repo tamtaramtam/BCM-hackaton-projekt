@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Event } from '../../types/event'
 import { AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { formatPlaceFull, formatPrice, formatWhenDetailed } from './eventFormat'
@@ -7,6 +8,8 @@ type EventDetailSheetProps = {
   event: Event
   focusDate?: string
   onClose: () => void
+  onAddToPlan?: (event: Event) => void
+  inPlan?: boolean
 }
 
 function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
@@ -19,7 +22,13 @@ function DetailRow({ label, value }: { label: string; value: string | null | und
   )
 }
 
-export function EventDetailSheet({ event, focusDate, onClose }: EventDetailSheetProps) {
+export function EventDetailSheet({
+  event,
+  focusDate,
+  onClose,
+  onAddToPlan,
+  inPlan = false,
+}: EventDetailSheetProps) {
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
@@ -50,7 +59,7 @@ export function EventDetailSheet({ event, focusDate, onClose }: EventDetailSheet
     .map((tag) => AUDIENCE_LABELS[tag] ?? tag)
     .filter(Boolean)
 
-  return (
+  return createPortal(
     <div
       className={`event-sheet ${visible ? 'is-open' : ''}`}
       role="dialog"
@@ -121,8 +130,23 @@ export function EventDetailSheet({ event, focusDate, onClose }: EventDetailSheet
         </dl>
 
         <div className="event-sheet__actions">
+          {onAddToPlan && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={inPlan || event.location.latitude == null || event.location.longitude == null}
+              onClick={() => onAddToPlan(event)}
+              title={
+                event.location.latitude == null
+                  ? 'Brak współrzędnych — nie da się dodać do trasy'
+                  : undefined
+              }
+            >
+              {inPlan ? 'Już w planie' : 'Dodaj do planu'}
+            </button>
+          )}
           <a
-            className="btn btn--primary"
+            className={`btn ${onAddToPlan ? 'btn--ghost' : 'btn--primary'}`}
             href={event.source_url}
             target="_blank"
             rel="noreferrer"
@@ -151,6 +175,7 @@ export function EventDetailSheet({ event, focusDate, onClose }: EventDetailSheet
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

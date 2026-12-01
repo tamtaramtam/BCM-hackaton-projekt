@@ -60,5 +60,14 @@ def health() -> dict[str, object]:
             "supabase": get_supabase_status(current),
             "groq": get_groq_status(current),
             "elevenlabs": get_elevenlabs_status(current),
+            "openrouteservice": {
+                "configured": current.openrouteservice_configured,
+                "ready": current.openrouteservice_configured,
+                "message": (
+                    "ORS włączony — pieszo po drogach; przy limicie linia prosta"
+                    if current.openrouteservice_configured
+                    else "Brak OPENROUTESERVICE_API_KEY — odcinki piesze jako linia prosta"
+                ),
+            },
         },
     }

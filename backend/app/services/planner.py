@@ -273,17 +273,40 @@ def _route(transit: TransitDay | None, a: tuple[float, float], b: tuple[float, f
     opts = RouteOptions(max_transfers=applied.max_transfers, walk_speed=applied.walk_speed,
                         max_walk_m=applied.max_walk_m, wheelchair=req.mobility.wheelchair)
     if transit is not None:
-        return plan_route(transit, a, b, depart_s, opts, a_name, b_name)
-    # Bez rozkładu: tylko pieszo (jawnie, bez wymyślania linii)
-    meters = walk_meters(*a, *b)
-    minutes = math.ceil(meters / opts.walk_mps / 60)
-    if meters > 3000:
+        routed = plan_route(transit, a, b, depart_s, opts, a_name, b_name)
+        if routed is not None:
+            return routed
+    # Bez ZTM / poza zasięgiem rozkładu: pieszo po drogach (ORS) albo linia prosta
+    from app.services.ors_routing import resolve_foot_route
+
+    geometry = resolve_foot_route(a[0], a[1], b[0], b[1], walk_mps=opts.walk_mps)
+    meters = int(geometry["meters"])
+    minutes = int(geometry["minutes"])
+    if meters > 4000:
         return None
-    return {"depart": hhmm(depart_s), "arrive": hhmm(depart_s + minutes * 60), "depart_s": depart_s,
-            "arrive_s": depart_s + minutes * 60, "duration_min": minutes, "transfers": 0, "walk_meters": meters,
-            "lines": [], "legs": [{"type": "walk", "from": {"name": a_name, "lat": a[0], "lon": a[1]},
-                                   "to": {"name": b_name, "lat": b[0], "lon": b[1]}, "meters": meters,
-                                   "minutes": minutes, "depart": hhmm(depart_s), "arrive": hhmm(depart_s + minutes * 60)}]}
+    arrive_s = depart_s + minutes * 60
+    leg = {
+        "type": "walk",
+        "from": {"name": a_name, "lat": a[0], "lon": a[1]},
+        "to": {"name": b_name, "lat": b[0], "lon": b[1]},
+        "meters": meters,
+        "minutes": minutes,
+        "depart": hhmm(depart_s),
+        "arrive": hhmm(arrive_s),
+        "path": geometry["path"],
+        "geometry_source": geometry.get("geometry_source", "straight"),
+    }
+    return {
+        "depart": leg["depart"],
+        "arrive": leg["arrive"],
+        "depart_s": depart_s,
+        "arrive_s": arrive_s,
+        "duration_min": minutes,
+        "transfers": 0,
+        "walk_meters": meters,
+        "lines": [],
+        "legs": [leg],
+    }
 
 
 def _try_place(c: Candidate, now_s: int, here: tuple[float, float], here_name: str, transit: TransitDay | None,
