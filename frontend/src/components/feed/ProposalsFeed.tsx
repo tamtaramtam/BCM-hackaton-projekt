@@ -284,7 +284,7 @@ export function ProposalsFeed() {
           <span className="sr-only">Szukaj wydarzeń i miejsc</span>
           <input
             type="search"
-            placeholder="Szukaj: koncert, park, Oliwa…"
+            placeholder="Szukaj: koncert, kawiarnia, park, Oliwa…"
             value={filters.query}
             onChange={(event) => patchFilters({ query: event.target.value })}
           />
@@ -530,7 +530,7 @@ export function ProposalsFeed() {
               <FeedSection
                 id="feed-places"
                 title="Miejsca otwarte w tym czasie"
-                hint={`Muzea, parki, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
+                hint={`Muzea, parki, kawiarnie, restauracje, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
                 variant="place"
                 total={data.places.length}
                 limit={LIMITS.places}

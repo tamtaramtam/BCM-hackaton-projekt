@@ -595,7 +595,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
             <span className="simple-block__label">Szukaj po nazwie (opcjonalnie)</span>
             <input
               type="search"
-              placeholder="Np. warsztaty, muzyka, muzeum, park…"
+              placeholder="Np. kawiarnia, warsztaty, muzeum, park…"
               value={filters.query}
               onChange={(event) => patchFilters({ query: event.target.value })}
             />
@@ -606,7 +606,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
               [
                 ['all', 'Wszystko'],
                 ['events', 'Tylko wydarzenia'],
-                ['attractions', 'Tylko miejsca (muzea, parki…)'],
+                ['attractions', 'Tylko miejsca (muzea, kawiarnie, parki…)'],
               ] as Array<[SourceFilter, string]>
             ).map(([value, label]) => (
               <button

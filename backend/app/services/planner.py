@@ -189,6 +189,8 @@ class Candidate:
 
 
 ATTRACTION_PENALTY = 25  # wydarzenia mają pierwszeństwo, miejsca wypełniają luki
+GASTRO_KINDS = {"kawiarnia", "restauracja"}
+GASTRO_PENALTY = 12  # kawiarnia / restauracja jako uzupełnienie (maks. 1 w planie, chyba że użytkownik wybrał ręcznie)
 # Kluby/siłownie z OSM często wymagają karnetu — są w /api/attractions, ale nie trafiają do planu
 PLANNER_SKIPPED_KINDS = {"obiekt_sportowy"}
 
@@ -371,6 +373,8 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
         score += 60
     if p.candidate.attraction:
         score += ATTRACTION_PENALTY
+        if p.candidate.attraction.kind in GASTRO_KINDS:
+            score += GASTRO_PENALTY
     kind = p.candidate.attraction.kind if p.candidate.attraction else None
     score += score_and_reasons(p.candidate.event, kind, req.profile, p.candidate.accessibility)[0]
     score += route_mode_bonus(p.route, req.profile)
@@ -428,10 +432,18 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     kept_ids = {str(i) for i in req.keep_event_ids}
 
     while len(placed) < applied.max_items:
+        gastro_count = sum(1 for p in placed if p.candidate.attraction and p.candidate.attraction.kind in GASTRO_KINDS)
         options = []
         for c in candidates:
             if str(c.event.id) in used:
                 continue
+            if (
+                gastro_count >= 1
+                and c.attraction is not None
+                and c.attraction.kind in GASTRO_KINDS
+                and str(c.event.id) not in kept_ids
+            ):
+                continue  # najwyżej jedna kawiarnia / restauracja w automatycznym planie dnia
             p = _try_place(c, now, here, here_name, transit, req, applied, end_limit, budget_left, weather)
             if p:
                 options.append(p)
