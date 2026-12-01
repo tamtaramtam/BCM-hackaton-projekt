@@ -101,6 +101,19 @@ def parse_short_date(text: str | None) -> date | None:
         return None
 
 
+def parse_short_dates(text: str | None) -> list[date]:
+    """Wszystkie daty 'dd.mm.yyyy' z tekstu, np. '04.12.2026 - 24.01.2027' -> [2026-12-04, 2027-01-24]."""
+    if not text:
+        return []
+    result = []
+    for day, month, year in re.findall(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b", text):
+        try:
+            result.append(date(int(year), int(month), int(day)))
+        except ValueError:
+            continue
+    return result
+
+
 def split_iso_datetime(value: str | None) -> tuple[date | None, time | None]:
     """ISO ze strefą -> (data, godzina) w czasie warszawskim.
 

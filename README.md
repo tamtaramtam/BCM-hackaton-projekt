@@ -68,7 +68,8 @@ Dostępne scrapery na start:
 Scrapery prawdziwych źródeł (zapis do tabeli `events`):
 - `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych
 - `gak` — Gdański Archipelag Kultury (`gak.gda.pl/kalendarz-wydarzen`), listing + strony szczegółów (godzina, wstęp, adres, **dostępność**)
-- `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; **zapis wyłączony** do czasu sprawdzenia regulaminu serwisu
+- `nck` — Nadbałtyckie Centrum Kultury (`nck.org.pl/pl/kalendarium`), listing + strony szczegółów (termin, wstęp, **udogodnienia**: pętla indukcyjna, PJM, parter), tylko wydarzenia w Gdańsku
+- `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; zapisujemy **tylko fakty + link** (bez opisów i zdjęć — to utwory portalu). Regulamin Portalu nie zabrania pobierania, `robots.txt` pozwala na `/imprezy/`, brak zastrzeżenia TDM
 
 Parametry w Labie (pole JSON): `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
 

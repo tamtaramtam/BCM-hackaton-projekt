@@ -5,7 +5,14 @@ Listing: https://www.trojmiasto.pl/imprezy/?strona=N  (20 wydarzeń na stronę)
 Pułapki:
 - ``startDate`` ma zawsze godzinę 00:00 — prawdziwa godzina jest tylko w ``name`` ("godz. 20:00").
 - Portal obejmuje Gdynię i Sopot — zostawiamy tylko Gdańsk.
-- Komercyjny portal: ZAPIS do bazy wyłączony, dopóki zespół nie sprawdzi regulaminu.
+
+Zapisujemy TYLKO FAKTY + link (tytuł, data, godzina, miejsce, cena, organizator), bez opisu
+i zdjęć. Podstawa (sprawdzone 2026-12-01, to nie jest opinia prawna):
+- Regulamin Portalu (https://www.trojmiasto.pl/regulaminy/x-reg8.html) nie zakazuje
+  automatycznego pobierania; dotyczy treści dodawanych przez użytkowników,
+- robots.txt pozwala na /imprezy/, meta robots "index, follow", brak zastrzeżenia TDM,
+- opisy i zdjęcia są utworami portalu (© Copyright) — dlatego ich nie kopiujemy;
+  szczegóły użytkownik zobaczy pod linkiem do źródła.
 """
 
 from __future__ import annotations
@@ -24,6 +31,8 @@ LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
 SOURCE_NAME = "Trójmiasto.pl"
 DEFAULT_PAGES = 5
 MAX_PAGES = 15
+# Pola JSON-LD, które są utworem portalu (nie faktem) — nie zapisujemy ich nawet w ``raw``.
+COPYRIGHTED_KEYS = ("description", "image", "performer")
 
 
 def extract_jsonld_events(html: str) -> list[dict[str, Any]]:
@@ -96,7 +105,7 @@ def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
     )
     return ScrapedEvent(
         title=_clean_title(name, venue)[:300],
-        description=clean_text(node.get("description")),
+        description=None,  # tylko fakty + link (patrz docstring)
         start_date=start_date,
         end_date=end_date if end_date and start_date and end_date >= start_date else None,
         start_time=times[0] if times else None,
@@ -112,19 +121,17 @@ def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
         source_name=SOURCE_NAME,
         source_url=url,
         external_id=f"imp{match.group(1)}" if match else url,
-        raw=node,
+        raw={k: v for k, v in node.items() if k not in COPYRIGHTED_KEYS},
     )
 
 
 class TrojmiastoScraper(EventScraper):
     id = "trojmiasto"
-    name = "Trójmiasto.pl (JSON-LD) — tylko podgląd"
+    name = "Trójmiasto.pl (JSON-LD)"
     source_name = SOURCE_NAME
-    save_allowed = False
-    save_blocked_reason = "zapis wyłączony do czasu sprawdzenia regulaminu trojmiasto.pl"
     description = (
-        "Imprezy z trojmiasto.pl (tylko Gdańsk). Zapis do bazy WYŁĄCZONY do czasu sprawdzenia "
-        "regulaminu serwisu. Params: pages (domyślnie 5), limit."
+        "Imprezy z trojmiasto.pl (tylko Gdańsk). Zapisujemy tylko fakty + link (bez opisów i zdjęć "
+        "— regulamin sprawdzony). Params: pages (domyślnie 5), limit, save, admin_token."
     )
 
     async def fetch_events(

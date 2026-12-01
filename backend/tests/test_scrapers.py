@@ -20,6 +20,7 @@ from app.scrapers.common import (
 )
 from app.scrapers.gak import parse_detail, parse_listing
 from app.scrapers.gbt import map_gbt_item
+from app.scrapers import nck
 from app.scrapers.trojmiasto import extract_jsonld_events, map_trojmiasto_event
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -159,3 +160,76 @@ def test_trojmiasto_jsonld():
     assert no_offer.price.missing is True
 
     assert events[2] is None  # miejsce "Trójmiasto" — nie wiemy, czy Gdańsk
+
+
+def test_trojmiasto_saves_only_facts():
+    event = map_trojmiasto_event(extract_jsonld_events(read("trojmiasto_listing.html"))[0])
+    assert event.description is None
+    assert not {"description", "image", "performer"} & set(event.raw)
+    assert event.raw["url"] == str(event.source_url)
+
+
+# --- NCK --------------------------------------------------------------------
+
+
+def test_nck_card_end_dates():
+    assert nck.card_end_date("29/12/2026") == date(2026, 12, 29)
+    assert nck.card_end_date("09-13/12/2026") == date(2026, 12, 13)
+    assert nck.card_end_date("04.12-24.01/2026") == date(2027, 1, 24)  # przez nowy rok
+    assert nck.card_end_date("coś innego") is None
+
+
+def test_nck_listing():
+    cards = nck.parse_listing(read("nck_listing.html"))
+    assert len(cards) == 4
+    assert all(c["url"].startswith("https://www.nck.org.pl/pl/wydarzenie/") for c in cards)
+    upcoming = [c for c in cards if c["end_date"] is None or c["end_date"] >= date(2026, 12, 1)]
+    assert len(upcoming) == 3  # 24/11/2026 to archiwum
+
+
+def _nck_card(event_id: str) -> dict:
+    """Minimalna karta z listingu — szczegóły i tak biorą dane ze strony wydarzenia."""
+    return {
+        "url": f"https://www.nck.org.pl/pl/wydarzenie/{event_id}/x",
+        "title": None,
+        "date_text": None,
+        "end_date": None,
+        "tags": [],
+        "place": None,
+    }
+
+
+def test_nck_detail_with_accessibility_and_time_range():
+    event = nck.parse_detail(read("nck_detail_salon.html"), _nck_card("7302"), today=date(2026, 12, 1))
+    assert event.start_date == date(2026, 12, 20) and event.end_date is None
+    assert (event.start_time, event.end_time) == (time(11), time(12, 30))
+    assert event.price.is_free is True and event.price.note == "wolny"
+    assert event.accessibility_notes.startswith("Udogodnienia: pętla indukcyjna")
+    assert "szczególnymi potrzebami" in event.accessibility_notes
+    assert event.location.name.startswith("NCK – Ratusz Staromiejski")
+    assert event.location.address is None  # źródło nie podaje ulicy
+    assert event.specification.event_type == EventType.SPOTKANIE
+    assert event.external_id == "7302"
+    assert "Termin:" not in event.description
+
+
+def test_nck_detail_price_from_text():
+    event = nck.parse_detail(read("nck_detail_jazz.html"), _nck_card("7301"), today=date(2026, 12, 1))
+    assert (event.price.amount_min, event.price.amount_max, event.price.is_free) == (80, 100, False)
+    assert event.start_time == time(19) and event.end_time is None
+    assert event.specification.event_type == EventType.KONCERT
+    assert "Pomorski Jazz" in event.specification.tags
+
+
+def test_nck_multi_day_festival_has_no_invented_schedule():
+    event = nck.parse_detail(read("nck_detail_festiwal.html"), _nck_card("7324"), today=date(2026, 12, 1))
+    assert (event.start_date, event.end_date) == (date(2026, 12, 9), date(2026, 12, 13))
+    assert event.start_time == time(18) and event.opening_hours == []
+    assert event.price.missing is True  # "bilety www.actushumanus.com" — bez kwoty
+    assert event.specification.tags.count("Wydarzenie zewnętrzne") == 1
+
+
+def test_nck_skips_events_outside_gdansk_and_past():
+    card = _nck_card("7325")
+    assert nck.parse_detail(read("nck_detail_wystawa_ustka.html"), card, today=date(2026, 12, 1)) is None
+    assert nck.parse_detail(read("nck_detail_jazz.html"), _nck_card("7301"), today=date(2027, 1, 5)) is None
