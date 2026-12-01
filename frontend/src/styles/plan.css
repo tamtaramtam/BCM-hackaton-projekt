@@ -1,0 +1,423 @@
+/* Panel „Twój plan”, zamiana na plan B i dok na telefonie */
+
+.plan {
+  container-type: inline-size;
+  transition: opacity 150ms ease;
+}
+
+.plan__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.4rem;
+}
+
+.plan__head h2 {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.015em;
+}
+
+.plan__when {
+  margin-top: 0.1rem;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.plan__head-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.plan__assistant {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.85rem 0.2rem 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan__assistant:hover {
+  background: var(--ink-soft);
+}
+
+.plan__assistant:focus-visible {
+  outline-color: var(--amber);
+}
+
+.plan__assistant-orb {
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.plan__totals {
+  padding: 0 1rem 0.65rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan__busy {
+  margin-left: 0.5rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.plan.is-busy .dayplan__timeline {
+  opacity: 0.55;
+}
+
+.plan-mods {
+  padding: 0.1rem 1rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-mods__label {
+  margin-bottom: 0.35rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.plan__empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem 1rem;
+  padding: 1.25rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--fog);
+  color: var(--muted);
+}
+
+.plan__empty-title {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.plan__cta {
+  margin-top: 0.35rem;
+  min-height: 3rem;
+  padding-inline: 1.4rem;
+  font-size: 1.05rem;
+}
+
+.plan__warnings,
+.plan__text {
+  margin: 0 1rem 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--fog);
+}
+
+.plan__warnings > summary,
+.plan__text > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan__warnings ul {
+  margin: 0.5rem 0 0.1rem;
+  padding-left: 1.1rem;
+}
+
+.plan__warnings li,
+.plan__text p {
+  margin: 0.3rem 0 0;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.plan__map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  height: 250px;
+  margin: 0 1rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.plan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0 1rem 1.1rem;
+}
+
+/* w arkuszu na telefonie panel nie ma własnej ramki */
+.sheet__body > .plan--sheet {
+  margin: -1rem;
+}
+
+/* karta przystanku: akcje */
+.dayplan__card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dayplan__card h3 a:hover {
+  text-decoration: underline;
+}
+
+.dayplan__reasons {
+  margin-bottom: 0.2rem;
+  font-size: var(--fs-sm);
+  color: var(--sea);
+}
+
+.dayplan__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.35rem;
+}
+
+.dayplan__edit[open] {
+  flex-basis: 100%;
+  order: 3;
+}
+
+.dayplan__remove {
+  margin-top: 0;
+}
+
+.swap {
+  position: relative;
+}
+
+.swap__menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, 78cqw);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow-float);
+}
+
+.swap__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.swap__menu ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap__option {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swap__option:hover {
+  border-color: var(--ink);
+  background: var(--fog);
+}
+
+.swap__option-time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.swap__option-body {
+  display: grid;
+  min-width: 0;
+}
+
+.swap__option-title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.swap__option-meta {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* dok na telefonie */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(20, 48, 58, 0.1);
+}
+
+.dock__plan {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dock__plan--empty {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  border-color: var(--brick);
+  background: var(--brick);
+  color: #fff;
+}
+
+.dock__plan--empty .dock__sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dock__line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dock__line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brick);
+  transform: translateY(-50%);
+}
+
+.dock__dot {
+  position: relative;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 0.2rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.dock__dot--attraction {
+  border-color: var(--sea);
+}
+
+.dock__text {
+  display: grid;
+  min-width: 0;
+}
+
+.dock__title {
+  font-weight: 800;
+}
+
+.dock__sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dock__chevron {
+  flex: 0 0 auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.dock__assistant {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dock__orb {
+  width: 2.4rem;
+  height: 2.4rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.dock__flash {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(100% + 0.5rem);
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  animation: dock-flash 200ms ease-out both;
+}
+
+@keyframes dock-flash {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

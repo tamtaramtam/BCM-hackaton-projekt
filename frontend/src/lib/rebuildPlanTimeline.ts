@@ -1,5 +1,11 @@
-import { fetchTransitRoute } from '../api'
+import { fetchTransitRoute, type TransitRouteQuery } from '../api'
 import type { PlanItem, PlanStop, TransitRoute } from '../types/dayPlan'
+
+/** Ustawienia trasy przekazywane do /api/transit/route (z profilu i z „Ułatwień”). */
+export type RouteMobility = Pick<
+  TransitRouteQuery,
+  'max_transfers' | 'walk_speed' | 'max_walk_m' | 'wheelchair'
+>
 
 export function parseHm(value: string | null | undefined): number | null {
   if (!value) return null
@@ -60,7 +66,8 @@ function walkFallback(
   }
 }
 
-function ensureWalkPaths(route: TransitRoute) {
+/** Brakujące ścieżki odcinków pieszych zastępuje linią prostą (do rysowania na mapie). */
+export function ensureWalkPaths(route: { legs?: TransitRoute['legs'] }) {
   for (const leg of route.legs ?? []) {
     if (
       leg.type === 'walk' &&
@@ -82,6 +89,7 @@ async function fetchRouteOrWalk(
   to: { lat: number; lon: number; name: string },
   date: string,
   departHm: string,
+  mobility: RouteMobility,
 ): Promise<TransitRoute> {
   try {
     const route = await fetchTransitRoute({
@@ -91,6 +99,7 @@ async function fetchRouteOrWalk(
       to_lon: to.lon,
       date,
       time: departHm,
+      ...mobility,
     })
     ensureWalkPaths(route)
     return route
@@ -109,8 +118,10 @@ export async function rebuildPlanTimeline(options: {
   date: string
   start: { lat: number; lon: number; name: string }
   timeFrom: string
+  mobility?: RouteMobility
 }): Promise<{ items: PlanItem[]; warnings: string[] }> {
   const { stops, date, start, timeFrom } = options
+  const mobility = options.mobility ?? {}
   const warnings: string[] = []
   const items: PlanItem[] = []
 
@@ -126,7 +137,7 @@ export async function rebuildPlanTimeline(options: {
     const prevEnd = cursorMin
 
     // 1) Sonda: ile trwa dojazd, gdy wyjedziemy od razu po poprzednim punkcie
-    const probe = await fetchRouteOrWalk(from, to, date, formatHm(prevEnd))
+    const probe = await fetchRouteOrWalk(from, to, date, formatHm(prevEnd), mobility)
     const probeDuration = Math.max(1, probe.duration_min)
 
     let departMin = prevEnd
@@ -140,14 +151,14 @@ export async function rebuildPlanTimeline(options: {
       if (idealDepart >= prevEnd) {
         // Wyjedź później — dojazd tuż przed wydarzeniem
         departMin = idealDepart
-        route = await fetchRouteOrWalk(from, to, date, formatHm(departMin))
+        route = await fetchRouteOrWalk(from, to, date, formatHm(departMin), mobility)
 
         // Doprecyzuj raz, gdy rzeczywisty czas ≠ sonda
         const actualDuration = Math.max(1, route.duration_min)
         const refinedDepart = preferred - breakBefore - actualDuration
         if (refinedDepart >= prevEnd && Math.abs(refinedDepart - departMin) >= 3) {
           departMin = refinedDepart
-          route = await fetchRouteOrWalk(from, to, date, formatHm(departMin))
+          route = await fetchRouteOrWalk(from, to, date, formatHm(departMin), mobility)
         }
       } else {
         // Nie zdążymy wyjechać później — jedziemy ASAP
@@ -180,9 +191,18 @@ export async function rebuildPlanTimeline(options: {
     let startMin = arriveMin + breakBefore
 
     if (preferred != null) {
-      // Jeśli przyjechaliśmy wcześniej — krótka przerwa przed startem wydarzenia
-      startMin = Math.max(startMin, preferred)
+      if (!stop.flexible && arriveMin > preferred) {
+        // Stała godzina ze źródła: nie przesuwamy jej, tylko ostrzegamy o spóźnieniu
+        startMin = preferred
+        warnings.push(
+          `„${stop.title}”: przyjazd ${formatHm(arriveMin)}, a start o ${formatHm(preferred)} — spóźnienie ${arriveMin - preferred} min. Wyjdź wcześniej albo wybierz inny punkt.`,
+        )
+      } else {
+        // Przyjazd przed startem — przerwa na miejscu; przy oknie (wystawa) wchodzimy po przyjeździe
+        startMin = Math.max(startMin, preferred)
+      }
     }
+    const windowEnd = parseHm(stop.windowEnd ?? undefined)
 
     if (startMin - arriveMin >= 1) {
       items.push({
@@ -195,12 +215,23 @@ export async function rebuildPlanTimeline(options: {
 
     const visit = Math.max(15, Math.round(stop.visitMinutes) || 60)
     const endMin = startMin + visit
+    if (stop.kind === 'event' && stop.flexible && windowEnd == null) {
+      warnings.push(
+        `„${stop.title}”: źródło podaje tylko zakres dat, bez godzin otwarcia — sprawdź je pod linkiem.`,
+      )
+    }
+    if (stop.flexible && windowEnd != null && endMin > windowEnd) {
+      warnings.push(
+        `„${stop.title}”: według źródła czynne do ${formatHm(windowEnd)}, a plan zakłada pobyt do ${formatHm(endMin)}.`,
+      )
+    }
     if (stop.kind === 'event' && stop.event) {
       items.push({
         kind: 'event',
         start: formatHm(startMin),
         end: formatHm(endMin),
-        end_time_estimated: !stop.event.end_time,
+        end_time_estimated: Boolean(stop.flexible) || !stop.event.end_time,
+        indoor: stop.event.indoor ?? null,
         event: stop.event,
       })
     } else if (stop.attraction) {
@@ -209,6 +240,7 @@ export async function rebuildPlanTimeline(options: {
         start: formatHm(startMin),
         end: formatHm(endMin),
         end_time_estimated: true,
+        indoor: stop.attraction.indoor ?? null,
         attraction: stop.attraction,
       })
     }

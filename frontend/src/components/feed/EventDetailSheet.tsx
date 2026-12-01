@@ -12,12 +12,21 @@ type EventDetailSheetProps = {
   inPlan?: boolean
 }
 
-function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
-  if (!value) return null
+function DetailRow({
+  label,
+  value,
+  always = false,
+}: {
+  label: string
+  value: string | null | undefined
+  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że źródło go nie podaje. */
+  always?: boolean
+}) {
+  if (!value && !always) return null
   return (
     <div className="event-sheet__row">
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych w źródle'}</dd>
     </div>
   )
 }
@@ -101,7 +110,7 @@ export function EventDetailSheet({
 
         <dl className="event-sheet__grid">
           <DetailRow label="Źródło" value={event.source_name} />
-          <DetailRow label="Organizator" value={event.organizer} />
+          <DetailRow label="Organizator" value={event.organizer} always />
           <DetailRow
             label="Online"
             value={
@@ -120,7 +129,7 @@ export function EventDetailSheet({
             label="Atrakcje"
             value={event.attractions.length > 0 ? event.attractions.join(', ') : null}
           />
-          <DetailRow label="Dostępność" value={event.accessibility_notes} />
+          <DetailRow label="Dostępność" value={event.accessibility_notes} always />
           <DetailRow label="Dojazd" value={event.travel.how_to_get} />
           <DetailRow label="Komunikacja" value={event.travel.public_transport_hint} />
           <DetailRow label="Parking" value={event.travel.parking} />

@@ -9,12 +9,21 @@ type AttractionDetailSheetProps = {
   inPlan?: boolean
 }
 
-function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
-  if (!value) return null
+function DetailRow({
+  label,
+  value,
+  always = false,
+}: {
+  label: string
+  value: string | null | undefined
+  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że źródło go nie podaje. */
+  always?: boolean
+}) {
+  if (!value && !always) return null
   return (
     <div className="event-sheet__row">
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych w źródle'}</dd>
     </div>
   )
 }
@@ -108,9 +117,9 @@ export function AttractionDetailSheet({
                 : null
             }
           />
-          <DetailRow label="Godziny (OSM)" value={attraction.opening_hours_raw} />
+          <DetailRow label="Godziny (OSM)" value={attraction.opening_hours_raw} always />
           <DetailRow label="Status dnia" value={attraction.date_label} />
-          <DetailRow label="Lokal" value={indoorLabel(attraction)} />
+          <DetailRow label="Pod dachem" value={indoorLabel(attraction)} always />
           <DetailRow
             label="Czas wizyty"
             value={
@@ -119,7 +128,7 @@ export function AttractionDetailSheet({
                 : null
             }
           />
-          <DetailRow label="Dostępność" value={attraction.accessibility_notes} />
+          <DetailRow label="Dostępność" value={attraction.accessibility_notes} always />
           <DetailRow label="Telefon" value={attraction.phone} />
         </dl>
 

@@ -1,0 +1,160 @@
+import { useMemo } from 'react'
+import { buildGoogleMapsDirectionsUrl } from '../../lib/googleMapsDirections'
+import { countLabel, dateLong, formatZl } from '../../lib/text'
+import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
+import { Orb } from '../agent/Orb'
+import { ModifierChips } from './ModifierChips'
+import { PlanRouteMap } from './PlanRouteMap'
+import { PlanTimeline } from './PlanTimeline'
+
+function summaryParts(totals: NonNullable<ReturnType<typeof useDayPlanner>['plan']['totals']>): string[] {
+  const parts = [countLabel(totals.events, 'punkt', 'punkty', 'punktów')]
+  parts.push(totals.travel_min > 0 ? `dojazdy ${totals.travel_min} min` : 'bez dojazdów')
+  if (totals.transfers > 0) parts.push(countLabel(totals.transfers, 'przesiadka', 'przesiadki', 'przesiadek'))
+  if (totals.known_cost > 0) parts.push(`koszt ${formatZl(totals.known_cost)}`)
+  else if (totals.unknown_cost_items === 0) parts.push('za darmo')
+  if (totals.unknown_cost_items > 0) {
+    parts.push(`${totals.unknown_cost_items} bez ceny w źródle`)
+  }
+  return parts
+}
+
+/** Panel „Twój plan”: podsumowanie, zmiany jednym kliknięciem, linia tramwajowa i mapa trasy. */
+export function PlanPanel({
+  inSheet = false,
+  onOpenAssistant,
+}: {
+  inSheet?: boolean
+  onOpenAssistant?: () => void
+}) {
+  const { plan, freeTime, actions } = useDayPlanner()
+  const busy = plan.status === 'loading'
+  const hasStops = plan.stops.length > 0
+
+  const googleMapsUrl = useMemo(
+    () =>
+      buildGoogleMapsDirectionsUrl({
+        start: freeTime.start,
+        stops: plan.stops,
+        items: plan.items,
+        travelMode: 'transit',
+      }),
+    [freeTime.start, plan.stops, plan.items],
+  )
+
+  return (
+    <section
+      className={`plan ${inSheet ? 'plan--sheet' : ''} ${busy ? 'is-busy' : ''}`}
+      aria-labelledby={inSheet ? undefined : 'plan-title'}
+      aria-label={inSheet ? 'Twój plan' : undefined}
+      aria-busy={busy}
+    >
+      <header className="plan__head">
+        <div>
+          {!inSheet && <h2 id="plan-title">Twój plan</h2>}
+          <p className="plan__when">
+            {dateLong(freeTime.date)}, {freeTime.timeFrom}–{freeTime.timeTo}, start: {freeTime.start.name}
+          </p>
+        </div>
+        <div className="plan__head-actions">
+          {plan.undo && !busy && (
+            <button type="button" className="link-button plan__undo" onClick={actions.undo}>
+              Cofnij
+            </button>
+          )}
+          {onOpenAssistant && (
+            <button type="button" className="plan__assistant" onClick={onOpenAssistant}>
+              <span className="plan__assistant-orb">
+                <Orb agentState={null} colors={['#b4232c', '#e7a93b']} />
+              </span>
+              Asystent
+            </button>
+          )}
+        </div>
+      </header>
+
+      <p className="sr-only" aria-live="polite">
+        {busy ? 'Układam plan…' : plan.lastChange ?? ''}
+      </p>
+
+      {plan.error && <p className="notice notice--error">{plan.error}</p>}
+      {plan.dropped.length > 0 && (
+        <p className="notice notice--warn">
+          Nie zmieściło się w planie: {plan.dropped.map((title) => `„${title}”`).join(', ')}.
+        </p>
+      )}
+
+      {!hasStops ? (
+        <div className="plan__empty">
+          <p className="plan__empty-title">Twój plan jest pusty</p>
+          <p>
+            Ułożymy dzień z Twoich godzin i miejsca startu, z dojazdem tramwajem i autobusem. Możesz też
+            dodawać propozycje przyciskiem +.
+          </p>
+          <button
+            type="button"
+            className="btn btn--primary plan__cta"
+            disabled={busy}
+            onClick={() => void actions.autoPlan()}
+          >
+            {busy ? 'Układam plan…' : 'Ułóż plan za mnie'}
+          </button>
+        </div>
+      ) : (
+        <>
+          {plan.totals && (
+            <p className="plan__totals">
+              {summaryParts(plan.totals).join(', ')}
+              {busy && <span className="plan__busy">przeliczam…</span>}
+            </p>
+          )}
+          <ModifierChips />
+          <PlanTimeline />
+          {plan.warnings.length > 0 && (
+            <details className="plan__warnings">
+              <summary>Warto wiedzieć ({plan.warnings.length})</summary>
+              <ul>
+                {plan.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {plan.summary && (
+            <details className="plan__text">
+              <summary>Plan w kilku zdaniach</summary>
+              <p>{plan.summary}</p>
+            </details>
+          )}
+        </>
+      )}
+
+      {hasStops && (
+        <div className="plan__map">
+          <PlanRouteMap items={plan.items} start={freeTime.start} />
+        </div>
+      )}
+
+      {hasStops && (
+        <div className="plan__actions">
+          {googleMapsUrl && (
+            <a className="btn btn--ghost btn--compact" href={googleMapsUrl} target="_blank" rel="noreferrer">
+              Trasa w Google Maps
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn btn--ghost btn--compact"
+            disabled={busy}
+            onClick={() => void actions.autoPlan()}
+          >
+            Ułóż od nowa
+          </button>
+          <button type="button" className="link-button" onClick={actions.clear}>
+            Wyczyść plan
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

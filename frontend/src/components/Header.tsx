@@ -1,11 +1,13 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 type HeaderProps = {
   simplified?: boolean
+  actions?: ReactNode
 }
 
-export function Header({ simplified = false }: HeaderProps) {
+export function Header({ simplified = false, actions }: HeaderProps) {
   const { user, loading, openLogin, openRegister, logout } = useAuth()
 
   return (
@@ -23,6 +25,7 @@ export function Header({ simplified = false }: HeaderProps) {
 
         {!simplified && (
           <div className="auth-actions">
+            {actions}
             {!loading && !user && (
               <>
                 <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>

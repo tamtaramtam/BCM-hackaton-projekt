@@ -1,0 +1,179 @@
+/* Układ strony głównej: komputer (pytanie u góry, propozycje + plan) i telefon (lista + dok) */
+
+.home--desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(370px, 5fr);
+  align-items: start;
+  gap: 1rem;
+  width: min(1680px, 100%);
+  margin: 0 auto;
+  padding: 1rem var(--gutter) 2.5rem;
+}
+
+.home__plan {
+  position: sticky;
+  top: calc(var(--ctx-h, 4rem) + 0.75rem);
+  max-height: calc(100dvh - var(--ctx-h, 4rem) - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+
+.home--mobile {
+  padding-bottom: 0.5rem;
+}
+
+.app-shell--mobile .site-footer {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .home--desktop {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 0.85fr);
+  }
+}
+
+/* ---------- komunikaty ---------- */
+
+.notice {
+  margin: 0.75rem 1rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--fog);
+  font-size: var(--fs-sm);
+}
+
+.notice--warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.notice--error {
+  border-left-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+  font-weight: 600;
+}
+
+/* ---------- przełączniki i chipy (wspólne dla listy, planu i asystenta) ---------- */
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--fog);
+}
+
+.seg button {
+  min-height: 2.35rem;
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg button:hover {
+  background: rgba(20, 48, 58, 0.08);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.seg--small button {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.7rem;
+  font-size: var(--fs-sm);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.15rem;
+  padding: 0.2rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip[aria-pressed='true']::before {
+  content: '✓';
+  font-weight: 800;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0 0.8rem 0 0.6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-chip:hover {
+  border-color: var(--ink);
+}
+
+.check-chip:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--fog);
+}
+
+.check-chip input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+
+.check-chip:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* „Ułatwienia” w nagłówku tylko na komputerze — na telefonie są przy podsumowaniu wolnego czasu */
+@media (max-width: 1099px) {
+  .header-a11y {
+    display: none;
+  }
+}

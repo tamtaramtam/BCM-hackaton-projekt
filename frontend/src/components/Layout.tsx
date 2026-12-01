@@ -8,6 +8,9 @@ type LayoutProps = {
   simplifiedHeader?: boolean
   fillViewport?: boolean
   onReplaySurvey?: () => void
+  /** Dodatkowe przyciski w nagłówku (np. „Ułatwienia”). */
+  headerActions?: ReactNode
+  className?: string
 }
 
 export function Layout({
@@ -15,10 +18,12 @@ export function Layout({
   simplifiedHeader = false,
   fillViewport = false,
   onReplaySurvey,
+  headerActions,
+  className = '',
 }: LayoutProps) {
   return (
-    <div className={`app-shell ${fillViewport ? 'app-shell--fill' : ''}`}>
-      <Header simplified={simplifiedHeader} />
+    <div className={`app-shell ${fillViewport ? 'app-shell--fill' : ''} ${className}`.trim()}>
+      <Header simplified={simplifiedHeader} actions={headerActions} />
       <div className="app-shell__content">{children}</div>
       <Footer onReplaySurvey={onReplaySurvey} />
       <AuthModal />
