@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import type { AccessibilitySummary } from '../../types/accessibility'
+import { BarrierSummary } from '../accessibility/BarrierInfo'
 
 export type FeedRowProps = {
   variant: 'event' | 'place'
@@ -10,6 +12,9 @@ export type FeedRowProps = {
   price: string
   distance?: string | null
   imageUrl?: string | null
+  accessibility?: AccessibilitySummary | null
+  accessibilityNotes?: string | null
+  sourceName?: string | null
   active?: boolean
   planned: boolean
   /** Etykieta przycisku dodawania, gdy inna niż „Dodaj” (np. „Zaplanuj na 5.12”). */
@@ -31,6 +36,9 @@ export function FeedRow({
   price,
   distance,
   imageUrl,
+  accessibility,
+  accessibilityNotes,
+  sourceName,
   active = false,
   planned,
   addLabel,
@@ -73,6 +81,12 @@ export function FeedRow({
               {distance && <span className="feed-card__distance">{distance}</span>}
             </span>
           )}
+          <BarrierSummary
+            accessibility={accessibility}
+            rawNotes={accessibilityNotes}
+            sourceName={sourceName}
+            maxPills={2}
+          />
         </span>
       </button>
       <div className="feed-card__foot">

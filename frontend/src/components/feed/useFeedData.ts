@@ -9,6 +9,7 @@ import {
 } from '../../api'
 import { distanceMeters } from '../../lib/geo'
 import type { FreeTime } from '../../lib/dayPlanner/types'
+import { isConfirmedStepFree, statusOf } from '../../types/accessibility'
 import type { Event } from '../../types/event'
 import { resolveCategoryFilters } from '../../types/feedCategories'
 
@@ -21,6 +22,10 @@ export type FeedFilters = {
   categories: Set<string>
   onlyFree: boolean
   indoorOnly: boolean
+  stepFreeOnly?: boolean
+  hearingLoopOnly?: boolean
+  accessibleToiletOnly?: boolean
+  accessibleInfoOnly?: boolean
   range: RangeMode
 }
 
@@ -68,6 +73,10 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
     categoryKey,
     onlyFree: filters.onlyFree,
     indoor: filters.indoorOnly,
+    stepFree: Boolean(filters.stepFreeOnly),
+    hearingLoop: Boolean(filters.hearingLoopOnly),
+    accessibleToilet: Boolean(filters.accessibleToiletOnly),
+    accessibleInfo: Boolean(filters.accessibleInfoOnly),
     range: filters.range,
   })
   const debouncedKey = useDebounced(requestKey, 250)
@@ -94,6 +103,10 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
       categoryKey: string
       onlyFree: boolean
       indoor: boolean
+      stepFree: boolean
+      hearingLoop: boolean
+      accessibleToilet: boolean
+      accessibleInfo: boolean
       range: RangeMode
     }
     const categories = new Set(params.categoryKey ? params.categoryKey.split(',') : [])
@@ -123,6 +136,10 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
             type: eventTypes.length > 0 ? eventTypes : undefined,
             time_from: dayOnly ? params.from : undefined,
             time_to: dayOnly ? params.to : undefined,
+            accessible: params.accessibleInfo || undefined,
+            step_free: params.stepFree || undefined,
+            hearing_loop: params.hearingLoop || undefined,
+            accessible_toilet: params.accessibleToilet || undefined,
             sort: 'date_asc',
             limit: 500,
           })
@@ -134,6 +151,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
             free,
             kind: attractionKinds.length > 0 ? attractionKinds : undefined,
             indoor: params.indoor || undefined,
+            accessible: params.stepFree || undefined,
             near_lat: params.lat,
             near_lon: params.lon,
             radius_m: Math.round(params.radius * 1000),
@@ -193,7 +211,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
   }, [debouncedKey])
 
   const radiusM = freeTime.radiusKm * 1000
-  const { indoorOnly } = filters
+  const { indoorOnly, stepFreeOnly, hearingLoopOnly, accessibleToiletOnly, accessibleInfoOnly } = filters
   const { events, hiddenByDistance } = useMemo(() => {
     const matching = raw.events.filter((event) => !indoorOnly || event.indoor === true)
     const tooFar = (event: FeedEvent) => event.distanceM != null && event.distanceM > radiusM
@@ -203,9 +221,27 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
     }
   }, [raw.events, radiusM, indoorOnly])
 
+  const places = useMemo(() => {
+    return raw.places.filter((place) => {
+      if (stepFreeOnly && !isConfirmedStepFree(place.accessibility) && place.wheelchair !== 'yes' && place.wheelchair !== 'limited') {
+        return false
+      }
+      if (hearingLoopOnly && statusOf(place.accessibility, 'hearing_loop') !== 'available') {
+        return false
+      }
+      if (accessibleToiletOnly && statusOf(place.accessibility, 'toilet') !== 'available') {
+        return false
+      }
+      if (accessibleInfoOnly && !place.accessibility?.has_data && !place.accessibility_notes) {
+        return false
+      }
+      return true
+    })
+  }, [raw.places, stepFreeOnly, hearingLoopOnly, accessibleToiletOnly, accessibleInfoOnly])
+
   return {
     events,
-    places: raw.places,
+    places,
     loading: loading || debouncedKey !== requestKey,
     error,
     placesHint,

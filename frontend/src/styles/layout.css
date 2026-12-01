@@ -193,10 +193,3 @@
   outline: 3px solid var(--sea);
   outline-offset: 2px;
 }
-
-/* „Ułatwienia” w nagłówku tylko na komputerze — na telefonie są przy podsumowaniu wolnego czasu */
-@media (max-width: 1099px) {
-  .header-a11y {
-    display: none;
-  }
-}

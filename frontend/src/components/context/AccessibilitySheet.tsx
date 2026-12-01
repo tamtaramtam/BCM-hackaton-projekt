@@ -1,19 +1,26 @@
 import { useState } from 'react'
+import { useAccessibilityDisplay, type TextScale } from '../../context/accessibilityDisplay'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import type { AccessibilityNeed } from '../../types/user'
 import { Sheet } from '../ui/Sheet'
 
 const MOVING: Array<{ id: AccessibilityNeed; label: string; hint: string }> = [
   { id: 'mobilnosc', label: 'Chodzę wolniej', hint: 'Krótsze dojścia, wolniejsze tempo, najwyżej jedna przesiadka.' },
-  { id: 'wózek', label: 'Poruszam się na wózku', hint: 'Tylko kursy przystosowane i miejsca opisane jako dostępne.' },
-  { id: 'bez_schodow', label: 'Unikam schodów', hint: 'Jak przy wolniejszym chodzeniu; preferujemy miejsca bez barier.' },
+  { id: 'wózek', label: 'Poruszam się na wózku', hint: 'Tylko kursy przystosowane i miejsca bez potwierdzonych barier.' },
+  { id: 'bez_schodow', label: 'Unikam schodów', hint: 'Krótsze dojścia; omijamy miejsca ze schodami opisanymi w źródle.' },
 ]
 
 const COMFORT: Array<{ id: AccessibilityNeed; label: string; hint: string }> = [
-  { id: 'latwy_jezyk', label: 'Prosty język', hint: 'Krótsze opisy planu i mniej punktów.' },
+  { id: 'latwy_jezyk', label: 'Prosty język', hint: 'Krótsze opisy planu i mniej punktów w ciągu dnia.' },
   { id: 'sluch', label: 'Słabiej słyszę', hint: 'Wyżej miejsca z pętlą indukcyjną lub PJM — tylko gdy podaje to źródło.' },
   { id: 'wzrok', label: 'Słabiej widzę', hint: 'Wyżej miejsca z audiodeskrypcją — tylko gdy podaje to źródło.' },
-  { id: 'cisza', label: 'Wolę ciche miejsca', hint: 'Mniej koncertów i imprez.' },
+  { id: 'cisza', label: 'Wolę ciche miejsca', hint: 'Mniej głośnych koncertów i imprez.' },
+]
+
+const TEXT_SCALES: Array<{ value: TextScale; label: string; sample: string }> = [
+  { value: 'normal', label: 'Normalny', sample: 'A' },
+  { value: 'large', label: 'Duży', sample: 'A+' },
+  { value: 'xlarge', label: 'Bardzo duży', sample: 'A++' },
 ]
 
 type AccessibilitySheetProps = { open: boolean; onClose: () => void }
@@ -21,7 +28,7 @@ type AccessibilitySheetProps = { open: boolean; onClose: () => void }
 export function AccessibilitySheet({ open, onClose }: AccessibilitySheetProps) {
   const { profile, freeTime, saveAccessibility } = useDayPlanner()
   return (
-    <Sheet open={open} onClose={onClose} title="Ułatwienia" variant="auto">
+    <Sheet open={open} onClose={onClose} title="Dostępność i ułatwienia" variant="auto">
       {open && (
         <AccessibilityForm
           initialNeeds={profile.profile_skipped ? [] : profile.accessibility_needs}
@@ -45,6 +52,15 @@ function AccessibilityForm({
   initialNoTransfers: boolean
   onSave: (needs: AccessibilityNeed[], noTransfers: boolean) => void
 }) {
+  const {
+    settings,
+    activeCount,
+    setSimplified,
+    setTextScale,
+    setHighContrast,
+    setReducedMotion,
+    resetDisplay,
+  } = useAccessibilityDisplay()
   const [needs, setNeeds] = useState<Set<AccessibilityNeed>>(() => new Set(initialNeeds))
   const [noTransfers, setNoTransfers] = useState(initialNoTransfers)
 
@@ -77,9 +93,79 @@ function AccessibilityForm({
         onSave([...needs], noTransfers)
       }}
     >
+      <fieldset className="a11y-display-group">
+        <legend>Wygląd i czytelność (działa od razu)</legend>
+
+        <label className="a11y-option">
+          <input
+            type="checkbox"
+            checked={settings.simplified}
+            onChange={(event) => setSimplified(event.target.checked)}
+          />
+          <span>
+            <span className="a11y-option__label">Tryb uproszczony</span>
+            <span className="a11y-option__hint">
+              Jedna kolumna, duże przyciski i trzy proste kroki — wygodny dla seniorów i początkujących.
+            </span>
+          </span>
+        </label>
+
+        <div className="a11y-scale-row">
+          <span className="a11y-scale-row__label" id="a11y-text-size-label">
+            Rozmiar tekstu
+          </span>
+          <div className="a11y-scale-seg" role="group" aria-labelledby="a11y-text-size-label">
+            {TEXT_SCALES.map((scale) => (
+              <button
+                key={scale.value}
+                type="button"
+                className="a11y-scale-btn"
+                aria-pressed={settings.textScale === scale.value}
+                onClick={() => setTextScale(scale.value)}
+              >
+                {scale.sample} {scale.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="a11y-option">
+          <input
+            type="checkbox"
+            checked={settings.highContrast}
+            onChange={(event) => setHighContrast(event.target.checked)}
+          />
+          <span>
+            <span className="a11y-option__label">Wysoki kontrast</span>
+            <span className="a11y-option__hint">
+              Czarny tekst na białym tle, grubsze ramki i mocniejsze zaznaczenie aktywnego pola.
+            </span>
+          </span>
+        </label>
+
+        <label className="a11y-option">
+          <input
+            type="checkbox"
+            checked={settings.reducedMotion}
+            onChange={(event) => setReducedMotion(event.target.checked)}
+          />
+          <span>
+            <span className="a11y-option__label">Mniej ruchu</span>
+            <span className="a11y-option__hint">Wyłącza animacje i przesuwanie paneli.</span>
+          </span>
+        </label>
+
+        {activeCount > 0 && (
+          <button type="button" className="link-button" onClick={resetDisplay}>
+            Przywróć standardowy wygląd
+          </button>
+        )}
+      </fieldset>
+
       <p className="a11y-form__lead">
-        Plan dnia i trasy dopasujemy do tych ustawień. Zapisujemy je tylko w tej przeglądarce.
+        Plan dnia i trasy dopasujemy do ustawień poniżej. Informacje o barierach bierzemy wyłącznie ze źródeł.
       </p>
+
       <fieldset>
         <legend>Jak się poruszasz</legend>
         {MOVING.map(renderOption)}
@@ -95,13 +181,17 @@ function AccessibilityForm({
           </span>
         </label>
       </fieldset>
+
       <fieldset>
-        <legend>Wygoda</legend>
+        <legend>Wygoda i potrzeby</legend>
         {COMFORT.map(renderOption)}
       </fieldset>
-      <button type="submit" className="btn btn--primary">
-        Zapisz ułatwienia
-      </button>
+
+      <div className="a11y-form__actions">
+        <button type="submit" className="btn btn--primary">
+          Zapisz ustawienia planu
+        </button>
+      </div>
     </form>
   )
 }

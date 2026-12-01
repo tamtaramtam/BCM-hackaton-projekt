@@ -84,6 +84,10 @@ export function ProposalsFeed() {
     categories: new Set(),
     onlyFree: false,
     indoorOnly: false,
+    stepFreeOnly: false,
+    hearingLoopOnly: false,
+    accessibleToiletOnly: false,
+    accessibleInfoOnly: false,
     range: 'day',
   })
   const [view, setView] = useState<'list' | 'map'>('list')
@@ -169,6 +173,9 @@ export function ProposalsFeed() {
         price={formatPrice(event)}
         distance={formatDistance(event.distanceM)}
         imageUrl={event.image_url}
+        accessibility={event.accessibility}
+        accessibilityNotes={event.accessibility_notes}
+        sourceName={event.source_name}
         active={selectedId === event.id}
         planned={planStopKeys.has(`event:${event.id}`)}
         addLabel={otherDay ? `Zaplanuj na ${dateShort(eventDay)}` : undefined}
@@ -194,6 +201,9 @@ export function ProposalsFeed() {
         meta={[place.address ?? null, place.date_label ?? 'Godziny otwarcia: brak danych']}
         price={attractionPrice(place)}
         distance={formatDistance(place.distance_m)}
+        accessibility={place.accessibility}
+        accessibilityNotes={place.accessibility_notes}
+        sourceName={place.source_name || 'OpenStreetMap'}
         active={selectedId === `attraction:${place.id}`}
         planned={planStopKeys.has(`attraction:${place.id}`)}
         onOpen={() => setSelectedId(`attraction:${place.id}`)}
@@ -211,12 +221,18 @@ export function ProposalsFeed() {
   const categoriesActive = filters.categories.size > 0
   const eventCategories = FEED_CATEGORIES.filter((category) => category.eventTypes?.length)
   const placeCategories = FEED_CATEGORIES.filter((category) => category.attractionKinds?.length)
+  const barrierFiltersCount =
+    Number(Boolean(filters.hearingLoopOnly)) +
+    Number(Boolean(filters.accessibleToiletOnly)) +
+    Number(Boolean(filters.accessibleInfoOnly))
   const filtersActive =
     filters.query !== '' ||
     filters.source !== 'all' ||
     categoriesActive ||
     filters.onlyFree ||
     filters.indoorOnly ||
+    Boolean(filters.stepFreeOnly) ||
+    barrierFiltersCount > 0 ||
     filters.range !== 'day'
 
   const mapPoints = useMemo<FeedMapPoint[]>(() => {
@@ -303,6 +319,14 @@ export function ProposalsFeed() {
             />
             Pod dachem
           </label>
+          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone w źródle jako bez schodów / dla wózków">
+            <input
+              type="checkbox"
+              checked={Boolean(filters.stepFreeOnly)}
+              onChange={(event) => patchFilters({ stepFreeOnly: event.target.checked })}
+            />
+            Bez barier
+          </label>
           <label className="feed__radius">
             <span>Odległość</span>
             <select
@@ -321,11 +345,13 @@ export function ProposalsFeed() {
         <details className="feed-more">
           <summary>
             Więcej filtrów
-            {(categoriesActive || filters.range !== 'day') && (
+            {(categoriesActive || barrierFiltersCount > 0 || filters.range !== 'day') && (
               <span className="feed-more__count">
                 {categoriesActive
                   ? `${filters.categories.size} ${plural(filters.categories.size, 'kategoria', 'kategorie', 'kategorii')}`
-                  : '30 dni'}
+                  : barrierFiltersCount > 0
+                    ? `${barrierFiltersCount} ${plural(barrierFiltersCount, 'bariera', 'bariery', 'barier')}`
+                    : '30 dni'}
               </span>
             )}
           </summary>
@@ -344,6 +370,41 @@ export function ProposalsFeed() {
                 onClick={() => patchFilters({ range: 'next30' })}
               >
                 Kolejne 30 dni
+              </button>
+            </div>
+            <p className="feed-more__group">Dostępność i bariery (tylko potwierdzone w źródle)</p>
+            <div className="chip-row" role="group" aria-label="Filtry barier i dostępności">
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={Boolean(filters.stepFreeOnly)}
+                onClick={() => patchFilters({ stepFreeOnly: !filters.stepFreeOnly })}
+              >
+                Bez schodów / dla wózków
+              </button>
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={Boolean(filters.accessibleToiletOnly)}
+                onClick={() => patchFilters({ accessibleToiletOnly: !filters.accessibleToiletOnly })}
+              >
+                Toaleta dla OzN
+              </button>
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={Boolean(filters.hearingLoopOnly)}
+                onClick={() => patchFilters({ hearingLoopOnly: !filters.hearingLoopOnly })}
+              >
+                Pętla indukcyjna
+              </button>
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={Boolean(filters.accessibleInfoOnly)}
+                onClick={() => patchFilters({ accessibleInfoOnly: !filters.accessibleInfoOnly })}
+              >
+                Z opisem dostępności
               </button>
             </div>
             <p className="feed-more__group">Wydarzenia</p>
@@ -415,6 +476,10 @@ export function ProposalsFeed() {
                       categories: new Set(),
                       onlyFree: false,
                       indoorOnly: false,
+                      stepFreeOnly: false,
+                      hearingLoopOnly: false,
+                      accessibleToiletOnly: false,
+                      accessibleInfoOnly: false,
                       range: 'day',
                     })
                   }

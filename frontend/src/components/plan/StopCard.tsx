@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { formatDistance } from '../../lib/geo'
 import type { PlanAlternative, PlanAttractionItem, PlanEventItem, PlanStop } from '../../types/dayPlan'
+import { BarrierSummary } from '../accessibility/BarrierInfo'
 
 type StopCardProps = {
   item: PlanEventItem | PlanAttractionItem
@@ -107,6 +108,12 @@ export function StopCard({
         )}
       </h3>
       {reasons.length > 0 && <p className="dayplan__reasons">Pasuje: {reasons.join(', ')}</p>}
+      <BarrierSummary
+        accessibility={item.kind === 'event' ? item.event.accessibility : item.attraction.accessibility}
+        rawNotes={item.kind === 'event' ? item.event.accessibility_notes : item.attraction.accessibility_notes}
+        sourceName={item.kind === 'event' ? item.event.source_name : item.attraction.source_name}
+        maxPills={3}
+      />
       {item.end_time_estimated && (
         <p className="dayplan__note">* Koniec szacowany — źródło nie podaje godziny zakończenia.</p>
       )}

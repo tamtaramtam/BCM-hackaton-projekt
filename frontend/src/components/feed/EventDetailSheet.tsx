@@ -2,7 +2,11 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Event } from '../../types/event'
 import { AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS } from '../../types/eventLabels'
+import { BarrierDetails } from '../accessibility/BarrierInfo'
 import { formatPlaceFull, formatPrice, formatWhenDetailed } from './eventFormat'
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 type EventDetailSheetProps = {
   event: Event
@@ -39,25 +43,45 @@ export function EventDetailSheet({
   inPlan = false,
 }: EventDetailSheetProps) {
   const titleId = useId()
+  const panelRef = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const showImage = Boolean(event.image_url) && failedImageUrl !== event.image_url
 
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
     const frame = window.requestAnimationFrame(() => setVisible(true))
     closeRef.current?.focus()
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+    function onKey(keyboardEvent: KeyboardEvent) {
+      if (keyboardEvent.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (keyboardEvent.key !== 'Tab' || !panelRef.current) return
+      const nodes = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (node) => node.offsetParent !== null,
+      )
+      if (nodes.length === 0) return
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      if (keyboardEvent.shiftKey && document.activeElement === first) {
+        keyboardEvent.preventDefault()
+        last.focus()
+      } else if (!keyboardEvent.shiftKey && document.activeElement === last) {
+        keyboardEvent.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.cancelAnimationFrame(frame)
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKey)
+      opener?.focus?.()
     }
   }, [onClose])
 
@@ -80,7 +104,7 @@ export function EventDetailSheet({
         if (mouseEvent.target === mouseEvent.currentTarget) onClose()
       }}
     >
-      <div className="event-sheet__panel">
+      <div className="event-sheet__panel" ref={panelRef}>
         <header className="event-sheet__head">
           <p className="event-sheet__eyebrow">{typeLabel}</p>
           <button
@@ -123,6 +147,12 @@ export function EventDetailSheet({
           <p className="event-sheet__desc">{event.description}</p>
         )}
 
+        <BarrierDetails
+          accessibility={event.accessibility}
+          rawNotes={event.accessibility_notes}
+          sourceName={event.source_name}
+        />
+
         <dl className="event-sheet__grid">
           <DetailRow label="Źródło" value={event.source_name} />
           <DetailRow label="Organizator" value={event.organizer} always />
@@ -144,7 +174,6 @@ export function EventDetailSheet({
             label="Atrakcje"
             value={event.attractions.length > 0 ? event.attractions.join(', ') : null}
           />
-          <DetailRow label="Dostępność" value={event.accessibility_notes} always />
           <DetailRow label="Dojazd" value={event.travel.how_to_get} />
           <DetailRow label="Komunikacja" value={event.travel.public_transport_hint} />
           <DetailRow label="Parking" value={event.travel.parking} />

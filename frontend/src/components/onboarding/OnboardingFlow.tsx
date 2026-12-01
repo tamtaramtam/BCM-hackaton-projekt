@@ -20,6 +20,7 @@ import {
   type OnboardingState,
 } from '../../lib/onboarding'
 import { useAuth } from '../../context/AuthContext'
+import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
 
 type Step = 'welcome' | 'age' | 'interests' | 'extras' | 'account'
 
@@ -53,6 +54,7 @@ function Progress({ step }: { step: number }) {
 
 export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
   const { openRegister } = useAuth()
+  const { setSimplified } = useAccessibilityDisplay()
   const initial = useMemo(() => loadGuestProfile(), [])
   const [step, setStep] = useState<Step>('welcome')
   const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
@@ -150,6 +152,19 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
               </button>
               <button type="button" className="btn btn--ghost" onClick={skipAll}>
                 Pomiń i przejdź dalej
+              </button>
+            </div>
+            <div className="onboarding__a11y-box">
+              <p>Wolisz prostszy układ i większy tekst?</p>
+              <button
+                type="button"
+                className="btn btn--ghost btn--compact"
+                onClick={() => {
+                  setSimplified(true)
+                  skipAll()
+                }}
+              >
+                Włącz tryb uproszczony
               </button>
             </div>
           </>

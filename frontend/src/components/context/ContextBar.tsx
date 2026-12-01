@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { dateLong, dayLabel } from '../../lib/text'
 import { Sheet } from '../ui/Sheet'
@@ -39,6 +40,7 @@ export function ContextBar() {
 /** Na telefonie: krótkie podsumowanie, które otwiera arkusz z polami. */
 export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: () => void }) {
   const { freeTime, weather } = useDayPlanner()
+  const { setSimplified } = useAccessibilityDisplay()
   const [open, setOpen] = useState(false)
   const day = dayLabel(freeTime.date)
   const budget = budgetText(freeTime.budget)
@@ -58,11 +60,20 @@ export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: 
       </button>
       <div className="ctx-summary__row">
         <WeatherPill weather={weather} freeTime={freeTime} />
-        {onOpenAccessibility && (
-          <button type="button" className="link-button ctx-summary__a11y" onClick={onOpenAccessibility}>
-            Ułatwienia
+        <div className="a11y-active-bar__actions">
+          <button
+            type="button"
+            className="link-button ctx-summary__a11y"
+            onClick={() => setSimplified(true)}
+          >
+            Tryb uproszczony
           </button>
-        )}
+          {onOpenAccessibility && (
+            <button type="button" className="link-button ctx-summary__a11y" onClick={onOpenAccessibility}>
+              Dostępność
+            </button>
+          )}
+        </div>
       </div>
 
       <Sheet

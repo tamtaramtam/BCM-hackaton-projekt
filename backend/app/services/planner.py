@@ -23,6 +23,7 @@ from typing import Any
 from app.attractions.opening_hours import format_ranges, hours_on
 from app.models.attraction import Attraction
 from app.models.event import AudienceTag, Event, EventType
+from app.services.accessibility import analyze_notes, analyze_osm_tags, has_mobility_barrier
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
 from app.services.profile_mapping import ProfileEffects, discount_note, route_mode_bonus, score_and_reasons
@@ -184,6 +185,7 @@ class Candidate:
     flexible: bool
     visit_s: int = ESTIMATED_MINUTES[EventType.WYSTAVA] * 60
     attraction: Attraction | None = None  # miejsce stałe z OSM (event to wtedy jego odwzorowanie)
+    accessibility: dict[str, Any] = field(default_factory=dict)
 
 
 ATTRACTION_PENALTY = 25  # wydarzenia mają pierwszeństwo, miejsca wypełniają luki
@@ -224,8 +226,14 @@ def attraction_candidates(attractions: list[Attraction], req: PlanRequest, appli
             accessibility_notes=a.accessibility_notes,
             indoor=a.indoor,
         )
+        accessibility = analyze_osm_tags(
+            a.osm_accessibility_tags,
+            wheelchair=a.wheelchair,
+            notes=a.accessibility_notes,
+            source_name=a.source_name,
+        )
         result.append(Candidate(event, a.indoor, a.indoor_basis, _secs(opens), _secs(closes), True, True,
-                                visit_s=a.visit_minutes * 60, attraction=a))
+                                visit_s=a.visit_minutes * 60, attraction=a, accessibility=accessibility))
     return result
 
 
@@ -258,7 +266,10 @@ def build_candidates(events: list[Event], req: PlanRequest, applied: Applied) ->
         indoor, basis = classify(event)
         if applied.indoor_only and indoor is not True:
             continue
-        result.append(Candidate(event, indoor, basis, start_s, end_s, estimated, flexible))
+        accessibility = analyze_notes(event.accessibility_notes, event.source_name)
+        if (req.profile.wheelchair or req.accessible_only) and has_mobility_barrier(accessibility):
+            continue  # źródło wprost potwierdza barierę (np. schody / bez windy / niedostępne dla wózków)
+        result.append(Candidate(event, indoor, basis, start_s, end_s, estimated, flexible, accessibility=accessibility))
     return result
 
 
@@ -361,7 +372,7 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
     if p.candidate.attraction:
         score += ATTRACTION_PENALTY
     kind = p.candidate.attraction.kind if p.candidate.attraction else None
-    score += score_and_reasons(p.candidate.event, kind, req.profile)[0]
+    score += score_and_reasons(p.candidate.event, kind, req.profile, p.candidate.accessibility)[0]
     score += route_mode_bonus(p.route, req.profile)
     return score
 
@@ -476,19 +487,24 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
             "indoor_basis": p.candidate.indoor_basis,
             "alternatives": alternatives,
             "match_reasons": score_and_reasons(
-                p.candidate.event, p.candidate.attraction.kind if p.candidate.attraction else None, req.profile
+                p.candidate.event,
+                p.candidate.attraction.kind if p.candidate.attraction else None,
+                req.profile,
+                p.candidate.accessibility,
             )[1] + _fixed_reasons(p.candidate),
         }
         if p.candidate.attraction:
             a = p.candidate.attraction
             entry["attraction"] = {**a.model_dump(mode="json"),
+                                   "accessibility": p.candidate.accessibility,
                                    "open_today": format_ranges(hours_on(a.opening_hours_raw, req.day) or [])}
             warnings.append(f"„{a.name}”: czas wizyty szacowany ({a.visit_minutes} min); godziny otwarcia "
                             f"z OpenStreetMap — sprawdź na stronie miejsca")
             if a.is_free is None:
                 warnings.append(f"„{a.name}”: OpenStreetMap nie podaje, czy wstęp jest płatny")
         else:
-            entry["event"] = p.candidate.event.model_dump(mode="json")
+            entry["event"] = {**p.candidate.event.model_dump(mode="json"),
+                              "accessibility": p.candidate.accessibility}
         items.append(entry)
         if p.candidate.attraction:
             pass  # ostrzeżenia dla miejsc dodane wyżej

@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Attraction } from '../../api'
+import { BarrierDetails } from '../accessibility/BarrierInfo'
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 type AttractionDetailSheetProps = {
   attraction: Attraction
@@ -47,23 +51,43 @@ export function AttractionDetailSheet({
   inPlan = false,
 }: AttractionDetailSheetProps) {
   const titleId = useId()
+  const panelRef = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
     const frame = window.requestAnimationFrame(() => setVisible(true))
     closeRef.current?.focus()
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+    function onKey(keyboardEvent: KeyboardEvent) {
+      if (keyboardEvent.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (keyboardEvent.key !== 'Tab' || !panelRef.current) return
+      const nodes = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (node) => node.offsetParent !== null,
+      )
+      if (nodes.length === 0) return
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      if (keyboardEvent.shiftKey && document.activeElement === first) {
+        keyboardEvent.preventDefault()
+        last.focus()
+      } else if (!keyboardEvent.shiftKey && document.activeElement === last) {
+        keyboardEvent.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.cancelAnimationFrame(frame)
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKey)
+      opener?.focus?.()
     }
   }, [onClose])
 
@@ -79,7 +103,7 @@ export function AttractionDetailSheet({
         if (mouseEvent.target === mouseEvent.currentTarget) onClose()
       }}
     >
-      <div className="event-sheet__panel">
+      <div className="event-sheet__panel" ref={panelRef}>
         <header className="event-sheet__head">
           <p className="event-sheet__eyebrow">{attraction.kind_label}</p>
           <button
@@ -105,6 +129,12 @@ export function AttractionDetailSheet({
           <p className="event-sheet__price">{formatAttractionPrice(attraction)}</p>
         </div>
 
+        <BarrierDetails
+          accessibility={attraction.accessibility}
+          rawNotes={attraction.accessibility_notes}
+          sourceName={attraction.source_name || 'OpenStreetMap'}
+        />
+
         <dl className="event-sheet__grid">
           <DetailRow label="Źródło" value={attraction.source_name || 'OpenStreetMap'} />
           <DetailRow
@@ -128,7 +158,6 @@ export function AttractionDetailSheet({
                 : null
             }
           />
-          <DetailRow label="Dostępność" value={attraction.accessibility_notes} always />
           <DetailRow label="Telefon" value={attraction.phone} />
         </dl>
 

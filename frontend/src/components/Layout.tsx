@@ -23,8 +23,13 @@ export function Layout({
 }: LayoutProps) {
   return (
     <div className={`app-shell ${fillViewport ? 'app-shell--fill' : ''} ${className}`.trim()}>
+      <a className="skip-link" href="#main-content">
+        Przejdź do treści
+      </a>
       <Header simplified={simplifiedHeader} actions={headerActions} />
-      <div className="app-shell__content">{children}</div>
+      <div id="main-content" className="app-shell__content" tabIndex={-1}>
+        {children}
+      </div>
       <Footer onReplaySurvey={onReplaySurvey} />
       <AuthModal />
     </div>

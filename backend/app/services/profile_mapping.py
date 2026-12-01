@@ -17,6 +17,7 @@ from typing import Any
 
 from app.models.event import AudienceTag, Event, EventType
 from app.models.user import AccessibilityNeed, AgeRange, DiscountBenefit, Interest, ProfilePreferences, TransportPreference
+from app.services.accessibility import analyze_notes, has_mobility_barrier, status_map
 
 INTEREST_LABELS: dict[Interest, str] = {
     Interest.MUZYKA: "muzyka", Interest.SPORT: "sport", Interest.KULTURA: "kultura", Interest.RODZINA: "rodzina",
@@ -71,9 +72,6 @@ AUDIENCE_LABELS = {AudienceTag.SENIORZY: "dla seniorów", AudienceTag.MLODZIEZ: 
                    AudienceTag.STUDENCI: "dla studentów", AudienceTag.DZIECI: "dla dzieci",
                    AudienceTag.RODZINY: "dla rodzin", AudienceTag.DOROSLI: "dla dorosłych"}
 
-MOBILITY_WORDS = r"wózk|podjazd|wind[ay]|parter|bez barier|dostępn"
-HEARING_WORDS = r"pętl[aię] indukcyjn|PJM|migow|napis"
-SIGHT_WORDS = r"audiodeskrypc|tyflo|brajl"
 NOISY_TYPES = {EventType.KONCERT, EventType.FESTIWAL}
 NOISY_WORDS = r"clubbing|disko|dyskotek|impreza|party|rave"
 QUIET_KINDS = {"muzeum", "biblioteka", "galeria", "park"}
@@ -87,11 +85,12 @@ class ProfileEffects:
     max_transfers: int | None = None
     walk_only: bool = False
     accessible_places_only: bool = False
+    avoid_stairs: bool = False
     max_items: int | None = None
     simple_language: bool = False
     interests: list[Interest] = field(default_factory=list)
     audience: set[AudienceTag] = field(default_factory=set)
-    accessibility_patterns: list[tuple[str, str]] = field(default_factory=list)  # (regex, powód)
+    accessibility_checks: list[tuple[str, str]] = field(default_factory=list)  # (typ sprawdzenia, powód)
     quiet: bool = False
     preferred_mode: str | None = None  # tram / bus
     discounts: list[DiscountBenefit] = field(default_factory=list)
@@ -100,7 +99,7 @@ class ProfileEffects:
     def applied(self) -> dict[str, Any]:
         result: dict[str, Any] = {}
         for key in ("wheelchair", "walk_speed", "max_walk_m", "max_transfers", "walk_only",
-                    "accessible_places_only", "max_items", "simple_language", "quiet", "preferred_mode"):
+                    "accessible_places_only", "avoid_stairs", "max_items", "simple_language", "quiet", "preferred_mode"):
             value = getattr(self, key)
             if value not in (None, False):
                 result[key] = value
@@ -108,8 +107,8 @@ class ProfileEffects:
             result["interests"] = [INTEREST_LABELS.get(i, i.value) for i in self.interests]
         if self.audience:
             result["audience"] = sorted(a.value for a in self.audience)
-        if self.accessibility_patterns:
-            result["accessibility"] = [reason for _, reason in self.accessibility_patterns]
+        if self.accessibility_checks:
+            result["accessibility"] = [reason for _, reason in self.accessibility_checks]
         return result
 
 
@@ -126,20 +125,23 @@ def effects_from_profile(profile: ProfilePreferences | None) -> ProfileEffects:
     if AccessibilityNeed.WOZEK in needs:
         effects.wheelchair = True
         effects.accessible_places_only = True
+        effects.avoid_stairs = True
         effects.walk_speed = "slow"
         effects.max_walk_m = _tighten(effects.max_walk_m, 400)
         effects.max_transfers = _tighten(effects.max_transfers, 1)
-        effects.accessibility_patterns.append((MOBILITY_WORDS, "dostępność dla wózków wg źródła"))
+        effects.accessibility_checks.append(("mobility", "dostępność dla wózków wg źródła"))
     if needs & {AccessibilityNeed.MOBILNOSC, AccessibilityNeed.BEZ_SCHODOW}:
         effects.walk_speed = "slow"
         effects.max_walk_m = _tighten(effects.max_walk_m, 500)
         effects.max_transfers = _tighten(effects.max_transfers, 1)
-        if (MOBILITY_WORDS, "dostępność dla wózków wg źródła") not in effects.accessibility_patterns:
-            effects.accessibility_patterns.append((MOBILITY_WORDS, "bez barier wg źródła"))
+        if AccessibilityNeed.BEZ_SCHODOW in needs:
+            effects.avoid_stairs = True
+        if not any(kind == "mobility" for kind, _ in effects.accessibility_checks):
+            effects.accessibility_checks.append(("mobility", "bez barier wg źródła"))
     if AccessibilityNeed.SLUCH in needs:
-        effects.accessibility_patterns.append((HEARING_WORDS, "pętla indukcyjna / PJM wg źródła"))
+        effects.accessibility_checks.append(("hearing", "pętla indukcyjna / PJM wg źródła"))
     if AccessibilityNeed.WZROK in needs:
-        effects.accessibility_patterns.append((SIGHT_WORDS, "udogodnienia dla niewidomych wg źródła"))
+        effects.accessibility_checks.append(("sight", "udogodnienia dla niewidomych wg źródła"))
         effects.simple_language = True
     if AccessibilityNeed.LATWY_JEZYK in needs:
         effects.simple_language = True
@@ -174,7 +176,34 @@ def _event_text(event: Event) -> str:
     return " ".join(filter(None, [event.title, event.category, " ".join(event.specification.tags)])).lower()
 
 
-def score_and_reasons(event: Event, attraction_kind: str | None, effects: ProfileEffects) -> tuple[float, list[str]]:
+def _matches_accessibility_check(kind: str, summary: dict[str, Any]) -> bool:
+    """Pozytywne dopasowanie tylko gdy źródło potwierdza udogodnienie (nigdy przy przeczeniach)."""
+    statuses = status_map(summary)
+    if kind == "mobility":
+        if has_mobility_barrier(summary):
+            return False
+        return (
+            statuses.get("stairs") == "available"
+            or statuses.get("wheelchair") == "available"
+            or statuses.get("elevator") == "available"
+        )
+    if kind == "hearing":
+        return (
+            statuses.get("hearing_loop") == "available"
+            or statuses.get("sign_language") == "available"
+            or statuses.get("captions") == "available"
+        )
+    if kind == "sight":
+        return statuses.get("audio_description") == "available"
+    return False
+
+
+def score_and_reasons(
+    event: Event,
+    attraction_kind: str | None,
+    effects: ProfileEffects,
+    accessibility: dict[str, Any] | None = None,
+) -> tuple[float, list[str]]:
     """(premia do wyniku: ujemna = lepiej, powody po polsku). Tylko dane ze źródła."""
     bonus = 0.0
     reasons: list[str] = []
@@ -202,11 +231,13 @@ def score_and_reasons(event: Event, attraction_kind: str | None, effects: Profil
         bonus -= 10
         reasons.append(", ".join(sorted(AUDIENCE_LABELS.get(a, a.value) for a in audience_hit)) + " (wg źródła)")
 
-    notes = event.accessibility_notes or ""
-    for pattern, reason in effects.accessibility_patterns:
-        if notes and re.search(pattern, notes, re.I):
+    summary = accessibility or analyze_notes(event.accessibility_notes, event.source_name)
+    for kind, reason in effects.accessibility_checks:
+        if _matches_accessibility_check(kind, summary):
             bonus -= 12
             reasons.append(reason)
+    if (effects.wheelchair or effects.avoid_stairs) and has_mobility_barrier(summary):
+        bonus += 45
 
     if effects.quiet:
         if attraction_kind in QUIET_KINDS:

@@ -1,3 +1,4 @@
+import type { AccessibilitySummary } from './types/accessibility'
 import type {
   DayPlanResponse,
   PlanModifier,
@@ -107,6 +108,9 @@ export type EventsQuery = {
   max_price?: number
   audience?: string[]
   accessible?: boolean
+  step_free?: boolean
+  hearing_loop?: boolean
+  accessible_toilet?: boolean
   strict?: boolean
 }
 
@@ -207,6 +211,7 @@ export type Attraction = {
   hours_known?: boolean
   wheelchair?: string | null
   accessibility_notes?: string | null
+  accessibility?: AccessibilitySummary | null
   is_free?: boolean | null
   website?: string | null
   phone?: string | null
@@ -401,6 +406,7 @@ export function normalizeApiEvent(raw: ApiEvent): Event {
     source_name: raw.source_name || 'nieznane',
     source_url: String(raw.source_url || ''),
     image_url: (raw.image_url as string | null | undefined) ?? null,
+    accessibility: raw.accessibility ?? null,
     matching_dates: Array.isArray(raw.matching_dates) ? raw.matching_dates : [],
     schedule_precision: raw.schedule_precision,
   }

@@ -20,6 +20,10 @@ class Attraction(BaseModel):
     hours_known: bool = False
     wheelchair: str | None = Field(default=None, description="yes / limited / no z OSM")
     accessibility_notes: str | None = None
+    osm_accessibility_tags: dict[str, str] = Field(
+        default_factory=dict,
+        description="Jawne tagi dostępności z OSM (toilets:wheelchair, step_count, ramp, elevator, hearing_loop…)",
+    )
     is_free: bool | None = Field(default=None, description="fee=no -> True, fee=yes -> False, brak -> None")
     website: str | None = None
     phone: str | None = None

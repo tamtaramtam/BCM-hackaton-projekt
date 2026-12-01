@@ -62,6 +62,18 @@ WHEELCHAIR_TEXT = {
     "limited": "częściowo dostępne dla osób na wózku (wg OpenStreetMap)",
     "no": "niedostępne dla osób na wózku (wg OpenStreetMap)",
 }
+OSM_ACCESSIBILITY_KEYS = (
+    "wheelchair",
+    "toilets",
+    "toilets:wheelchair",
+    "elevator",
+    "lift",
+    "step_count",
+    "ramp",
+    "handrail",
+    "hearing_loop",
+    "changing_table",
+)
 
 
 def data_path() -> Path:
@@ -121,7 +133,26 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     address = ", ".join(filter(None, [street or None, tags.get("addr:postcode"), tags.get("addr:city")])) or None
     raw_hours = clean_text(tags.get("opening_hours"))
     wheelchair = tags.get("wheelchair")
+    osm_a11y = {key: clean_text(tags.get(key)) for key in OSM_ACCESSIBILITY_KEYS if clean_text(tags.get(key))}
     notes = [WHEELCHAIR_TEXT[wheelchair]] if wheelchair in WHEELCHAIR_TEXT else []
+    if osm_a11y.get("toilets:wheelchair") == "yes":
+        notes.append("Toaleta dostępna dla wózków (wg OpenStreetMap).")
+    elif osm_a11y.get("toilets:wheelchair") == "no":
+        notes.append("Toaleta niedostępna dla wózków (wg OpenStreetMap).")
+    if (steps := osm_a11y.get("step_count")) and steps.isdigit() and int(steps) > 0:
+        notes.append(f"Schody: {steps} stopni (wg OpenStreetMap).")
+    if osm_a11y.get("ramp") == "yes":
+        notes.append("Podjazd / rampa (wg OpenStreetMap).")
+    elif osm_a11y.get("ramp") == "no":
+        notes.append("Brak podjazdu (wg OpenStreetMap).")
+    if (elev := osm_a11y.get("elevator") or osm_a11y.get("lift")) == "yes":
+        notes.append("Winda (wg OpenStreetMap).")
+    elif elev == "no":
+        notes.append("Brak windy (wg OpenStreetMap).")
+    if osm_a11y.get("hearing_loop") == "yes":
+        notes.append("Pętla indukcyjna (wg OpenStreetMap).")
+    if osm_a11y.get("changing_table") == "yes":
+        notes.append("Przewijak (wg OpenStreetMap).")
     if description := clean_text(tags.get("wheelchair:description:pl") or tags.get("wheelchair:description")):
         notes.append(description)
     fee = tags.get("fee")
@@ -139,6 +170,7 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
         hours_known=is_parseable(raw_hours),
         wheelchair=wheelchair if wheelchair in WHEELCHAIR_TEXT else None,
         accessibility_notes=" ".join(notes) or None,
+        osm_accessibility_tags=osm_a11y,
         is_free=True if fee == "no" else False if fee == "yes" else None,
         website=normalize_url(tags.get("website") or tags.get("contact:website")),
         phone=tags.get("phone") or tags.get("contact:phone"),
