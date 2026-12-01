@@ -1,84 +1,56 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { fetchHealth, type HealthResponse } from '../api'
+import { useState } from 'react'
+import { Layout } from '../components/Layout'
+import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
+import { AiChatPanel } from '../components/workspace/AiChatPanel'
+import { EventsPanel } from '../components/workspace/EventsPanel'
+import { DEMO_EVENTS } from '../data/demoEvents'
+import { loadOnboarding } from '../lib/onboarding'
 
 export function HomePage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function load() {
-      try {
-        const data = await fetchHealth()
-        if (!cancelled) {
-          setHealth(data)
-          setError(null)
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Nie udało się połączyć z API')
-          setHealth(null)
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false)
-        }
-      }
-    }
-
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
+  const [selectedId, setSelectedId] = useState<string | null>(DEMO_EVENTS[0]?.id ?? null)
+  const [mobileTab, setMobileTab] = useState<'events' | 'chat'>('events')
 
   return (
-    <main className="page">
-      <header className="header">
-        <p className="eyebrow">SmartApp · Gdańsk na dziś</p>
-        <h1>Gdańsk na dziś</h1>
-        <p className="subtitle">
-          Baza projektu — frontend połączony z FastAPI. Treści i funkcje dojdą później.
-        </p>
-        <p className="nav-links">
-          <Link to="/lab">Scraper Lab (testy ekipy)</Link>
-        </p>
-      </header>
+    <Layout fillViewport>
+      {showOnboarding && (
+        <OnboardingFlow onFinished={() => setShowOnboarding(false)} />
+      )}
 
-      <section className="status" aria-live="polite">
-        <h2>Status połączeń</h2>
-        {loading && <p>Sprawdzam API…</p>}
-        {error && (
-          <p className="error">
-            Backend niedostępny ({error}). Uruchom FastAPI na porcie 8000.
-          </p>
-        )}
-        {health && (
-          <ul>
-            <li>
-              API: <strong>{health.status}</strong> ({health.environment})
-            </li>
-            <li>
-              Supabase:{' '}
-              <strong>{health.services.supabase.ready ? 'OK' : 'oczekuje na klucz'}</strong>
-              <span> — {health.services.supabase.message}</span>
-            </li>
-            <li>
-              Groq:{' '}
-              <strong>{health.services.groq.ready ? 'OK' : 'oczekuje na klucz'}</strong>
-              <span> — {health.services.groq.message}</span>
-            </li>
-            <li>
-              ElevenLabs:{' '}
-              <strong>{health.services.elevenlabs.ready ? 'OK' : 'oczekuje na klucz'}</strong>
-              <span> — {health.services.elevenlabs.message}</span>
-            </li>
-          </ul>
-        )}
-      </section>
-    </main>
+      <main className="workspace workspace--no-map">
+        <div className="workspace__mobile-tabs" role="tablist" aria-label="Widoki">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'events'}
+            className={mobileTab === 'events' ? 'is-active' : ''}
+            onClick={() => setMobileTab('events')}
+          >
+            Wydarzenia
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'chat'}
+            className={mobileTab === 'chat' ? 'is-active' : ''}
+            onClick={() => setMobileTab('chat')}
+          >
+            Czat
+          </button>
+        </div>
+
+        <div className={`workspace__col workspace__col--events is-${mobileTab}`}>
+          <EventsPanel
+            events={DEMO_EVENTS}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        </div>
+
+        <div className={`workspace__col workspace__col--chat is-${mobileTab}`}>
+          <AiChatPanel />
+        </div>
+      </main>
+    </Layout>
   )
 }

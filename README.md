@@ -48,8 +48,10 @@ Schemat opcji: [http://127.0.0.1:8000/api/profile/schema](http://127.0.0.1:8000/
 
 W Dashboard → **SQL Editor** wklej i uruchom po kolei:
 
-1. `backend/supabase/migrations/001_user_profiles.sql`
+1. `backend/supabase/migrations/001_user_profiles.sql` *(tylko raz — jeśli typy już istnieją, pomiń)*
 2. `backend/supabase/migrations/002_events.sql`
+3. `backend/supabase/migrations/003_profiles_signup_trigger.sql` *(naprawa zapisu profilu przy rejestracji)*
+4. `backend/supabase/migrations/004_login_by_nick.sql` *(logowanie nickiem albo e-mailem)*
 
 Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
 

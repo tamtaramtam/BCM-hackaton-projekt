@@ -1,0 +1,292 @@
+import { useMemo, useState } from 'react'
+import {
+  ACCESSIBILITY_LABELS,
+  AGE_RANGE_LABELS,
+  INTEREST_LABELS,
+  TRANSPORT_LABELS,
+} from '../../types/labels'
+import {
+  emptyPreferences,
+  type AgeRange,
+  type Interest,
+  type ProfilePreferences,
+  type TransportPreference,
+  type AccessibilityNeed,
+} from '../../types/user'
+import { loadGuestProfile, saveGuestProfile } from '../../lib/profileCookie'
+import {
+  loadOnboarding,
+  saveOnboarding,
+  type OnboardingState,
+} from '../../lib/onboarding'
+import { useAuth } from '../../context/AuthContext'
+
+type Step = 'welcome' | 'age' | 'interests' | 'extras' | 'account'
+
+type OnboardingFlowProps = {
+  onFinished: () => void
+}
+
+const AGE_OPTIONS = Object.entries(AGE_RANGE_LABELS) as [AgeRange, string][]
+const INTEREST_OPTIONS = Object.entries(INTEREST_LABELS) as [Interest, string][]
+const TRANSPORT_OPTIONS = Object.entries(TRANSPORT_LABELS) as [
+  TransportPreference,
+  string,
+][]
+const ACCESS_OPTIONS = Object.entries(ACCESSIBILITY_LABELS) as [
+  AccessibilityNeed,
+  string,
+][]
+
+export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
+  const { openRegister } = useAuth()
+  const initial = useMemo(() => loadGuestProfile(), [])
+  const [step, setStep] = useState<Step>('welcome')
+  const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
+  const [error, setError] = useState<string | null>(null)
+
+  function persistOnboarding(patch: Partial<OnboardingState>) {
+    const next = { ...loadOnboarding(), ...patch }
+    saveOnboarding(next)
+  }
+
+  function persistPrefs(next: ProfilePreferences) {
+    setPrefs(next)
+    const guest = loadGuestProfile()
+    saveGuestProfile({ ...guest, preferences: next })
+  }
+
+  function finishEverything(extra?: Partial<OnboardingState>) {
+    persistOnboarding({
+      finished: true,
+      account_prompt_done: true,
+      ...extra,
+    })
+    onFinished()
+  }
+
+  function skipAll() {
+    const skipped: ProfilePreferences = {
+      ...emptyPreferences(),
+      profile_skipped: true,
+      profile_completed: false,
+    }
+    persistPrefs(skipped)
+    finishEverything({
+      survey_done: false,
+      survey_skipped: true,
+    })
+  }
+
+  function goSurvey() {
+    setError(null)
+    setStep('age')
+  }
+
+  function chooseAge(age: AgeRange) {
+    persistPrefs({ ...prefs, age_range: age, profile_skipped: false })
+    setStep('interests')
+  }
+
+  function toggleInterest(interest: Interest) {
+    const selected = prefs.interests.includes(interest)
+    let interests = selected
+      ? prefs.interests.filter((item) => item !== interest)
+      : [...prefs.interests, interest]
+
+    if (!selected && interests.length > 5) {
+      setError('Możesz wybrać maksymalnie 5 zainteresowań.')
+      return
+    }
+
+    setError(null)
+    persistPrefs({ ...prefs, interests, profile_skipped: false })
+  }
+
+  function continueFromInterests() {
+    if (prefs.interests.length < 3) {
+      setError('Wybierz od 3 do 5 zainteresowań.')
+      return
+    }
+    setError(null)
+    setStep('extras')
+  }
+
+  function finishSurvey() {
+    const completed: ProfilePreferences = {
+      ...prefs,
+      profile_skipped: false,
+      profile_completed: Boolean(prefs.age_range && prefs.interests.length >= 3),
+    }
+    persistPrefs(completed)
+    persistOnboarding({
+      survey_done: true,
+      survey_skipped: false,
+    })
+    setStep('account')
+  }
+
+  return (
+    <div className="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+      <div className="onboarding__panel">
+        {step === 'welcome' && (
+          <>
+            <p className="onboarding__eyebrow">Witamy</p>
+            <h2 id="onboarding-title">Gdańsk na dziś</h2>
+            <p className="onboarding__lead">
+              Odpowiedz na kilka prostych pytań — podpowiemy lepsze pomysły na wolny czas.
+              Ankietę i konto możesz pominąć.
+            </p>
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--primary" onClick={goSurvey}>
+                Zrób krótką ankietę
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={skipAll}>
+                Pomiń i przejdź dalej
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'age' && (
+          <>
+            <p className="onboarding__step">Pytanie 1 z 3</p>
+            <h2 id="onboarding-title">Jaki jest Twój przedział wiekowy?</h2>
+            <p className="onboarding__lead">Wybierz jedną odpowiedź.</p>
+            <div className="choice-grid" role="group" aria-label="Przedział wiekowy">
+              {AGE_OPTIONS.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`choice ${prefs.age_range === value ? 'is-active' : ''}`}
+                  onClick={() => chooseAge(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--ghost" onClick={skipAll}>
+                Pomiń ankietę
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'interests' && (
+          <>
+            <p className="onboarding__step">Pytanie 2 z 3</p>
+            <h2 id="onboarding-title">Co lubisz robić?</h2>
+            <p className="onboarding__lead">Wybierz od 3 do 5 rzeczy.</p>
+            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
+              {INTEREST_OPTIONS.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`choice ${prefs.interests.includes(value) ? 'is-active' : ''}`}
+                  onClick={() => toggleInterest(value)}
+                  aria-pressed={prefs.interests.includes(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {error && <p className="form-error">{error}</p>}
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--primary" onClick={continueFromInterests}>
+                Dalej
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={skipAll}>
+                Pomiń ankietę
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'extras' && (
+          <>
+            <p className="onboarding__step">Pytanie 3 z 3</p>
+            <h2 id="onboarding-title">Jak zwykle się przemieszczasz?</h2>
+            <p className="onboarding__lead">To pytanie jest opcjonalne.</p>
+            <div className="choice-grid" role="group" aria-label="Transport">
+              {TRANSPORT_OPTIONS.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`choice ${prefs.preferred_transport === value ? 'is-active' : ''}`}
+                  onClick={() =>
+                    persistPrefs({ ...prefs, preferred_transport: value, profile_skipped: false })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <h3 className="onboarding__sub">Ułatwienia (opcjonalnie)</h3>
+            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ułatwienia">
+              {ACCESS_OPTIONS.map(([value, label]) => {
+                const active = prefs.accessibility_needs.includes(value)
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`choice ${active ? 'is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => {
+                      const accessibility_needs = active
+                        ? prefs.accessibility_needs.filter((item) => item !== value)
+                        : [...prefs.accessibility_needs, value]
+                      persistPrefs({ ...prefs, accessibility_needs, profile_skipped: false })
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--primary" onClick={finishSurvey}>
+                Zakończ ankietę
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={finishSurvey}>
+                Pomiń to pytanie
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'account' && (
+          <>
+            <p className="onboarding__eyebrow">Opcjonalnie</p>
+            <h2 id="onboarding-title">Chcesz założyć konto?</h2>
+            <p className="onboarding__lead">
+              Konto przyda się, jeśli chcesz zapisać ulubione pomysły na innych urządzeniach.
+              Nie musisz go zakładać — wszystko działa też bez logowania.
+            </p>
+            <div className="onboarding__actions">
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => {
+                  finishEverything({ account_prompt_done: true })
+                  openRegister()
+                }}
+              >
+                Utwórz konto
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => finishEverything({ account_prompt_done: true })}
+              >
+                Kontynuuj bez konta
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

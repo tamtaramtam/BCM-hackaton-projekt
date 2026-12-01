@@ -1,0 +1,213 @@
+import { useState, type FormEvent } from 'react'
+import { useAuth } from '../../context/AuthContext'
+
+const emptyRegister = {
+  nick: '',
+  email: '',
+  password: '',
+  first_name: '',
+  last_name: '',
+  phone: '',
+  residence: '',
+}
+
+export function AuthModal() {
+  const { modal, closeModal, login, register, configured } = useAuth()
+  const [loginForm, setLoginForm] = useState({ identifier: '', password: '' })
+  const [registerForm, setRegisterForm] = useState(emptyRegister)
+  const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  if (!modal) return null
+
+  const title = modal === 'login' ? 'Zaloguj się' : 'Utwórz konto'
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setInfo(null)
+    setBusy(true)
+
+    try {
+      if (!configured) {
+        throw new Error('Brak konfiguracji Supabase w frontend/.env')
+      }
+
+      if (modal === 'login') {
+        await login(loginForm.identifier.trim(), loginForm.password)
+        closeModal()
+      } else {
+        if (registerForm.nick.trim().length < 2) {
+          throw new Error('Nick musi mieć co najmniej 2 znaki.')
+        }
+        if (registerForm.password.length < 8) {
+          throw new Error('Hasło musi mieć co najmniej 8 znaków.')
+        }
+
+        await register({
+          nick: registerForm.nick.trim(),
+          email: registerForm.email.trim(),
+          password: registerForm.password,
+          first_name: registerForm.first_name.trim() || null,
+          last_name: registerForm.last_name.trim() || null,
+          phone: registerForm.phone.trim() || null,
+          residence: registerForm.residence.trim() || null,
+        })
+        setInfo('Konto utworzone. Jeśli wymagane jest potwierdzenie e-mail — sprawdź skrzynkę.')
+        setRegisterForm(emptyRegister)
+        // Jeśli sesja jest od razu aktywna, zamykamy
+        closeModal()
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Nie udało się wykonać operacji.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div
+      className="auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeModal()
+      }}
+    >
+      <div className="auth-modal__panel">
+        <div className="auth-modal__head">
+          <h2 id="auth-modal-title">{title}</h2>
+          <button type="button" className="auth-modal__close" onClick={closeModal} aria-label="Zamknij">
+            ×
+          </button>
+        </div>
+
+        {!configured && (
+          <p className="form-error">
+            Uzupełnij VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY w frontend/.env
+          </p>
+        )}
+
+        <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
+          {modal === 'register' && (
+            <>
+              <label className="field">
+                <span>Nick *</span>
+                <input
+                  required
+                  value={registerForm.nick}
+                  onChange={(e) => setRegisterForm({ ...registerForm, nick: e.target.value })}
+                  autoComplete="username"
+                />
+              </label>
+              <label className="field">
+                <span>E-mail *</span>
+                <input
+                  required
+                  type="email"
+                  value={registerForm.email}
+                  onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                  autoComplete="email"
+                />
+              </label>
+              <label className="field">
+                <span>Hasło * (min. 8 znaków)</span>
+                <input
+                  required
+                  type="password"
+                  minLength={8}
+                  value={registerForm.password}
+                  onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                  autoComplete="new-password"
+                />
+              </label>
+
+              <p className="auth-form__optional">Dane opcjonalne</p>
+              <div className="auth-form__grid">
+                <label className="field">
+                  <span>Imię</span>
+                  <input
+                    value={registerForm.first_name}
+                    onChange={(e) =>
+                      setRegisterForm({ ...registerForm, first_name: e.target.value })
+                    }
+                    autoComplete="given-name"
+                  />
+                </label>
+                <label className="field">
+                  <span>Nazwisko</span>
+                  <input
+                    value={registerForm.last_name}
+                    onChange={(e) =>
+                      setRegisterForm({ ...registerForm, last_name: e.target.value })
+                    }
+                    autoComplete="family-name"
+                  />
+                </label>
+                <label className="field">
+                  <span>Telefon</span>
+                  <input
+                    value={registerForm.phone}
+                    onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
+                    autoComplete="tel"
+                  />
+                </label>
+                <label className="field">
+                  <span>Miejsce zamieszkania</span>
+                  <input
+                    value={registerForm.residence}
+                    onChange={(e) =>
+                      setRegisterForm({ ...registerForm, residence: e.target.value })
+                    }
+                    placeholder="np. Zaspa, Wrzeszcz"
+                    autoComplete="address-level2"
+                  />
+                </label>
+              </div>
+            </>
+          )}
+
+          {modal === 'login' && (
+            <>
+              <label className="field">
+                <span>Nick albo e-mail</span>
+                <input
+                  required
+                  type="text"
+                  value={loginForm.identifier}
+                  onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
+                  autoComplete="username"
+                  placeholder="np. ania123 albo ania@email.com"
+                />
+              </label>
+              <label className="field">
+                <span>Hasło</span>
+                <input
+                  required
+                  type="password"
+                  value={loginForm.password}
+                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                  autoComplete="current-password"
+                />
+              </label>
+            </>
+          )}
+
+          {error && <p className="form-error">{error}</p>}
+          {info && <p className="form-info">{info}</p>}
+
+          <div className="auth-form__actions">
+            <button type="submit" className="btn btn--primary" disabled={busy}>
+              {busy ? 'Proszę czekać…' : modal === 'login' ? 'Zaloguj' : 'Utwórz konto'}
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={closeModal}>
+              Anuluj
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
