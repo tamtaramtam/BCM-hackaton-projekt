@@ -81,7 +81,7 @@ def test_roundtrip_keeps_source_facts():
     salon = next(e for t, e in events.items() if t.startswith("263. Krakowski Salon"))
     assert salon.accessibility_notes.startswith("Udogodnienia: pętla indukcyjna")
     assert str(salon.start_time) == "11:00:00" and salon.price.is_free is True
-    assert salon.location.address is None
+    assert salon.location.address == "ul. Korzenna 33/35, 80-851 Gdańsk"
 
 
 def test_single_day(client):
@@ -105,6 +105,25 @@ def test_range_has_matching_dates(client):
     assert tworzymy["matching_dates"] == ["2026-12-01", "2026-12-08", "2026-12-15"]
     starts = [e["matching_dates"][0] for e in data["events"]]
     assert starts == sorted(starts)
+
+
+def test_returns_all_events_by_default_and_pages_on_request(client):
+    params = {"date": "2026-12-01", "date_to": "2026-12-31"}
+    data = client.get("/api/events", params=params).json()
+    assert data["count"] == data["total"] and data["limit"] is None
+    page = client.get("/api/events", params={**params, "limit": 2, "offset": 1}).json()
+    # id w FakeRepository są losowane przy każdym zapytaniu — porównujemy tytuły
+    assert page["count"] == 2 and [e["title"] for e in page["events"]] == [e["title"] for e in data["events"][1:3]]
+
+
+def test_ongoing_events_get_date_label(client):
+    data = client.get("/api/events", params={"date": "2026-12-11"}).json()
+    festival = next(e for e in data["events"] if e["title"] == "Actus Humanus Nativitas 2026")  # 9–13.12
+    assert festival["ongoing"] is True and festival["next_date"] == "2026-12-11"
+    assert festival["date_label"] == "trwa do 13.12.2026"
+    single = client.get("/api/events", params={"date": "2026-12-05"}).json()["events"]
+    warsztaty = next(e for e in single if e["title"] == "Warsztaty mikołajkowe")
+    assert warsztaty["ongoing"] is False and warsztaty["date_label"] == "05.12.2026"
 
 
 def test_time_window_keeps_unknown_time_unless_strict(client):

@@ -43,8 +43,8 @@ from app.scrapers.event_scraper import EventScraper, ScrapedEvent
 
 LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
 SOURCE_NAME = "Trójmiasto.pl"
-DEFAULT_PAGES = 5
-MAX_PAGES = 15
+DEFAULT_PAGES = 40  # do końca listy (ok. 19 stron, 380 imprez)
+MAX_PAGES = 60
 # Pola JSON-LD, które są utworem portalu (nie faktem) — nie zapisujemy ich nawet w ``raw``.
 COPYRIGHTED_KEYS = ("description", "image", "performer")
 
@@ -250,7 +250,7 @@ class TrojmiastoScraper(EventScraper):
     source_name = SOURCE_NAME
     description = (
         "Imprezy z trojmiasto.pl (tylko Gdańsk). Zapisujemy tylko fakty + link (bez opisów i zdjęć "
-        "— regulamin sprawdzony). Params: pages (domyślnie 5), limit, save, admin_token."
+        "— regulamin sprawdzony). Params: pages (domyślnie cała lista), limit, save, admin_token."
     )
 
     async def fetch_events(
@@ -258,19 +258,21 @@ class TrojmiastoScraper(EventScraper):
     ) -> list[ScrapedEvent]:
         pages = max(1, min(int(params.get("pages", DEFAULT_PAGES)), MAX_PAGES))
         events: list[ScrapedEvent] = []
-        seen = 0
+        seen_urls: set[str] = set()
+        fetched = 0
         for page in range(1, pages + 1):
             query = {"strona": page} if page > 1 else None
             response = await client.get(LISTING_URL, params=query)
-            nodes = extract_jsonld_events(response.text)
-            seen += len(nodes)
+            nodes = [n for n in extract_jsonld_events(response.text) if n.get("url") not in seen_urls]
             if not nodes:
-                break
+                break  # za ostatnią stroną serwis powtarza ostatnią — koniec listy
+            fetched = page
+            seen_urls.update(n.get("url") for n in nodes)
             items = parse_listing_items(response.text)
             for node in nodes:
                 number = imp_id(node.get("url"))
                 info = items.get(number) if number else None
                 if event := map_trojmiasto_event(node, info):
                     events.append(event)
-        logs.append(f"Trójmiasto: stron {pages}, wydarzeń JSON-LD {seen}, w Gdańsku {len(events)}")
+        logs.append(f"Trójmiasto: stron {fetched}, wydarzeń JSON-LD {len(seen_urls)}, w Gdańsku {len(events)}")
         return events
