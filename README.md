@@ -50,6 +50,7 @@ W Dashboard → **SQL Editor** wklej i uruchom po kolei:
 
 1. `backend/supabase/migrations/001_user_profiles.sql`
 2. `backend/supabase/migrations/002_events.sql`
+3. `backend/supabase/migrations/003_scraper.sql` (kolumny pod scrapery + log `scrape_runs`)
 
 Schema eventów: [http://127.0.0.1:8000/api/events/schema](http://127.0.0.1:8000/api/events/schema)
 
@@ -65,7 +66,25 @@ Dostępne scrapery na start:
 - `http_preview` — podgląd dowolnego URL (status, tytuł, linki, wycinek)
 - `team_sandbox` — plik do edycji przez ekipę: `backend/app/scrapers/team_sandbox.py`
 
-Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`.
+Scrapery prawdziwych źródeł (zapis do tabeli `events`):
+- `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych
+- `gak` — Gdański Archipelag Kultury (`gak.gda.pl/kalendarz-wydarzen`), listing + strony szczegółów (godzina, wstęp, adres, **dostępność**)
+- `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; **zapis wyłączony** do czasu sprawdzenia regulaminu serwisu
+
+Parametry w Labie (pole JSON): `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
+
+Z linii poleceń (to samo uruchamia GitHub Actions co 6 h — `.github/workflows/scrape.yml`):
+
+```powershell
+cd backend
+python -m app.scrapers.cli --source gbt            # podgląd, bez zapisu
+python -m app.scrapers.cli --source all --save     # wszystkie źródła -> Supabase
+python -m pytest                                   # testy parserów (offline, na fixture'ach)
+```
+
+Zasada: scraper zapisuje tylko to, co jest w źródle. Brak godziny/ceny/adresu = `NULL` → UI pokazuje „brak danych”. Surowy rekord ze źródła trafia do kolumny `raw`.
+
+Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`. Dla źródła wydarzeń dziedziczcie po `EventScraper` (`event_scraper.py`) i zwracajcie `ScrapedEvent` — zapis, deduplikacja i statystyki braków działają wtedy same.
 
 ## Wymagania
 

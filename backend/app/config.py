@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
 
+    # Wymagany do zapisu scraperów do bazy (params.admin_token), gdy ustawiony.
+    admin_token: str = ""
+
     groq_api_key: str = ""
     elevenlabs_api_key: str = ""
 
