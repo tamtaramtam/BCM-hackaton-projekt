@@ -153,22 +153,33 @@ def raw_path() -> Path:
     return data_path().with_name("overpass_raw.json")
 
 
-def fetch_overpass(rounds: int = 3) -> dict[str, Any]:
-    """Odpowiedź Overpass; serwery bywają przeciążone (504), więc kilka rund z przerwą."""
+def fetch_overpass(rounds: int = 5) -> dict[str, Any]:
+    """Odpowiedź Overpass; publiczne serwery bywają przeciążone (429/504), więc kilka rund z przerwą.
+
+    Jedno zapytanie trwa zwykle ok. 1 min — cały przebieg w najgorszym razie kilkanaście minut.
+    """
     last_error: Exception | None = None
     with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=180) as client:
-        for attempt in range(rounds):
+        for attempt in range(1, rounds + 1):
             for server in OVERPASS_SERVERS:
+                print(f"[{attempt}/{rounds}] {server} … (zapytanie trwa zwykle ok. 1 min)", flush=True)
+                started = time.monotonic()
                 try:
                     response = client.post(server, data={"data": QUERY})
                     response.raise_for_status()
-                    print(f"Overpass: {server}")
+                    print(f"  OK po {time.monotonic() - started:.0f} s")
                     return response.json()
-                except Exception as exc:  # noqa: BLE001 - próbujemy następnego serwera
-                    print(f"  {server}: {exc.__class__.__name__}", file=sys.stderr)
+                except httpx.HTTPStatusError as exc:
+                    reason = {429: "za dużo zapytań", 504: "serwer przeciążony"}.get(exc.response.status_code, "")
+                    print(f"  HTTP {exc.response.status_code} {reason}", file=sys.stderr, flush=True)
                     last_error = exc
-            if attempt < rounds - 1:
-                time.sleep(20 * (attempt + 1))
+                except Exception as exc:  # noqa: BLE001 - próbujemy następnego serwera
+                    print(f"  {exc.__class__.__name__} po {time.monotonic() - started:.0f} s", file=sys.stderr, flush=True)
+                    last_error = exc
+            if attempt < rounds:
+                pause = 30 * attempt
+                print(f"Wszystkie serwery zajęte — ponawiam za {pause} s", flush=True)
+                time.sleep(pause)
     raise RuntimeError(f"Żaden serwer Overpass nie odpowiedział: {last_error}")
 
 
