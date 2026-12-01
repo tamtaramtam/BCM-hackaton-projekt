@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (resolveError) {
       throw new Error(
-        `Nie udało się rozpoznać loginu: ${resolveError.message}. Uruchom migrację 004_login_by_nick.sql.`,
+        `Nie udało się rozpoznać loginu: ${resolveError.message}. Uruchom migrację 006_login_by_nick.sql.`,
       )
     }
 
