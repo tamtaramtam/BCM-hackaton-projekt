@@ -14,6 +14,7 @@ from app.scrapers.common import (
     parse_price_text,
     parse_short_date,
     parse_times,
+    recurring_weekdays,
     split_iso_datetime,
     time_after_godz,
     times_after_godz,
@@ -62,6 +63,16 @@ def test_parse_price_never_invents():
     assert (partly_free["amount_min"], partly_free["amount_max"], partly_free["is_free"]) == (0, 15, None)
     assert parse_price_text("zapisy przez formularz") == {"note": "zapisy przez formularz"}
     assert parse_price_text(None) == {"note": None}
+
+
+def test_recurring_weekdays_only_explicit():
+    assert recurring_weekdays("środy 15:30") == [2]
+    assert recurring_weekdays("wtorki i czwartki 17:00") == [1, 3]
+    assert recurring_weekdays(None, "każdy poniedziałek od 28 września 2026, godz. 17:00") == [0]
+    assert recurring_weekdays("18:00-20:00", "Treningi w każdą środę do 16 grudnia") == [2]
+    assert recurring_weekdays("18:00", "od 4 września do 4 grudnia 2026, wybrane piątki") == []
+    assert recurring_weekdays("17:00", "w każdy pierwszy wtorek miesiąca") == []
+    assert recurring_weekdays("wernisaż 18:00") == []
 
 
 def test_infer_years_from_listing_month():

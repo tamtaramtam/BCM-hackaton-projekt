@@ -5,7 +5,7 @@ Wydarzenia przechodzą pełną drogę: parser -> wiersz do bazy (event_to_row) -
 
 import json
 import uuid
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 
 import pytest
@@ -147,6 +147,40 @@ def test_city_default_and_validation(client):
     assert {e["location"]["city"] for e in data["events"]} == {"Gdańsk"}
     assert client.get("/api/events", params={"date": "2026-12-10", "date_to": "2026-12-01"}).status_code == 422
     assert client.get("/api/events", params={"date": "2026-12-01", "date_to": "2027-03-01"}).status_code == 422
+
+
+def _cycle(**kwargs):
+    from app.models.event import Event
+
+    base = dict(
+        id=str(uuid.uuid4()), title="Cykl", source_name="GAK", source_url="https://gak.gda.pl/x/",
+        start_date=date(2026, 1, 28), end_date=date(2026, 12, 31),
+    )
+    return Event(**{**base, **kwargs})
+
+
+def test_weekly_cycle_only_on_its_weekday():
+    from app.models.event import OpeningHoursEntry
+    from app.services.event_query import EventFilters, matches, schedule_precision
+
+    wednesdays = _cycle(opening_hours=[OpeningHoursEntry(weekday=2, opens_at="15:30")])
+    assert schedule_precision(wednesdays) == "weekly"
+    week = EventFilters(date_from=date(2026, 11, 30), date_to=date(2026, 12, 6))
+    assert matches(wednesdays, week) == [date(2026, 12, 2)]
+    assert matches(wednesdays, EventFilters(date_from=date(2026, 12, 1), date_to=date(2026, 12, 1))) is None
+    evening = EventFilters(date_from=date(2026, 12, 2), date_to=date(2026, 12, 2), time_from=time(18))
+    assert matches(wednesdays, evening) is None  # 15:30 nie mieści się w oknie
+
+
+def test_range_without_weekdays_is_marked_and_dropped_when_strict():
+    from app.models.event import OpeningHoursEntry
+    from app.services.event_query import EventFilters, matches, schedule_precision
+
+    exhibition = _cycle(opening_hours=[OpeningHoursEntry(on_date=date(2026, 1, 28), opens_at="18:00", note="wernisaż")])
+    assert schedule_precision(exhibition) == "range"
+    day = dict(date_from=date(2026, 12, 1), date_to=date(2026, 12, 1))
+    assert matches(exhibition, EventFilters(**day)) == [date(2026, 12, 1)]  # wernisaż nie zawęża zakresu
+    assert matches(exhibition, EventFilters(**day, strict=True)) is None
 
 
 def test_local_file_repository_uses_latest_file_per_source(tmp_path):

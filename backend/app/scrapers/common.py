@@ -101,6 +101,36 @@ def parse_short_date(text: str | None) -> date | None:
         return None
 
 
+_WEEKDAY_SINGULAR = {
+    "poniedziałek": 0, "wtorek": 1, "środę": 2, "środa": 2, "czwartek": 3,
+    "piątek": 4, "sobotę": 5, "sobota": 5, "niedzielę": 6, "niedziela": 6,
+}
+_WEEKDAY_PLURAL = {
+    "poniedziałki": 0, "wtorki": 1, "środy": 2, "czwartki": 3, "piątki": 4, "soboty": 5, "niedziele": 6,
+}
+
+
+def recurring_weekdays(hours_text: str | None, *texts: str | None) -> list[int]:
+    """Dni tygodnia cyklu (0 = poniedziałek) — tylko z jawnego zapisu w źródle.
+
+    - pole godziny zaczynające się od dni: "środy 15:30", "wtorki i czwartki 17:00"
+    - tekst: "każdy poniedziałek", "w każdą środę"
+    Nie łapie "wybrane piątki" ani "każdy pierwszy wtorek miesiąca" (to nie co tydzień).
+    """
+    found: set[int] = set()
+    if hours_text:
+        lead = re.match(r"^\s*([^\d]+?)\s*\d", hours_text)
+        if lead:
+            for word in re.findall(r"\w+", lead.group(1).lower()):
+                if word in _WEEKDAY_PLURAL:
+                    found.add(_WEEKDAY_PLURAL[word])
+    pattern = re.compile(r"\bkażd[yąa]\s+(" + "|".join(_WEEKDAY_SINGULAR) + r")\b", re.I)
+    for text in texts:
+        for match in pattern.finditer(text or ""):
+            found.add(_WEEKDAY_SINGULAR[match.group(1).lower()])
+    return sorted(found)
+
+
 def parse_short_dates(text: str | None) -> list[date]:
     """Wszystkie daty 'dd.mm.yyyy' z tekstu, np. '04.12.2026 - 24.01.2027' -> [2026-12-04, 2027-01-24]."""
     if not text:

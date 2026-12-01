@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.models.event import AudienceTag, EventType
 from app.models.event_labels import AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS
 from app.scrapers.common import WARSAW
-from app.services.event_query import EventFilters, EventRepository, search_events
+from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -77,7 +77,11 @@ def list_events(
         "limit": limit,
         "offset": offset,
         "events": [
-            {**event.model_dump(mode="json"), "matching_dates": [d.isoformat() for d in days]}
+            {
+                **event.model_dump(mode="json"),
+                "matching_dates": [d.isoformat() for d in days],
+                "schedule_precision": schedule_precision(event),
+            }
             for event, days in page
         ],
     }

@@ -30,6 +30,7 @@ from app.scrapers.common import (
     parse_price_text,
     parse_short_date,
     parse_times,
+    recurring_weekdays,
 )
 from app.scrapers.event_scraper import EventScraper, ScrapedEvent
 
@@ -204,8 +205,6 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
     if end_date and start_date and end_date < start_date:
         end_date = None
 
-    # Długie cykle (np. marzec–grudzień) nie mają jednej godziny "na dziś" — godzina zostaje,
-    # bo źródło podaje ją jako godzinę zajęć, ale nie wymyślamy dni tygodnia.
     gdzie = _labeled_line(content, "Gdzie")
     address = fields.get("adres")
     venue = clean_text(gdzie.split(",")[0]) if gdzie else None
@@ -218,6 +217,23 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
     paragraphs = [clean_text(p.get_text(" ")) for p in content.find_all("p")]
     body = [p for p in paragraphs if p and not re.match(r"^(Kiedy|Gdzie|Dla kogo|Wstęp|Bilety)\s*:", p)]
     description = " ".join(body)[:2000] if body else card.get("short")
+    kiedy = _labeled_line(content, "Kiedy")
+
+    if start_time is None and kiedy:
+        # pole "godzina" bywa puste, a godzina jest w "Kiedy: ... godz. 17:00"
+        start_time, end_time = parse_times(kiedy[kiedy.find("godz"):]) if "godz" in kiedy else (None, None)
+
+    if end_date:
+        godzina = fields.get("godzina") or ""
+        if "wernisaż" in godzina.lower():
+            # "wernisaż 18:00" to godzina otwarcia wystawy (jeden dzień), nie godziny codzienne
+            if start_time:
+                opening_hours.append(OpeningHoursEntry(on_date=start_date, opens_at=start_time, note="wernisaż"))
+            start_time = end_time = None
+        # Cykl w zakresie dat: dni tygodnia tylko z jawnego zapisu w źródle
+        # ("środy 15:30", "każdy poniedziałek", "w każdą środę"). Bez tego -> sam zakres.
+        for weekday in recurring_weekdays(godzina, kiedy, description):
+            opening_hours.append(OpeningHoursEntry(weekday=weekday, opens_at=start_time, closes_at=end_time))
 
     return ScrapedEvent(
         title=title[:300],
@@ -244,7 +260,7 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         raw={
             "card": {**card, "dates": [d.isoformat() for d in card_dates] if card_dates else None},
             "details": fields,
-            "kiedy": _labeled_line(content, "Kiedy"),
+            "kiedy": kiedy,
             "gdzie": gdzie,
             "dla_kogo": audience_text,
         },

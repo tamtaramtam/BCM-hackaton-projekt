@@ -71,7 +71,9 @@ Czyta tabelę `events` kluczem anon (`SUPABASE_URL` + `SUPABASE_ANON_KEY`; bez n
 | `strict` | `true` | odrzuć wydarzenia z **brakiem danych** w filtrowanym polu (domyślnie zostają i UI pokazuje „brak danych”) |
 | `limit`, `offset` | `50`, `0` | stronicowanie |
 
-Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się odbywa. Przykład: `/api/events?date=2026-12-06&time_from=12:00&time_to=20:00&max_price=50`.
+Każde wydarzenie ma dodatkowo `matching_dates` — dni z zakresu, w które się odbywa — oraz `schedule_precision`: `exact` (konkretny dzień / lista dni), `weekly` (cykl w jawnie podane dni tygodnia, np. „środy 15:30”) albo `range` (źródło podaje tylko zakres dat, np. wystawa — UI powinno dopisać „sprawdź dni w źródle”; `strict=true` je pomija).
+
+Do testów bez bazy: `EVENTS_DATA_SOURCE=local` w `backend/.env` — endpoint czyta wtedy najnowsze pliki z `backend/scrape_output/` (tworzy je `python -m app.scrapers.preview`). Przykład: `/api/events?date=2026-12-06&time_from=12:00&time_to=20:00&max_price=50`.
 
 ## Scraper Lab (testy ekipy)
 

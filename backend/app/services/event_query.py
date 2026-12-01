@@ -11,7 +11,7 @@ dzięki czemu logika jest prosta i testowalna bez bazy.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, time
+from datetime import date, time, timedelta
 from typing import Any, Protocol
 
 from app.models.event import AudienceTag, Event, EventType
@@ -38,22 +38,57 @@ class EventRepository(Protocol):
     def list_active(self) -> list[Event]: ...
 
 
+def _weekdays(event: Event) -> set[int]:
+    return {o.weekday for o in event.opening_hours if o.weekday is not None}
+
+
+def schedule_precision(event: Event) -> str:
+    """Jak dokładnie źródło podaje termin.
+
+    - ``exact``  — konkretny dzień albo lista dni,
+    - ``weekly`` — zakres dat + jawne dni tygodnia ("środy 15:30"),
+    - ``range``  — tylko zakres dat (np. wystawa, cykl bez podanych dni) — sprawdź w źródle.
+    """
+    if event.end_date and event.start_date and event.end_date > event.start_date:
+        return "weekly" if _weekdays(event) else "range"
+    return "exact"
+
+
 def matching_dates(event: Event, date_from: date, date_to: date) -> list[date]:
     """Dni z zakresu [date_from, date_to], w które wydarzenie się odbywa (wg źródła)."""
-    occurrences = [o.on_date for o in event.opening_hours if o.on_date]
-    if occurrences:
-        return sorted({d for d in occurrences if date_from <= d <= date_to})
     if event.start_date is None:
         return []  # brak terminu w źródle — nie wiemy, czy to "dziś"
     end = event.end_date or event.start_date
-    if event.start_date > date_to or end < date_from:
+    precision = schedule_precision(event)
+
+    if precision == "exact":
+        occurrences = [o.on_date for o in event.opening_hours if o.on_date]
+        if occurrences:
+            return sorted({d for d in occurrences if date_from <= d <= date_to})
+
+    first, last = max(event.start_date, date_from), min(end, date_to)
+    if first > last:
         return []
-    return [max(event.start_date, date_from)]
+    if precision == "weekly":
+        weekdays = _weekdays(event)
+        days = []
+        day = first
+        while day <= last:
+            if day.weekday() in weekdays:
+                days.append(day)
+            day += timedelta(days=1)
+        return days
+    return [first]
 
 
 def _event_times(event: Event, days: list[date]) -> list[tuple[time | None, time | None]]:
     """Przedziały godzin (start, koniec) w pasujących dniach."""
-    on_days = [(o.opens_at, o.closes_at) for o in event.opening_hours if o.on_date in days and o.opens_at]
+    day_weekdays = {d.weekday() for d in days}
+    on_days = [
+        (o.opens_at, o.closes_at)
+        for o in event.opening_hours
+        if o.opens_at and o.note is None and (o.on_date in days or o.weekday in day_weekdays)
+    ]
     if on_days:
         return on_days
     return [(event.start_time, event.end_time)]
@@ -112,6 +147,8 @@ def matches(event: Event, f: EventFilters) -> list[date] | None:
     days = matching_dates(event, f.date_from, f.date_to)
     if not days:
         return None
+    if f.strict and schedule_precision(event) == "range":
+        return None  # źródło podaje tylko zakres dat — nie wiemy, czy akurat w ten dzień
     if f.city and (event.location.city or "").casefold() != f.city.casefold():
         return None
     if f.sources and event.source_name not in f.sources:
