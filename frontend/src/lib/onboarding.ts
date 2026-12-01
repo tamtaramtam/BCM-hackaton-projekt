@@ -47,3 +47,10 @@ export function saveOnboarding(state: OnboardingState): void {
     'SameSite=Lax',
   ].join('; ')
 }
+
+/** Reset cookie onboardingu — do ponownego testu ankiety. */
+export function resetOnboarding(): OnboardingState {
+  const next = defaultOnboarding()
+  saveOnboarding(next)
+  return next
+}

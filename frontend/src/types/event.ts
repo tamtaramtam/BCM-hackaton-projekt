@@ -131,8 +131,16 @@ export type Event = {
   source_name: string
   source_url: string
   category?: string | null
+  ticket_url?: string | null
+  registration_url?: string | null
+  all_day?: boolean
+  is_online?: boolean | null
   indoor?: boolean | null
   accessibility_notes?: string | null
   created_at?: string | null
   updated_at?: string | null
+  /** Dni z zapytania API, w które wydarzenie faktycznie pasuje. */
+  matching_dates?: string[]
+  /** exact | weekly | range — z GET /api/events */
+  schedule_precision?: 'exact' | 'weekly' | 'range' | string
 }

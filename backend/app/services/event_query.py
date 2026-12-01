@@ -170,12 +170,22 @@ def matches(event: Event, f: EventFilters) -> list[date] | None:
     return days
 
 
-def search_events(events: list[Event], f: EventFilters) -> list[tuple[Event, list[date]]]:
+def search_events(
+    events: list[Event],
+    f: EventFilters,
+    *,
+    sort: str = "date_asc",
+) -> list[tuple[Event, list[date]]]:
     found = [(e, days) for e in events if (days := matches(e, f)) is not None]
+    descending = sort == "date_desc"
 
     def sort_key(item: tuple[Event, list[date]]) -> tuple[Any, ...]:
         event, days = item
         start = _event_times(event, days)[0][0]
-        return (days[0], start is None, start or time(0, 0), event.title.lower())
+        day_key = days[0].toordinal()
+        if descending:
+            day_key = -day_key
+        # W obrębie dnia: najpierw z godziną (rosnąco), potem bez godziny, potem tytuł.
+        return (day_key, start is None, start or time(0, 0), event.title.lower())
 
     return sorted(found, key=sort_key)

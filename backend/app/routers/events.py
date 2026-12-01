@@ -22,6 +22,7 @@ def _repository() -> EventRepository:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
+@router.get("/")
 @router.get("")
 def list_events(
     repo: Annotated[EventRepository, Depends(_repository)],
@@ -38,6 +39,10 @@ def list_events(
     q: Annotated[str | None, Query(description="Szukaj w tytule, opisie, miejscu, tagach")] = None,
     accessible: Annotated[bool, Query(description="Tylko z informacją o dostępności w źródle")] = False,
     strict: Annotated[bool, Query(description="Odrzuć wydarzenia z brakiem danych w filtrowanym polu")] = False,
+    sort: Annotated[
+        str,
+        Query(description="Sortowanie: date_asc (domyślnie) albo date_desc"),
+    ] = "date_asc",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, object]:
@@ -51,6 +56,8 @@ def list_events(
         raise HTTPException(status_code=422, detail="date_to nie może być wcześniej niż date")
     if (end - day) > timedelta(days=MAX_RANGE_DAYS):
         raise HTTPException(status_code=422, detail=f"Zakres maks. {MAX_RANGE_DAYS} dni")
+    if sort not in {"date_asc", "date_desc"}:
+        raise HTTPException(status_code=422, detail="sort musi być date_asc albo date_desc")
 
     filters = EventFilters(
         date_from=day,
@@ -67,7 +74,7 @@ def list_events(
         accessible_only=accessible,
         strict=strict,
     )
-    found = search_events(repo.list_active(), filters)
+    found = search_events(repo.list_active(), filters, sort=sort)
     page = found[offset : offset + limit]
     return {
         "date": day.isoformat(),
@@ -76,6 +83,7 @@ def list_events(
         "count": len(page),
         "limit": limit,
         "offset": offset,
+        "sort": sort,
         "events": [
             {
                 **event.model_dump(mode="json"),
@@ -109,6 +117,10 @@ def events_schema() -> dict[str, object]:
             "app_rating",
             "source_name",
             "source_url",
+            "ticket_url",
+            "registration_url",
+            "all_day",
+            "is_online",
         ],
         "rules": {
             "no_invented_data": True,

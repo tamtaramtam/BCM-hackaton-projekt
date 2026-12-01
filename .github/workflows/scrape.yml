@@ -2,11 +2,11 @@ name: Scrape events
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # co 6 godzin (UTC)
+    - cron: "0 * * * *" # każda pełna godzina (UTC)
   workflow_dispatch:
     inputs:
       source:
-        description: "Źródło (all / gbt / gak / trojmiasto)"
+        description: "Źródło (all / gbt / gak / nck / trojmiasto)"
         default: "all"
         required: false
 

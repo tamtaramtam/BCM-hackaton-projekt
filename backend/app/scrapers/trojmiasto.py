@@ -188,15 +188,26 @@ def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = Non
 
     offers = node.get("offers")
     price_kwargs: dict[str, Any] = {}
+    ticket_url = None
     if info and info.get("price_text"):
         price_kwargs = parse_price_text(info["price_text"])
     elif isinstance(offers, dict) and isinstance(offers.get("price"), (int, float)) and offers["price"] > 0:
         price_kwargs = {"amount_min": float(offers["price"]), "is_free": False, "note": "cena z oferty biletowej"}
+    if isinstance(offers, dict):
+        ticket_url = clean_text(offers.get("url"))
 
     event_type, genres, tags = _classify(info)
     number = imp_id(url)
     organizer = node.get("organizer")
     times = times_after_godz(name)
+    attendance = str(node.get("eventAttendanceMode") or "")
+    is_online = (
+        True
+        if "OnlineEventAttendanceMode" in attendance
+        else False
+        if "OfflineEventAttendanceMode" in attendance
+        else None
+    )
     # Kilka godzin tego samego dnia (np. "godz. 17:00, 20:00") -> osobne terminy
     opening_hours = (
         [OpeningHoursEntry(on_date=start_date, opens_at=t) for t in times]
@@ -224,6 +235,8 @@ def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = Non
         source_url=url,
         external_id=f"imp{number}" if number else url,
         category=info.get("category") if info else None,
+        ticket_url=ticket_url,
+        is_online=is_online,
         raw={
             **{k: v for k, v in node.items() if k not in COPYRIGHTED_KEYS},
             "listing": info,

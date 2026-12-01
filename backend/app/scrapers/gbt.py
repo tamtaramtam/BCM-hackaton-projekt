@@ -44,12 +44,16 @@ def map_gbt_item(item: dict[str, Any]) -> ScrapedEvent | None:
 
     start_date, start_time = split_iso_datetime(item.get("starts_at"))
     end_date, end_time = split_iso_datetime(item.get("ends_at"))
-    if item.get("all_day"):
+    all_day = bool(item.get("all_day"))
+    if all_day:
         start_time = end_time = None
 
     categories = [c for c in item.get("categories") or [] if c]
     event_type = next((CATEGORY_TO_TYPE[c] for c in categories if c in CATEGORY_TO_TYPE), EventType.INNE)
     organizers = [o.get("name") for o in item.get("organizers") or [] if o.get("name")]
+    tags = sorted({*categories, *(item.get("tags") or [])})
+    city_l = city.lower()
+    is_online = True if city_l == "online" or "online" in tags else False if "offline" in tags else None
 
     return ScrapedEvent(
         title=title[:300],
@@ -66,13 +70,16 @@ def map_gbt_item(item: dict[str, Any]) -> ScrapedEvent | None:
         price=EventPrice(**COST_TO_PRICE.get(item.get("cost") or "", {})),
         specification=EventSpecification(
             event_type=event_type,
-            tags=sorted({*categories, *(item.get("tags") or [])}),
+            tags=tags,
         ),
         organizer=", ".join(organizers) or None,
         source_name="Gdańsk Bay Tech",
         source_url=url,
         external_id=str(item.get("id") or url),
         category=categories[0] if categories else None,
+        registration_url=item.get("registration_url") or None,
+        all_day=all_day,
+        is_online=is_online,
         raw=item,
     )
 

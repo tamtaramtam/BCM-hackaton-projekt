@@ -96,7 +96,7 @@ Scrapery prawdziwych źródeł (zapis do tabeli `events`):
 
 Parametry w Labie (pole JSON): `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
 
-Z linii poleceń (to samo uruchamia GitHub Actions co 6 h — `.github/workflows/scrape.yml`):
+Z linii poleceń (to samo uruchamia GitHub Actions **co godzinę** — `.github/workflows/scrape.yml`):
 
 ```powershell
 cd backend
@@ -105,7 +105,11 @@ python -m app.scrapers.cli --source all --save     # wszystkie źródła -> Supa
 python -m pytest                                   # testy parserów (offline, na fixture'ach)
 ```
 
-Zasada: scraper zapisuje tylko to, co jest w źródle. Brak godziny/ceny/adresu = `NULL` → UI pokazuje „brak danych”. Surowy rekord ze źródła trafia do kolumny `raw`.
+Deduplikacja: `UNIQUE (source_name, external_id)` + `upsert` — ponowny scrape **aktualizuje** ten sam rekord, nie tworzy kopii. Pełny run bez `limit` oznacza też nieaktywne wydarzenia, których już nie ma w źródle (`is_active=false`).
+
+GitHub Actions (repo → Settings → Secrets): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, opcjonalnie `ADMIN_TOKEN`. Ręczny start: Actions → **Scrape events** → Run workflow.
+
+Zasada: scraper zapisuje tylko to, co jest w źródle. Brak godziny/ceny/adresu = `NULL` → UI pokazuje „brak danych”. Surowy rekord ze źródła trafia do kolumny `raw`. Migracja `007_event_scrape_fields.sql` dodaje `ticket_url`, `registration_url`, `all_day`, `is_online`.
 
 Nowy scraper: dodajcie klasę w `backend/app/scrapers/`, zarejestrujcie w `registry.py`. Dla źródła wydarzeń dziedziczcie po `EventScraper` (`event_scraper.py`) i zwracajcie `ScrapedEvent` — zapis, deduplikacja i statystyki braków działają wtedy same.
 
