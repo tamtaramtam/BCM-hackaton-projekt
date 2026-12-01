@@ -36,6 +36,17 @@ jobs:
       - name: Test parsers
         run: python -m pytest -q
 
+      # Cache geokodowania (Nominatim): zasady OSM wymagają zapisywania wyników,
+      # a bez cache każdy przebieg pytałby od nowa o kilkaset adresów.
+      # Klucz z run_id = po każdym przebiegu zapisuje się nowa wersja; restore-keys bierze najnowszą.
+      - name: Restore geocoding cache
+        uses: actions/cache@v4
+        with:
+          path: backend/geocode_cache.json
+          key: geocode-cache-${{ github.run_id }}
+          restore-keys: |
+            geocode-cache-
+
       - name: Scrape and save to Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
