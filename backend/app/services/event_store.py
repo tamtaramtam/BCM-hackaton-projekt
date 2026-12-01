@@ -29,8 +29,9 @@ def get_service_client() -> Any:
 def event_to_row(event: "ScrapedEvent", seen_at: str) -> dict[str, Any]:
     """Model -> płaski wiersz tabeli events.
 
-    Celowo NIE wysyłamy ``genres`` ani ``external_ratings`` — tych scrapery nie znają,
-    a wysłanie pustych list kasowałoby dane wpisane przez inne procesy (np. AI).
+    ``genres``, ``audience`` i ``event_type`` pochodzą wyłącznie ze źródła (np. "jazz" na Trójmiasto.pl).
+    Wyniki AI powinny trafiać do osobnych kolumn (``ai_*``), bo ponowny scraping nadpisuje te pola.
+    Celowo NIE wysyłamy ``external_ratings`` — tych scrapery nie znają.
     """
     data = event.model_dump(mode="json")
     location, price, spec = data["location"], data["price"], data["specification"]
@@ -59,6 +60,7 @@ def event_to_row(event: "ScrapedEvent", seen_at: str) -> dict[str, Any]:
         "price_missing": price["missing"],
         "price_note": price["note"],
         "event_type": spec["event_type"],
+        "genres": spec["genres"],
         "tags": spec["tags"],
         "audience": data["audience"],
         "attractions": data["attractions"],

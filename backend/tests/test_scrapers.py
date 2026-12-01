@@ -8,7 +8,7 @@ import json
 from datetime import date, time
 from pathlib import Path
 
-from app.models.event import AudienceTag, EventType
+from app.models.event import AudienceTag, EventGenre, EventType
 from app.scrapers.common import (
     infer_years,
     parse_price_text,
@@ -22,7 +22,7 @@ from app.scrapers.common import (
 from app.scrapers.gak import parse_detail, parse_listing
 from app.scrapers.gbt import map_gbt_item
 from app.scrapers import nck
-from app.scrapers.trojmiasto import extract_jsonld_events, map_trojmiasto_event
+from app.scrapers.trojmiasto import extract_jsonld_events, map_trojmiasto_event, parse_listing_items
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -171,6 +171,32 @@ def test_trojmiasto_jsonld():
     assert no_offer.price.missing is True
 
     assert events[2] is None  # miejsce "Trójmiasto" — nie wiemy, czy Gdańsk
+
+
+def test_trojmiasto_listing_category_genre_and_price():
+    html = read("trojmiasto_listing.html")
+    items = parse_listing_items(html)
+    nodes = {n["url"]: n for n in extract_jsonld_events(html)}
+
+    ralph = map_trojmiasto_event(nodes["https://www.trojmiasto.pl/imprezy/Ralph-Kaminski-GORA-imp604513.html"], items["604513"])
+    assert ralph.specification.event_type == EventType.KONCERT
+    assert ralph.specification.genres == [EventGenre.POP]
+    # cena z karty ("bilety 240 zł ulgowy 230 zł") zamiast jednej kwoty z JSON-LD
+    assert (ralph.price.amount_min, ralph.price.amount_max) == (230, 240)
+    assert ralph.price.note == "bilety 240 zł ulgowy 230 zł"
+    assert ralph.category == "koncerty"
+
+    deak = map_trojmiasto_event(nodes["https://www.trojmiasto.pl/imprezy/W-samo-poludnie-Juli-Deak-imp603144.html"], items["603144"])
+    assert deak.price.amount_min == 50  # JSON-LD nie miał ceny, karta ma
+    assert deak.specification.genres == [EventGenre.JAZZ]
+
+
+def test_trojmiasto_imp_id_formats():
+    from app.scrapers.trojmiasto import imp_id
+
+    assert imp_id("https://www.trojmiasto.pl/imprezy/Ralph-Kaminski-GORA-imp604513.html") == "604513"
+    assert imp_id("https://www.trojmiasto.pl/kultura/Szalone-Nozyczki-s4122.html?imp=601805") == "601805"
+    assert imp_id("https://www.trojmiasto.pl/euroshorts/") is None
 
 
 def test_trojmiasto_saves_only_facts():

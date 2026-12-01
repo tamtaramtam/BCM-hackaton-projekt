@@ -15,7 +15,7 @@ from app.main import app
 from app.routers.events import _repository
 from app.scrapers import gak, nck
 from app.scrapers.gbt import map_gbt_item
-from app.scrapers.trojmiasto import extract_jsonld_events, map_trojmiasto_event
+from app.scrapers.trojmiasto import extract_jsonld_events, map_trojmiasto_event, parse_listing_items
 from app.services.event_repository import row_to_event
 from app.services.event_store import event_to_row
 
@@ -43,7 +43,11 @@ def scraped_events():
         nck.parse_detail(read("nck_detail_festiwal.html"), nck_card("7324"), TODAY),  # 9-13.12, cena ?
     ]
     events += [map_gbt_item(i) for i in json.loads(read("gbt_events.json"))["items"]]
-    events += [map_trojmiasto_event(n) for n in extract_jsonld_events(read("trojmiasto_listing.html"))]
+    listing = read("trojmiasto_listing.html")
+    items = parse_listing_items(listing)
+    for node in extract_jsonld_events(listing):
+        imp_id = node["url"].rsplit("imp", 1)[-1].removesuffix(".html")
+        events.append(map_trojmiasto_event(node, items.get(imp_id)))
     return [e for e in events if e is not None]
 
 
@@ -131,7 +135,11 @@ def test_budget_and_free(client):
 def test_type_audience_accessible_and_text(client):
     params = {"date": "2026-12-01", "date_to": "2026-12-31"}
     concerts = titles(client.get("/api/events", params={**params, "type": "koncert"}))
-    assert concerts == ["Wojtek Mazolewski „Solo” | Pomorski Jazz"]
+    assert concerts == [
+        "Ralph Kaminski | GÓRA",  # Trójmiasto.pl, kategoria "koncerty"
+        "W samo południe: Juli Deák",
+        "Wojtek Mazolewski „Solo” | Pomorski Jazz",
+    ]
     seniors = client.get("/api/events", params={**params, "audience": "seniorzy", "strict": True})
     assert titles(seniors) == ["grupa TworzyMy | grudniowe spotkania"]
     accessible = titles(client.get("/api/events", params={**params, "accessible": True}))

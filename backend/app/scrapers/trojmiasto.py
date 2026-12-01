@@ -23,8 +23,22 @@ from typing import Any
 
 from bs4 import BeautifulSoup
 
-from app.models.event import EventLocation, EventPrice, OpeningHoursEntry
-from app.scrapers.common import PoliteClient, clean_text, split_iso_datetime, times_after_godz
+from app.models.event import (
+    AudienceTag,
+    EventGenre,
+    EventLocation,
+    EventPrice,
+    EventSpecification,
+    EventType,
+    OpeningHoursEntry,
+)
+from app.scrapers.common import (
+    PoliteClient,
+    clean_text,
+    parse_price_text,
+    split_iso_datetime,
+    times_after_godz,
+)
 from app.scrapers.event_scraper import EventScraper, ScrapedEvent
 
 LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
@@ -33,6 +47,74 @@ DEFAULT_PAGES = 5
 MAX_PAGES = 15
 # Pola JSON-LD, które są utworem portalu (nie faktem) — nie zapisujemy ich nawet w ``raw``.
 COPYRIGHTED_KEYS = ("description", "image", "performer")
+
+# Kategoria z listingu (slug z URL /imprezy/<slug>/) -> EventType
+CATEGORY_TO_TYPE: dict[str, EventType] = {
+    "koncerty": EventType.KONCERT,
+    "spektakle": EventType.SPEKTAKL,
+    "film-kino": EventType.FILM,
+    "sport-rekreacja": EventType.SPORT,
+}
+# Typy z listingu, które doprecyzowują kategorię (np. "wystawy, spotkania")
+TYPE_TO_EVENT_TYPE: dict[str, EventType] = {
+    "wystawa": EventType.WYSTAVA,
+    "wernisaż": EventType.WYSTAVA,
+    "spotkanie": EventType.SPOTKANIE,
+    "wieczór literacki": EventType.SPOTKANIE,
+    "warsztaty": EventType.WARSZTAT,
+    "festiwal filmowy": EventType.FESTIWAL,
+    "festiwal muzyczny": EventType.FESTIWAL,
+    "spacer": EventType.SPACER,
+}
+TYPE_TO_GENRE: dict[str, EventGenre] = {
+    "pop": EventGenre.POP,
+    "jazz": EventGenre.JAZZ,
+    "rock / punk": EventGenre.ROCK,
+    "ciężkie brzmienia": EventGenre.ROCK,
+    "hip-hop": EventGenre.HIPHOP,
+    "muzyka poważna": EventGenre.KLASYCZNA,
+    "muzyka chóralna": EventGenre.KLASYCZNA,
+    "muzyka elektroniczna": EventGenre.ELEKTRONICZNA,
+    "clubbing / disko": EventGenre.ELEKTRONICZNA,
+    "folk / reggae / world": EventGenre.FOLK,
+    "kabaret": EventGenre.KOMEDIA,
+    "stand up": EventGenre.KOMEDIA,
+    "poezja śpiewana": EventGenre.POEZJA,
+    "teatr dla dzieci": EventGenre.DLA_DZIECI,
+}
+
+
+def imp_id(url: str | None) -> str | None:
+    """Numer imprezy z URL: '...-imp604513.html' albo spektakle '...-s4122.html?imp=601805'."""
+    match = re.search(r"imp=?(\d+)", url or "")
+    return match.group(1) if match else None
+
+
+def parse_listing_items(html: str) -> dict[str, dict[str, Any]]:
+    """Karty z listingu (HTML) po numerze imprezy: kategoria, typy, cena, znacznik "dla dzieci".
+
+    Cena z karty ("Wstęp wolny", "bilety 50 zł ulgowy 45 zł") jest dokładniejsza niż
+    ``offers.price`` z JSON-LD (tam bywa jedna kwota z opłatą operatora albo brak).
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    items: dict[str, dict[str, Any]] = {}
+    for item in soup.select("div.event__item[data-imp-id]"):
+        category_link = item.select_one(".event__item__category a[href]")
+        slug = None
+        if category_link:
+            slug = category_link["href"].rstrip("/").rsplit("/imprezy/", 1)[-1] or None
+        price_text = None
+        if price_el := item.select_one(".event__item__offers__price"):
+            # Za "Kup bilet" jest lista biletów z tytułami — ucinamy, zostaje sama cena
+            price_text = clean_text(price_el.get_text(" ").split("Kup bilet")[0])
+        items[item["data-imp-id"]] = {
+            "category": clean_text(category_link.get_text()) if category_link else None,
+            "category_slug": slug,
+            "types": [t for a in item.select(".event__item__types__link") if (t := clean_text(a.get_text()))],
+            "price_text": price_text,
+            "for_kids": item.select_one(".event__item__title__kids") is not None,
+        }
+    return items
 
 
 def extract_jsonld_events(html: str) -> list[dict[str, Any]]:
@@ -60,7 +142,22 @@ def _clean_title(name: str, venue: str | None) -> str:
     return cut or name
 
 
-def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
+def _classify(info: dict[str, Any] | None) -> tuple[EventType, list[EventGenre], list[str]]:
+    """Kategoria i typy z karty listingu -> (EventType, gatunki, tagi). Tylko mapowanie 1:1."""
+    if not info:
+        return EventType.INNE, [], []
+    types = info.get("types") or []
+    lowered = [t.lower() for t in types]
+    event_type = CATEGORY_TO_TYPE.get(info.get("category_slug") or "")
+    if event_type is None:
+        event_type = next((TYPE_TO_EVENT_TYPE[t] for t in lowered if t in TYPE_TO_EVENT_TYPE), EventType.INNE)
+    genres = list(dict.fromkeys(TYPE_TO_GENRE[t] for t in lowered if t in TYPE_TO_GENRE))
+    tags = list(dict.fromkeys([c for c in [info.get("category")] if c] + types))
+    return event_type, genres, tags
+
+
+def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = None) -> ScrapedEvent | None:
+    """JSON-LD (daty, miejsce) + opcjonalnie karta z listingu (kategoria, cena, "dla dzieci")."""
     name = clean_text(node.get("name"))
     url = node.get("url")
     if not name or not url:
@@ -91,10 +188,13 @@ def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
 
     offers = node.get("offers")
     price_kwargs: dict[str, Any] = {}
-    if isinstance(offers, dict) and isinstance(offers.get("price"), (int, float)) and offers["price"] > 0:
+    if info and info.get("price_text"):
+        price_kwargs = parse_price_text(info["price_text"])
+    elif isinstance(offers, dict) and isinstance(offers.get("price"), (int, float)) and offers["price"] > 0:
         price_kwargs = {"amount_min": float(offers["price"]), "is_free": False, "note": "cena z oferty biletowej"}
 
-    match = re.search(r"imp(\d+)", url)
+    event_type, genres, tags = _classify(info)
+    number = imp_id(url)
     organizer = node.get("organizer")
     times = times_after_godz(name)
     # Kilka godzin tego samego dnia (np. "godz. 17:00, 20:00") -> osobne terminy
@@ -117,11 +217,17 @@ def map_trojmiasto_event(node: dict[str, Any]) -> ScrapedEvent | None:
             raw=address,
         ),
         price=EventPrice(**price_kwargs),
+        specification=EventSpecification(event_type=event_type, genres=genres, tags=tags),
+        audience=[AudienceTag.DZIECI] if info and info.get("for_kids") else [],
         organizer=clean_text(organizer.get("name")) if isinstance(organizer, dict) else None,
         source_name=SOURCE_NAME,
         source_url=url,
-        external_id=f"imp{match.group(1)}" if match else url,
-        raw={k: v for k, v in node.items() if k not in COPYRIGHTED_KEYS},
+        external_id=f"imp{number}" if number else url,
+        category=info.get("category") if info else None,
+        raw={
+            **{k: v for k, v in node.items() if k not in COPYRIGHTED_KEYS},
+            "listing": info,
+        },
     )
 
 
@@ -147,6 +253,11 @@ class TrojmiastoScraper(EventScraper):
             seen += len(nodes)
             if not nodes:
                 break
-            events.extend(e for node in nodes if (e := map_trojmiasto_event(node)))
+            items = parse_listing_items(response.text)
+            for node in nodes:
+                number = imp_id(node.get("url"))
+                info = items.get(number) if number else None
+                if event := map_trojmiasto_event(node, info):
+                    events.append(event)
         logs.append(f"Trójmiasto: stron {pages}, wydarzeń JSON-LD {seen}, w Gdańsku {len(events)}")
         return events
