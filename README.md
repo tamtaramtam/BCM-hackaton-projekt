@@ -85,8 +85,8 @@ Do testów bez bazy: `EVENTS_DATA_SOURCE=local` w `backend/.env` — endpoint cz
 |---|---|
 | `GET /api/places?q=Zaspa` | podpowiedzi punktu startu: przystanki ZTM (grupa słupków) + dzielnice/adresy (OpenStreetMap) |
 | `GET /api/transit/route?from_lat&from_lon&to_lat&to_lon&date&time` | trasa ZTM + dojście pieszo; `max_transfers`, `walk_speed=slow`, `max_walk_m`, `wheelchair=true` |
-| `GET /api/weather?date=` | prognoza godzinowa + okresy deszczu (`rain_periods`), `available=false` bez klucza |
-| `POST /api/plan` | plan dnia: wydarzenia + dojazd + przerwy; przy deszczu tylko pod dachem |
+| `GET /api/weather?date=` | prognoza godzinowa + okresy opadów: `rain_periods`, `snow_periods`, `bad_weather_periods` (deszcz lub śnieg); `available=false` bez klucza |
+| `POST /api/plan` | plan dnia: wydarzenia + dojazd + przerwy; przy deszczu lub śniegu tylko pod dachem |
 | `POST /api/plan/replace` | punkt odpada → zamiennik, reszta planu zostaje |
 | `GET /api/plan/modifiers` | „Coś bliżej”, „Bez wieczoru”, „Taniej”, „Tylko pod dachem”, „Bez przesiadek”… (etykiety do przycisków / dla agenta) |
 
@@ -123,7 +123,7 @@ python -m app.attractions.build --offline   # przebudowa z zapisanej odpowiedzi 
 
 Każde miejsce ma `open_status` (`open` / `unknown`), `date_label` („otwarte 10:00–18:00” albo „godziny: brak danych — sprawdź na stronie”), `source_url` (obiekt w OSM) i `website`. Godziny, wstęp i dostępność **tylko z tagów OSM** — brak tagu = brak danych (godziny ma tylko ok. 65 z 390 miejsc).
 
-W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
+W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu lub śniegu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
 
 ## Scraper Lab (testy ekipy)
 

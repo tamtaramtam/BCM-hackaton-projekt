@@ -160,7 +160,7 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
 
 @router.post("")
 async def create_plan(body: PlanIn, repo: Annotated[EventRepository, Depends(_repository)]) -> dict[str, object]:
-    """Plan dnia: wydarzenia + dojazd ZTM + przerwy; przy deszczu tylko pod dachem.
+    """Plan dnia: wydarzenia + dojazd ZTM + przerwy; przy deszczu lub śniegu tylko pod dachem.
 
     Zmiana planu: odeślij ``request`` z odpowiedzi z dodanym modyfikatorem (``GET /api/plan/modifiers``).
     """

@@ -9,7 +9,7 @@ Algorytm zachłanny i deterministyczny:
 Zasady uczciwości:
 - dane wydarzenia są ze źródła; jeśli źródło nie podaje końca, planer przyjmuje SZACOWANY czas pobytu
   (``end_time_estimated = true``) — to założenie planu, nie dana wydarzenia,
-- przy deszczu (prognoza) wydarzenia nie-pod-dachem zastępujemy alternatywą pod dachem.
+- przy deszczu lub śniegu (prognoza) wydarzenia nie-pod-dachem zastępujemy alternatywą pod dachem.
 """
 
 from __future__ import annotations
@@ -312,8 +312,8 @@ def _try_place(c: Candidate, now_s: int, here: tuple[float, float], here_name: s
     if end > end_limit_s:
         return None
     if forecast and forecast.available and c.indoor is not True:
-        if forecast.rainy_between(time(start // 3600 % 24, start % 3600 // 60), time(min(23, end // 3600), end % 3600 // 60)):
-            return None  # plan B: przy deszczu tylko pod dachem
+        if forecast.bad_weather_between(time(start // 3600 % 24, start % 3600 // 60), time(min(23, end // 3600), end % 3600 // 60)):
+            return None  # plan B: przy deszczu lub śniegu tylko pod dachem
     return Placed(c, start, end, route)
 
 
@@ -436,7 +436,7 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     if unknown_cost:
         warnings.append(f"{unknown_cost} punkt(y) bez ceny w źródle — sprawdź pod linkiem")
     if req.weather_aware and (not forecast or not forecast.available):
-        warnings.append("Brak prognozy pogody — plan B na deszcz nieaktywny")
+        warnings.append("Brak prognozy pogody — plan B (deszcz, śnieg) nieaktywny")
     if not placed:
         warnings.append("Nie znaleziono wydarzeń pasujących do kryteriów — spróbuj szerszego okna godzin lub budżetu")
 
