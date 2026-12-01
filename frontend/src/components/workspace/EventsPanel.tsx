@@ -1,23 +1,12 @@
 import { useMemo, useState } from 'react'
 import type { Event, EventType } from '../../types/event'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
+import { formatEventDate, formatEventPrice } from '../../lib/eventFormatting'
 
 type EventsPanelProps = {
   events: Event[]
   selectedId: string | null
   onSelect: (id: string) => void
-}
-
-function formatPrice(event: Event): string {
-  if (event.price.is_free) return 'Wstęp wolny'
-  if (event.price.missing || event.price.amount_min == null) return 'Cena: brak danych'
-  if (
-    event.price.amount_max != null &&
-    event.price.amount_max !== event.price.amount_min
-  ) {
-    return `${event.price.amount_min}–${event.price.amount_max} zł`
-  }
-  return `${event.price.amount_min} zł`
 }
 
 const TYPE_FILTERS: Array<EventType | 'all'> = [
@@ -57,8 +46,12 @@ export function EventsPanel({ events, selectedId, onSelect }: EventsPanelProps) 
   return (
     <section className="ws-panel ws-events" aria-labelledby="events-panel-title">
       <header className="ws-panel__head">
-        <h2 id="events-panel-title">Wydarzenia</h2>
-        <p className="ws-panel__meta">{filtered.length} z {events.length}</p>
+        <div className="ws-events__title">
+          <h1 id="events-panel-title">Wydarzenia</h1>
+          <p className="ws-panel__meta" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? 'wydarzenie' : 'wydarzeń'}
+          </p>
+        </div>
       </header>
 
       <div className="ws-filters">
@@ -79,6 +72,7 @@ export function EventsPanel({ events, selectedId, onSelect }: EventsPanelProps) 
               type="button"
               className={`ws-chip ${typeFilter === type ? 'is-active' : ''}`}
               onClick={() => setTypeFilter(type)}
+              aria-pressed={typeFilter === type}
             >
               {type === 'all' ? 'Wszystkie' : EVENT_TYPE_LABELS[type]}
             </button>
@@ -97,7 +91,7 @@ export function EventsPanel({ events, selectedId, onSelect }: EventsPanelProps) 
 
       <div className="ws-events__grid" role="list">
         {filtered.length === 0 && (
-          <p className="ws-empty">Brak wydarzeń dla tych filtrów.</p>
+          <p className="ws-empty" role="status">Brak wydarzeń dla tych filtrów.</p>
         )}
         {filtered.map((event) => {
           const active = event.id === selectedId
@@ -118,13 +112,12 @@ export function EventsPanel({ events, selectedId, onSelect }: EventsPanelProps) 
                 </p>
                 <h3>{event.title}</h3>
                 <p className="event-card__meta">
-                  {event.start_date ?? 'brak daty'}
-                  {event.start_time ? ` · ${event.start_time}` : ''}
+                  {formatEventDate(event)}
                 </p>
                 <p className="event-card__meta">
                   {event.location.district ?? event.location.name ?? 'brak miejsca'}
                 </p>
-                <p className="event-card__price">{formatPrice(event)}</p>
+                <p className="event-card__price">{formatEventPrice(event)}</p>
               </button>
             </article>
           )

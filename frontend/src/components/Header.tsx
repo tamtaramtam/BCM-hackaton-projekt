@@ -19,16 +19,16 @@ export function Header({ simplified = false }: HeaderProps) {
           </span>
         </Link>
 
-        <div className="site-header__right">
-          {!simplified && (
-            <nav className="site-nav" aria-label="Główne menu">
-              <NavLink to="/" end>
-                Start
-              </NavLink>
-              <NavLink to="/lab">Scraper Lab</NavLink>
-            </nav>
-          )}
+        {!simplified && (
+          <nav className="site-nav" aria-label="Główne menu">
+            <NavLink to="/" end>Start</NavLink>
+            <NavLink to="/wydarzenia">Wydarzenia</NavLink>
+            <NavLink to="/asystent">Asystent</NavLink>
+            <NavLink to="/mapa">Mapa</NavLink>
+          </nav>
+        )}
 
+        <div className="site-header__right">
           <div className="auth-actions">
             {!loading && !user && (
               <>

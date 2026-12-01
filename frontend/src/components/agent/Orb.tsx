@@ -11,7 +11,7 @@ type OrbProps = {
 export function Orb({
   className = '',
   agentState = null,
-  colors = ['#c8102e', '#d4a017'],
+  colors = ['#176b4a', '#d49a46'],
 }: OrbProps) {
   const stateClass = agentState ? `orb--${agentState}` : 'orb--idle'
 

@@ -3,6 +3,7 @@ import { Message, MessageContent } from '../agent/Message'
 import { Orb, type AgentState } from '../agent/Orb'
 import { Response } from '../agent/Response'
 import { RangeMap } from './RangeMap'
+import { DEMO_EVENTS } from '../../data/demoEvents'
 
 type ChatMessage = {
   id: string
@@ -17,18 +18,31 @@ const WELCOME =
 const FALLBACK_REPLY =
   'Asystent AI podłączymy wkrótce (**Groq** / **ElevenLabs**).\n\n1. Powiedz, skąd ruszasz\n2. Ile masz czasu i budżetu\n3. Co lubisz robić\n\nNa razie to podgląd UI agenta.'
 
+const SUGGESTED_PROMPTS = [
+  'Zaplanuj mi spokojne popołudnie',
+  'Co ciekawego jest blisko mnie?',
+  'Pokaż bezpłatne wydarzenia dla rodziny',
+]
+
 function tokenize(text: string): string[] {
   return text.split(/(\s+)/).filter((part) => part.length > 0)
 }
 
-export function AiChatPanel() {
+type AiChatPanelProps = {
+  initialPrompt?: string
+  hideMap?: boolean
+}
+
+export function AiChatPanel({ initialPrompt, hideMap = false }: AiChatPanelProps = {}) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'welcome', role: 'assistant', text: WELCOME },
   ])
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialPrompt ?? '')
   const [agentState, setAgentState] = useState<AgentState>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
+  const composerRef = useRef<HTMLTextAreaElement | null>(null)
   const streamTimer = useRef<number | null>(null)
+  const initialPromptSent = useRef(false)
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
@@ -39,6 +53,20 @@ export function AiChatPanel() {
       if (streamTimer.current) window.clearInterval(streamTimer.current)
     }
   }, [])
+
+  useEffect(() => {
+    if (!initialPrompt || initialPromptSent.current) return
+    initialPromptSent.current = true
+    setDraft('')
+    setMessages((current) => [
+      ...current,
+      { id: `u-${Date.now()}`, role: 'user', text: initialPrompt },
+    ])
+    setAgentState('thinking')
+    window.setTimeout(() => {
+      streamAssistant(FALLBACK_REPLY)
+    }, 550)
+  }, [initialPrompt])
 
   function streamAssistant(fullText: string) {
     if (streamTimer.current) window.clearInterval(streamTimer.current)
@@ -105,7 +133,7 @@ export function AiChatPanel() {
             </p>
           </div>
           <div className="agent-orb-wrap" aria-hidden="true">
-            <Orb agentState={agentState} colors={['#c8102e', '#d4a017']} />
+            <Orb agentState={agentState} colors={['#176b4a', '#d49a46']} />
           </div>
         </header>
 
@@ -120,12 +148,32 @@ export function AiChatPanel() {
                   <Orb
                     className="agent-avatar__orb"
                     agentState={message.streaming ? 'talking' : null}
-                    colors={['#0b1f3a', '#c8102e']}
+                    colors={['#19372b', '#176b4a']}
                   />
                 </div>
               )}
             </Message>
           ))}
+          {messages.length === 1 && (
+            <div className="assistant-suggestions" role="group" aria-label="Przykładowe pytania">
+              <p>Możesz zapytać na przykład:</p>
+              <div className="assistant-suggestions__list">
+                {SUGGESTED_PROMPTS.map((prompt) => (
+                  <button
+                    className="assistant-suggestions__button"
+                    key={prompt}
+                    type="button"
+                    onClick={() => {
+                      setDraft(prompt)
+                      composerRef.current?.focus()
+                    }}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <form
@@ -139,6 +187,7 @@ export function AiChatPanel() {
             Wiadomość do asystenta
           </label>
           <textarea
+            ref={composerRef}
             id="chat-input"
             rows={2}
             placeholder="Napisz, czego szukasz…"
@@ -161,9 +210,11 @@ export function AiChatPanel() {
         </form>
       </div>
 
-      <div className="ws-chat__map">
-        <RangeMap />
-      </div>
+      {!hideMap && (
+        <div className="ws-chat__map">
+          <RangeMap events={DEMO_EVENTS} />
+        </div>
+      )}
     </section>
   )
 }
