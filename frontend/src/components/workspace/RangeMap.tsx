@@ -92,9 +92,9 @@ export function RangeMap({ value, onChange }: RangeMapProps) {
     if (!circleRef.current) {
       circleRef.current = L.circle(center, {
         radius: radiusMeters,
-        color: '#2f6fed',
+        color: '#2c6e63',
         weight: 2,
-        fillColor: '#2f6fed',
+        fillColor: '#2c6e63',
         fillOpacity: 0.18,
       }).addTo(map)
     } else {
@@ -105,9 +105,9 @@ export function RangeMap({ value, onChange }: RangeMapProps) {
     if (!markerRef.current) {
       markerRef.current = L.circleMarker(center, {
         radius: 7,
-        color: '#0b1f3a',
+        color: '#14303a',
         weight: 2,
-        fillColor: '#2f6fed',
+        fillColor: '#2c6e63',
         fillOpacity: 1,
       }).addTo(map)
     } else {

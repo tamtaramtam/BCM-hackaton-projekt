@@ -15,10 +15,10 @@ type ChatMessage = {
 }
 
 const WELCOME =
-  'Cześć! Jestem asystentem **Gdańsk na dziś**. Napisz „ułóż plan” albo kliknij przycisk — zbuduję oś czasu z dojazdami ZTM.'
+  'Dzień dobry! Pomogę zaplanować wolny czas w Gdańsku. Napisz „ułóż plan” albo kliknij przycisk poniżej — ułożę dzień z dojazdem tramwajem i autobusem.'
 
 const FALLBACK_REPLY =
-  'Na razie mogę **ułożyć plan dnia** (przycisk poniżej albo komenda „plan” / „ułóż”).\n\nPełny dialog AI (**Groq** / **ElevenLabs**) podłączymy wkrótce.'
+  'Na razie umiem **ułożyć plan dnia** — kliknij przycisk poniżej albo napisz „ułóż plan”.\n\nRozmowa głosowa i odpowiedzi na inne pytania będą dostępne wkrótce.'
 
 function tokenize(text: string): string[] {
   return text.split(/(\s+)/).filter((part) => part.length > 0)
@@ -172,7 +172,7 @@ export function AiChatPanel({
       const count = response.totals?.events ?? stops.length
       const travel = response.totals?.travel_min ?? 0
       streamAssistant(
-        `Gotowe — ułożyłem plan na **${response.date}**: **${count}** punkt(ów), dojazd łącznie ok. **${travel} min**.\n\n${response.summary}\n\nOtwórz zakładkę **Plan dnia**, żeby zobaczyć oś czasu i mapę trasy.`,
+        `Gotowe — plan na **${response.date}** ma **${count}** ${count === 1 ? 'punkt' : count < 5 && count > 1 ? 'punkty' : 'punktów'}, dojazdy łącznie ok. **${travel} min**.\n\n${response.summary}\n\nSzczegóły i mapa trasy są w zakładce **Plan dnia**.`,
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Błąd planu'
@@ -206,7 +206,7 @@ export function AiChatPanel({
       <div className="ws-chat__top">
         <header className="ws-panel__head agent-head">
           <div className="agent-head__title">
-            <h2 id="chat-panel-title">Asystent AI</h2>
+            <h2 id="chat-panel-title">Asystent</h2>
             <p className="ws-panel__meta">
               {agentState === 'talking'
                 ? 'Mówi…'
@@ -214,11 +214,11 @@ export function AiChatPanel({
                   ? 'Myśli…'
                   : agentState === 'listening'
                     ? 'Słucha…'
-                    : 'Gotowy'}
+                    : 'Gotowy do pomocy'}
             </p>
           </div>
           <div className="agent-orb-wrap" aria-hidden="true">
-            <Orb agentState={agentState} colors={['#c8102e', '#d4a017']} />
+            <Orb agentState={agentState} colors={['#b4232c', '#e7a93b']} />
           </div>
         </header>
 
@@ -233,7 +233,7 @@ export function AiChatPanel({
                   <Orb
                     className="agent-avatar__orb"
                     agentState={message.streaming ? 'talking' : null}
-                    colors={['#0b1f3a', '#c8102e']}
+                    colors={['#14303a', '#b4232c']}
                   />
                 </div>
               )}
@@ -244,7 +244,7 @@ export function AiChatPanel({
         <div className="ws-chat__plan-actions">
           <button
             type="button"
-            className="btn btn--primary btn--compact"
+            className="btn btn--primary"
             disabled={agentState === 'talking' || agentState === 'thinking' || !onAutoPlan}
             onClick={() => {
               setMessages((current) => [
@@ -271,7 +271,7 @@ export function AiChatPanel({
           <textarea
             id="chat-input"
             rows={2}
-            placeholder="Napisz „ułóż plan” albo pytanie…"
+            placeholder="Np. „ułóż plan na popołudnie”"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => {
@@ -292,6 +292,7 @@ export function AiChatPanel({
       </div>
 
       <div className="ws-chat__map">
+        <h3 className="ws-chat__map-title">Skąd startujesz i jak daleko szukać</h3>
         <RangeMap value={mapRange} onChange={onMapRangeChange} />
       </div>
     </section>

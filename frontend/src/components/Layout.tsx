@@ -18,9 +18,9 @@ export function Layout({
 }: LayoutProps) {
   return (
     <div className={`app-shell ${fillViewport ? 'app-shell--fill' : ''}`}>
-      <Header simplified={simplifiedHeader} onReplaySurvey={onReplaySurvey} />
+      <Header simplified={simplifiedHeader} />
       <div className="app-shell__content">{children}</div>
-      <Footer />
+      <Footer onReplaySurvey={onReplaySurvey} />
       <AuthModal />
     </div>
   )

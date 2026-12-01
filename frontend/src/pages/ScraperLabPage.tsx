@@ -46,7 +46,9 @@ export function ScraperLabPage() {
   const [attractionsError, setAttractionsError] = useState<string | null>(null)
   const [autoBuildOnMissing, setAutoBuildOnMissing] = useState(true)
 
-  const [eventsSource, setEventsSource] = useState(EVENT_SOURCES[0].sourceName)
+  const [eventsSource, setEventsSource] = useState<(typeof EVENT_SOURCES)[number]['sourceName']>(
+    EVENT_SOURCES[0].sourceName,
+  )
   const [eventsPayload, setEventsPayload] = useState<EventsListResponse | null>(null)
   const [eventsLoading, setEventsLoading] = useState(false)
   const [eventsError, setEventsError] = useState<string | null>(null)

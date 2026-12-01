@@ -37,14 +37,14 @@ type FeedItem =
   | { kind: 'attraction'; id: string; attraction: Attraction }
 
 const SORT_OPTIONS: Array<{ value: EventsSort; label: string }> = [
-  { value: 'date_asc', label: 'Data ↑ najpierw wcześniejsze' },
-  { value: 'date_desc', label: 'Data ↓ najpierw późniejsze' },
+  { value: 'date_asc', label: 'Najbliższe najpierw' },
+  { value: 'date_desc', label: 'Najdalsze najpierw' },
 ]
 
 const SOURCE_OPTIONS: Array<{ value: SourceFilter; label: string }> = [
-  { value: 'all', label: 'Wszystkie' },
+  { value: 'all', label: 'Wszystko' },
   { value: 'events', label: 'Wydarzenia' },
-  { value: 'attractions', label: 'Atrakcje' },
+  { value: 'attractions', label: 'Miejsca' },
 ]
 
 const PAGE_SIZE_DEFAULT = 12
@@ -57,6 +57,14 @@ function formatAttractionPrice(attraction: Attraction): string {
   if (attraction.is_free === true) return 'Wstęp wolny'
   if (attraction.is_free === false) return 'Płatne'
   return 'Cena: brak danych'
+}
+
+function plural(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one
+  const lastTwo = count % 100
+  const last = count % 10
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return few
+  return many
 }
 
 function formatDistance(meters: number | null | undefined): string | null {
@@ -215,7 +223,7 @@ export function EventsPanel({
         if (attractionResponse && 'missing' in attractionResponse) {
           setAttractions([])
           setAttractionsHint(
-            'Brak pliku atrakcji OSM — zbuduj dane w Scraper Lab albo POST /api/attractions/build.',
+            'Lista miejsc (muzea, parki, baseny) nie jest jeszcze przygotowana. Zespół może ją zbudować w Scraper Lab.',
           )
         } else if (attractionResponse) {
           setAttractions(attractionResponse.attractions)
@@ -326,24 +334,44 @@ export function EventsPanel({
   const rangeLabel =
     dayMode === 'day'
       ? formatIsoDatePl(selectedDay)
-      : `${formatIsoDatePl(range.date)} → ${range.date_to}`
+      : `${formatIsoDatePl(range.date)} – ${formatIsoDatePl(range.date_to)}`
 
   const metaLabel = loading
-    ? '…'
+    ? 'Szukam…'
     : sourceFilter === 'attractions'
-      ? `${feed.length} / ${attractions.length} atrakcji`
+      ? `${attractions.length} ${plural(attractions.length, 'miejsce', 'miejsca', 'miejsc')} do ${mapRange.radiusKm} km`
       : sourceFilter === 'events'
-        ? `${events.length} / ${eventsTotal}`
-        : `${feed.length} / ${listTotal} (wydarzenia ${events.length} · atrakcje ${attractions.length} ≤ ${mapRange.radiusKm} km)`
+        ? `${eventsTotal} ${plural(eventsTotal, 'wydarzenie', 'wydarzenia', 'wydarzeń')}`
+        : `${events.length} ${plural(events.length, 'wydarzenie', 'wydarzenia', 'wydarzeń')} i ${attractions.length} ${plural(attractions.length, 'miejsce', 'miejsca', 'miejsc')} do ${mapRange.radiusKm} km`
+
+  const eventCategories = FEED_CATEGORIES.filter((category) => category.eventTypes?.length)
+  const placeCategories = FEED_CATEGORIES.filter((category) => category.attractionKinds?.length)
+
+  function renderChip(category: (typeof FEED_CATEGORIES)[number]) {
+    const on = selectedCategories.has(category.id)
+    return (
+      <button
+        key={category.id}
+        type="button"
+        className={`ws-chip ${on ? 'is-active' : ''}`}
+        aria-pressed={on}
+        onClick={() => toggleCategory(category.id)}
+      >
+        {category.label}
+      </button>
+    )
+  }
 
   return (
     <section className="ws-panel ws-events" aria-labelledby="events-panel-title">
       <header className="ws-panel__head">
         <div>
-          <h2 id="events-panel-title">Wydarzenia i atrakcje</h2>
+          <h2 id="events-panel-title">Co możesz zrobić</h2>
           <p className="ws-panel__source">{rangeLabel}</p>
         </div>
-        <p className="ws-panel__meta">{metaLabel}</p>
+        <p className="ws-panel__meta" aria-live="polite">
+          {metaLabel}
+        </p>
       </header>
 
       {error && <p className="ws-banner ws-banner--warn">{error}</p>}
@@ -352,24 +380,12 @@ export function EventsPanel({
       )}
 
       <div className="ws-filters">
-        <div className="ws-day-row">
-          <label className="ws-day">
-            <span>Dzień</span>
-            <input
-              type="date"
-              min={today}
-              value={selectedDay < today ? today : selectedDay}
-              onChange={(event) => {
-                pickDay(event.target.value || today)
-                setDayMode('day')
-              }}
-            />
-          </label>
-
-          <div className="ws-filter-row" role="group" aria-label="Szybki wybór dnia">
+        <div className="ws-day-row" role="group" aria-label="Kiedy">
+          <div className="ws-segmented">
             <button
               type="button"
-              className={`ws-chip ${dayMode === 'day' && selectedDay === today ? 'is-active' : ''}`}
+              className={dayMode === 'day' && selectedDay === today ? 'is-active' : ''}
+              aria-pressed={dayMode === 'day' && selectedDay === today}
               onClick={() => {
                 pickDay(today)
                 setDayMode('day')
@@ -379,7 +395,10 @@ export function EventsPanel({
             </button>
             <button
               type="button"
-              className={`ws-chip ${dayMode === 'day' && selectedDay === shiftIsoDate(today, 1) ? 'is-active' : ''}`}
+              className={
+                dayMode === 'day' && selectedDay === shiftIsoDate(today, 1) ? 'is-active' : ''
+              }
+              aria-pressed={dayMode === 'day' && selectedDay === shiftIsoDate(today, 1)}
               onClick={() => {
                 pickDay(shiftIsoDate(today, 1))
                 setDayMode('day')
@@ -389,144 +408,185 @@ export function EventsPanel({
             </button>
             <button
               type="button"
-              className="ws-chip"
-              disabled={selectedDay <= today}
-              onClick={() => pickDay(shiftIsoDate(selectedDay, -1))}
-              aria-label="Poprzedni dzień"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              className="ws-chip"
-              onClick={() => pickDay(shiftIsoDate(selectedDay, 1))}
-              aria-label="Następny dzień"
-            >
-              →
-            </button>
-            <button
-              type="button"
-              className={`ws-chip ${dayMode === 'range30' ? 'is-active' : ''}`}
+              className={dayMode === 'range30' ? 'is-active' : ''}
+              aria-pressed={dayMode === 'range30'}
               onClick={() => setDayMode('range30')}
             >
               30 dni
             </button>
           </div>
+
+          <div className="ws-day">
+            <button
+              type="button"
+              className="icon-btn"
+              disabled={selectedDay <= today}
+              onClick={() => pickDay(shiftIsoDate(selectedDay, -1))}
+              aria-label="Poprzedni dzień"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <label>
+              <span className="sr-only">Wybierz dzień</span>
+              <input
+                type="date"
+                min={today}
+                value={selectedDay < today ? today : selectedDay}
+                onChange={(event) => {
+                  pickDay(event.target.value || today)
+                  setDayMode('day')
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => pickDay(shiftIsoDate(selectedDay, 1))}
+              aria-label="Następny dzień"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
         </div>
 
         <label className="ws-search">
-          <span className="sr-only">Szukaj wydarzeń i atrakcji</span>
+          <span className="sr-only">Szukaj wydarzeń i miejsc</span>
           <input
             type="search"
-            placeholder="Szukaj: tytuł, park, dzielnica…"
+            placeholder="Szukaj: koncert, park, Oliwa…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
 
-        <div className="ws-filter-row" role="group" aria-label="Źródło">
-          {SOURCE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`ws-chip ${sourceFilter === option.value ? 'is-active' : ''}`}
-              onClick={() => setSourceFilter(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <div className="ws-filter-bar">
+          <div className="ws-segmented ws-segmented--small" role="group" aria-label="Pokaż">
+            {SOURCE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={sourceFilter === option.value ? 'is-active' : ''}
+                aria-pressed={sourceFilter === option.value}
+                onClick={() => setSourceFilter(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="ws-filter-row ws-filter-row--wrap" role="group" aria-label="Kategorie">
-          <button
-            type="button"
-            className={`ws-chip ${!categoriesActive ? 'is-active' : ''}`}
-            onClick={() => setSelectedCategories(new Set())}
-          >
-            Wszystkie kategorie
-          </button>
-          {FEED_CATEGORIES.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className={`ws-chip ${selectedCategories.has(category.id) ? 'is-active' : ''}`}
-              aria-pressed={selectedCategories.has(category.id)}
-              onClick={() => toggleCategory(category.id)}
-            >
-              {category.label}
-            </button>
-          ))}
-        </div>
-        <p className="ws-filter-hint">
-          {FEED_CATEGORIES.length} kategorii — zaznacz ile chcesz (np. Parki + Muzea + Koncerty).
-        </p>
-
-        <div className="ws-filter-tools">
           <label className="ws-check">
             <input
               type="checkbox"
               checked={onlyFree}
               onChange={(event) => setOnlyFree(event.target.checked)}
             />
-            Tylko wstęp wolny
+            Za darmo
           </label>
-
-          {sourceFilter !== 'attractions' && (
-            <label className="ws-sort">
-              <span>Sortuj</span>
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as EventsSort)}
-                aria-label="Sortowanie po dacie"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </div>
+
+        <details className="ws-more">
+          <summary>
+            Kategorie
+            {categoriesActive && (
+              <span className="ws-more__count">
+                {selectedCategories.size}{' '}
+                {plural(selectedCategories.size, 'wybrana', 'wybrane', 'wybranych')}
+              </span>
+            )}
+          </summary>
+          <div className="ws-more__body">
+            <p className="ws-more__group">Wydarzenia</p>
+            <div className="ws-filter-row" role="group" aria-label="Kategorie wydarzeń">
+              {eventCategories.map(renderChip)}
+            </div>
+            <p className="ws-more__group">Miejsca</p>
+            <div className="ws-filter-row" role="group" aria-label="Kategorie miejsc">
+              {placeCategories.map(renderChip)}
+            </div>
+            <div className="ws-more__footer">
+              <button
+                type="button"
+                className="link-button"
+                disabled={!categoriesActive}
+                onClick={() => setSelectedCategories(new Set())}
+              >
+                Wyczyść kategorie
+              </button>
+              {sourceFilter !== 'attractions' && (
+                <label className="ws-sort">
+                  <span>Kolejność</span>
+                  <select
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value as EventsSort)}
+                  >
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div className="ws-events__grid" role="list">
-        {loading && feed.length === 0 && (
-          <p className="ws-empty">Ładuję wydarzenia i atrakcje…</p>
-        )}
+      <div className="ws-events__list" role="list">
+        {loading && feed.length === 0 && <p className="ws-empty">Szukam wydarzeń i miejsc…</p>}
         {!loading && feed.length === 0 && (
-          <p className="ws-empty">Brak pozycji dla tych filtrów.</p>
+          <div className="ws-empty">
+            <p>Nic nie pasuje do tych filtrów.</p>
+            <p>
+              Spróbuj innego dnia, wyczyść kategorie albo zwiększ zasięg na mapie w panelu
+              Asystent.
+            </p>
+          </div>
         )}
         {feed.map((item) => {
           const active = item.id === selectedId
           if (item.kind === 'attraction') {
             const { attraction } = item
+            const planned = planStopKeys?.has(`attraction:${attraction.id}`) ?? false
+            const opens = attraction.date_label?.match(/\d{1,2}:\d{2}/)?.[0]
             return (
               <article
                 key={item.id}
                 role="listitem"
-                className={`event-card event-card--attraction ${active ? 'is-active' : ''}`}
+                className={`event-row event-row--place ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}
               >
                 <button
                   type="button"
-                  className="event-card__btn"
+                  className="event-row__btn"
                   onClick={() => onSelect(item.id)}
                   aria-expanded={active}
                 >
-                  <div className="event-card__top">
-                    <p className="event-card__type">{attraction.kind_label}</p>
-                    <p className="event-card__price">{formatAttractionPrice(attraction)}</p>
-                  </div>
-                  <h3>{attraction.name}</h3>
-                  <p className="event-card__meta">
-                    {[
-                      formatDistance(attraction.distance_m),
-                      attraction.date_label ?? 'Stałe miejsce · OSM',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  <p className="event-card__meta">{attraction.address ?? 'Gdańsk'}</p>
+                  <span className="event-row__time">
+                    {opens ? (
+                      <>
+                        <small>od</small>
+                        {opens}
+                      </>
+                    ) : (
+                      <small>miejsce</small>
+                    )}
+                  </span>
+                  <span className="event-row__body">
+                    <span className="event-row__kind">{attraction.kind_label}</span>
+                    <span className="event-row__title">{attraction.name}</span>
+                    <span className="event-row__meta">
+                      {attraction.date_label ?? 'Godziny: brak danych'}
+                    </span>
+                    <span className="event-row__meta">
+                      {[attraction.address, formatDistance(attraction.distance_m)]
+                        .filter(Boolean)
+                        .join(', ') || 'Gdańsk'}
+                    </span>
+                  </span>
+                  <span className="event-row__side">
+                    <span className="event-row__price">{formatAttractionPrice(attraction)}</span>
+                    {planned && <span className="event-row__planned">W planie</span>}
+                  </span>
                 </button>
               </article>
             )
@@ -535,66 +595,74 @@ export function EventsPanel({
           const { event } = item
           const typeLabel =
             EVENT_TYPE_LABELS[event.specification.event_type] ?? event.specification.event_type
+          const planned = planStopKeys?.has(`event:${event.id}`) ?? false
+          const startTime = event.start_time ? String(event.start_time).slice(0, 5) : null
           return (
             <article
               key={item.id}
               role="listitem"
-              className={`event-card ${active ? 'is-active' : ''}`}
+              className={`event-row ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}
             >
               <button
                 type="button"
-                className="event-card__btn"
+                className="event-row__btn"
                 onClick={() => onSelect(event.id)}
                 aria-expanded={active}
               >
-                <div className="event-card__top">
-                  <p className="event-card__type">{typeLabel}</p>
-                  <p className="event-card__price">{formatPrice(event)}</p>
-                </div>
-                <h3>{event.title}</h3>
-                <p className="event-card__meta">{formatWhen(event, range.date)}</p>
-                <p className="event-card__meta">{formatPlace(event)}</p>
+                <span className="event-row__time">
+                  {startTime ?? <small>{event.all_day ? 'cały dzień' : 'bez godz.'}</small>}
+                </span>
+                <span className="event-row__body">
+                  <span className="event-row__kind">{typeLabel}</span>
+                  <span className="event-row__title">{event.title}</span>
+                  <span className="event-row__meta">{formatWhen(event, range.date)}</span>
+                  <span className="event-row__meta">{formatPlace(event)}</span>
+                </span>
+                <span className="event-row__side">
+                  <span className="event-row__price">{formatPrice(event)}</span>
+                  {planned && <span className="event-row__planned">W planie</span>}
+                </span>
               </button>
             </article>
           )
         })}
       </div>
 
-      <nav className="ws-pager" aria-label="Strony">
-        <button
-          type="button"
-          className="ws-pager__btn"
-          disabled={loading || safePage <= 1}
-          onClick={() => setPage((current) => Math.max(1, current - 1))}
-        >
-          ← Poprzednia
-        </button>
-        <div className="ws-pager__pages">
-          {pageButtons.map((number) => (
-            <button
-              key={number}
-              type="button"
-              className={`ws-pager__page ${number === safePage ? 'is-active' : ''}`}
-              disabled={loading}
-              onClick={() => setPage(number)}
-              aria-current={number === safePage ? 'page' : undefined}
-            >
-              {number}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="ws-pager__btn"
-          disabled={loading || safePage >= pageCount}
-          onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-        >
-          Następna →
-        </button>
-        <p className="ws-pager__meta">
-          strona {safePage} / {pageCount}
-        </p>
-      </nav>
+      {pageCount > 1 && (
+        <nav className="ws-pager" aria-label="Strony listy">
+          <button
+            type="button"
+            className="ws-pager__btn"
+            disabled={loading || safePage <= 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            Poprzednia
+          </button>
+          <div className="ws-pager__pages">
+            {pageButtons.map((number) => (
+              <button
+                key={number}
+                type="button"
+                className={`ws-pager__page ${number === safePage ? 'is-active' : ''}`}
+                disabled={loading}
+                onClick={() => setPage(number)}
+                aria-current={number === safePage ? 'page' : undefined}
+                aria-label={`Strona ${number}`}
+              >
+                {number}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="ws-pager__btn"
+            disabled={loading || safePage >= pageCount}
+            onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+          >
+            Następna
+          </button>
+        </nav>
+      )}
 
       {openEvent && (
         <EventDetailSheet

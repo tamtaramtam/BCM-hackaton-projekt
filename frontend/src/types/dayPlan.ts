@@ -12,6 +12,7 @@ export type RouteLeg = {
   depart?: string
   arrive?: string
   line?: string
+  mode?: "tram" | "bus" | string | null
   headsign?: string
   path?: [number, number][]
   stops_count?: number

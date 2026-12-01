@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { fetchPlan, toLocalIsoDate } from '../../api'
+import { fetchPlan, formatIsoDatePl, toLocalIsoDate } from '../../api'
 import { buildGoogleMapsDirectionsUrl } from '../../lib/googleMapsDirections'
 import { formatHm, parseHm, rebuildPlanTimeline } from '../../lib/rebuildPlanTimeline'
 import type { DayPlanResponse, PlanItem, PlanStop } from '../../types/dayPlan'
@@ -33,9 +33,18 @@ function itemTitle(item: PlanItem): string {
   if (item.kind === 'attraction') return item.attraction.name
   if (item.kind === 'travel') {
     const lines = item.lines?.filter(Boolean).join(', ')
-    return lines ? `Dojazd · ${lines}` : 'Dojazd'
+    return lines ? `Dojazd liniami ${lines}` : 'Dojazd'
   }
   return 'Przerwa'
+}
+
+function stopsLabel(count: number): string {
+  if (count === 0) return 'brak punktów'
+  if (count === 1) return '1 punkt'
+  const last = count % 10
+  const lastTwo = count % 100
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} punkty`
+  return `${count} punktów`
 }
 
 function stopKeyFromItem(item: PlanItem): string | null {
@@ -98,10 +107,7 @@ export function DayPlanPanel({
       onPlanBuilt({
         items: result.items,
         warnings: result.warnings,
-        summary:
-          nextStops.length > 0
-            ? `Plan: ${nextStops.length} punkt(ów) · start ${nextTimeFrom}`
-            : null,
+        summary: null,
         date: planDate,
         start,
       })
@@ -270,14 +276,16 @@ export function DayPlanPanel({
       <header className="ws-panel__head">
         <div>
           <h2 id="dayplan-title">Plan dnia</h2>
-          <p className="ws-panel__source">{planDate}</p>
+          <p className="ws-panel__source">{formatIsoDatePl(planDate)}</p>
         </div>
-        <p className="ws-panel__meta">{loading ? '…' : `${stops.length} pkt`}</p>
+        <p className="ws-panel__meta" aria-live="polite">
+          {loading ? 'Przeliczam…' : stopsLabel(stops.length)}
+        </p>
       </header>
 
       <div className="dayplan__toolbar">
         <label className="dayplan__time-from">
-          <span>Start dnia</span>
+          <span>Zaczynam o</span>
           <input
             type="time"
             value={timeFrom}
@@ -291,235 +299,264 @@ export function DayPlanPanel({
         </label>
         <button
           type="button"
-          className="btn btn--primary btn--compact"
+          className="btn btn--primary"
           disabled={loading || autoBusy}
           onClick={() => void autoPlan()}
         >
-          {autoBusy ? 'Układam…' : 'Ułóż automatycznie'}
+          {autoBusy ? 'Układam plan…' : 'Ułóż plan za mnie'}
         </button>
-        {googleMapsUrl ? (
-          <a
+        <div className="dayplan__toolbar-secondary">
+          {googleMapsUrl ? (
+            <a className="btn btn--ghost btn--compact" href={googleMapsUrl} target="_blank" rel="noreferrer">
+              Trasa w Google Maps
+            </a>
+          ) : (
+            <button type="button" className="btn btn--ghost btn--compact" disabled>
+              Trasa w Google Maps
+            </button>
+          )}
+          <button
+            type="button"
             className="btn btn--ghost btn--compact"
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
+            disabled={loading || (stops.length === 0 && items.length === 0)}
+            onClick={onClear}
           >
-            Otwórz w Google Maps
-          </a>
-        ) : (
-          <button type="button" className="btn btn--ghost btn--compact" disabled>
-            Otwórz w Google Maps
+            Wyczyść plan
           </button>
-        )}
-        <button
-          type="button"
-          className="btn btn--ghost btn--compact"
-          disabled={loading || (stops.length === 0 && items.length === 0)}
-          onClick={onClear}
-        >
-          Wyczyść
-        </button>
+        </div>
       </div>
 
       {error && <p className="ws-banner ws-banner--warn">{error}</p>}
-      {summary && <p className="dayplan__summary">{summary}</p>}
-      <p className="dayplan__hint">
-        Przeciągnij punkty albo ↑↓ · zmień godzinę startu — dojazd przesunie się razem z wydarzeniem
-        (wyjazd możliwie późno).
-      </p>
 
       <div className="dayplan__body">
-        <ol className="dayplan__timeline">
-          {items.length === 0 && !loading && (
-            <li className="dayplan__empty">
-              Dodaj wydarzenie lub atrakcję z listy albo ułóż plan automatycznie.
-            </li>
+        <div className="dayplan__scroll">
+          {summary && <p className="dayplan__summary">{summary}</p>}
+          {stops.length > 1 && (
+            <p className="dayplan__hint">
+              Kolejność zmienisz strzałkami albo przeciągając punkt. Dojazdy przeliczą się same.
+            </p>
           )}
-          {items.map((item, index) => {
-            const key = stopKeyFromItem(item)
-            const stop = key ? stops.find((row) => row.key === key) : null
-            const stopIndex = key ? stops.findIndex((row) => row.key === key) : -1
-
-            if (item.kind === 'travel') {
-              return (
-                <li
-                  key={`travel-${index}-${item.depart}`}
-                  className="dayplan__item dayplan__item--travel"
-                >
-                  <div className="dayplan__rail" aria-hidden="true" />
-                  <div className="dayplan__card dayplan__card--muted">
-                    <p className="dayplan__kind">Dojazd</p>
-                    <h3>{itemTitle(item)}</h3>
-                    <p className="dayplan__meta">
-                      {item.depart} → {item.arrive} · {item.duration_min} min
-                    </p>
-                  </div>
-                </li>
-              )
-            }
-
-            if (item.kind === 'break' && stop) {
-              return (
-                <li
-                  key={`break-${index}-${item.start}`}
-                  className="dayplan__item dayplan__item--break"
-                >
-                  <div className="dayplan__rail" aria-hidden="true" />
-                  <div className="dayplan__card">
-                    <p className="dayplan__kind">Przerwa</p>
-                    <h3>
-                      {item.start} → {item.end}
-                    </h3>
-                    <label className="dayplan__field">
-                      <span>Czas przerwy (min)</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={240}
-                        step={5}
-                        value={stop.breakBeforeMinutes ?? item.minutes}
-                        disabled={loading}
-                        onChange={(event) => {
-                          const minutes = Math.max(0, Number(event.target.value) || 0)
-                          patchStop(stop.key, {
-                            breakBeforeMinutes: minutes,
-                            // godzina startu = przyjazd + przerwa; czyścimy preferred, by nie walczył
-                            preferredStart: null,
-                          })
-                        }}
-                      />
-                    </label>
-                  </div>
-                </li>
-              )
-            }
-
-            if ((item.kind === 'event' || item.kind === 'attraction') && stop) {
-              return (
-                <li
-                  key={stop.key}
-                  className={`dayplan__item dayplan__item--${item.kind} ${dragKey === stop.key ? 'is-dragging' : ''}`}
-                  draggable={!loading}
-                  onDragStart={() => setDragKey(stop.key)}
-                  onDragEnd={() => setDragKey(null)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={() => onDropOn(stop.key)}
-                >
-                  <div className="dayplan__rail" aria-hidden="true" />
-                  <div className="dayplan__card">
-                    <div className="dayplan__card-top">
-                      <p className="dayplan__kind">
-                        {item.kind === 'event' ? 'Wydarzenie' : 'Atrakcja'}
-                      </p>
-                      <div className="dayplan__reorder">
-                        <button
-                          type="button"
-                          className="dayplan__icon-btn"
-                          disabled={loading || stopIndex <= 0}
-                          onClick={() => moveStop(stop.key, -1)}
-                          aria-label="Wyżej"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          className="dayplan__icon-btn"
-                          disabled={loading || stopIndex >= stops.length - 1}
-                          onClick={() => moveStop(stop.key, 1)}
-                          aria-label="Niżej"
-                        >
-                          ↓
-                        </button>
-                      </div>
+          <ol className="dayplan__timeline">
+            {items.length === 0 && !loading && (
+              <li className="dayplan__empty">
+                <p>Twój plan jest pusty.</p>
+                <p>
+                  Dodaj wydarzenie albo miejsce z listy propozycji albo kliknij „Ułóż plan za mnie” —
+                  ułożymy dzień z dojazdem komunikacją miejską.
+                </p>
+              </li>
+            )}
+            {items.map((item, index) => {
+              const key = stopKeyFromItem(item)
+              const stop = key ? stops.find((row) => row.key === key) : null
+              const stopIndex = key ? stops.findIndex((row) => row.key === key) : -1
+  
+              if (item.kind === 'travel') {
+                const legs = item.legs ?? []
+                return (
+                  <li key={`travel-${index}-${item.depart}`} className="dayplan__item dayplan__item--travel">
+                    <div className="dayplan__rail" aria-hidden="true" />
+                    <div className="dayplan__travel">
+                      <span className="dayplan__travel-time">
+                        {item.depart}–{item.arrive}
+                      </span>
+                      <span className="dayplan__legs">
+                        {legs.length > 0
+                          ? legs.map((leg, legIndex) =>
+                              leg.type === 'ride' ? (
+                                <span
+                                  key={legIndex}
+                                  className={`line-badge line-badge--${leg.mode === 'bus' ? 'bus' : 'tram'}`}
+                                  title={leg.headsign ? `Kierunek: ${leg.headsign}` : undefined}
+                                >
+                                  <span className="sr-only">
+                                    {leg.mode === 'bus' ? 'Autobus' : leg.mode === 'tram' ? 'Tramwaj' : 'Linia'}
+                                  </span>
+                                  {leg.line}
+                                </span>
+                              ) : (
+                                <span key={legIndex} className="walk-chip">
+                                  pieszo {leg.minutes ?? 0} min
+                                </span>
+                              ),
+                            )
+                          : (item.lines ?? []).map((line) => (
+                              <span key={line} className="line-badge line-badge--tram">
+                                {line}
+                              </span>
+                            ))}
+                        {legs.length === 0 && (item.lines ?? []).length === 0 && (
+                          <span className="walk-chip">pieszo</span>
+                        )}
+                      </span>
+                      <span className="dayplan__travel-dur">{item.duration_min} min</span>
                     </div>
-                    <h3>{stop.title}</h3>
-                    <div className="dayplan__fields">
-                      <label className="dayplan__field">
-                        <span>Start</span>
-                        <input
-                          type="time"
-                          value={stop.preferredStart || item.start}
-                          disabled={loading}
-                          onChange={(event) => {
-                            const value = event.target.value || null
-                            patchStop(stop.key, {
-                              preferredStart: value,
-                              breakBeforeMinutes: 0,
-                            })
-                          }}
-                        />
-                      </label>
-                      <label className="dayplan__field">
-                        <span>Wizyta (min)</span>
-                        <input
-                          type="number"
-                          min={15}
-                          max={360}
-                          step={5}
-                          value={stop.visitMinutes}
-                          disabled={loading}
-                          onChange={(event) => {
-                            patchStop(stop.key, {
-                              visitMinutes: Math.max(15, Number(event.target.value) || 15),
-                            })
-                          }}
-                        />
-                      </label>
-                      <label className="dayplan__field">
-                        <span>Przerwa przed (min)</span>
+                  </li>
+                )
+              }
+  
+              if (item.kind === 'break' && stop) {
+                return (
+                  <li key={`break-${index}-${item.start}`} className="dayplan__item dayplan__item--break">
+                    <div className="dayplan__rail" aria-hidden="true" />
+                    <div className="dayplan__break">
+                      <span>
+                        Przerwa {item.start}–{item.end}
+                      </span>
+                      <label className="dayplan__field dayplan__field--inline">
+                        <span>minut</span>
                         <input
                           type="number"
                           min={0}
                           max={240}
                           step={5}
-                          value={stop.breakBeforeMinutes ?? 0}
+                          value={stop.breakBeforeMinutes ?? item.minutes}
                           disabled={loading}
                           onChange={(event) => {
+                            const minutes = Math.max(0, Number(event.target.value) || 0)
                             patchStop(stop.key, {
-                              breakBeforeMinutes: Math.max(0, Number(event.target.value) || 0),
+                              breakBeforeMinutes: minutes,
+                              // godzina startu = przyjazd + przerwa; czyścimy preferred, by nie walczył
+                              preferredStart: null,
                             })
                           }}
                         />
                       </label>
                     </div>
-                    <p className="dayplan__meta">
-                      Na osi: {item.start} → {item.end}
-                      {item.end_time_estimated ? ' · koniec szacowany' : ''}
-                    </p>
-                    <button
-                      type="button"
-                      className="dayplan__remove"
-                      onClick={() => removeStop(stop.key)}
-                    >
-                      Usuń
-                    </button>
+                  </li>
+                )
+              }
+  
+              if ((item.kind === 'event' || item.kind === 'attraction') && stop) {
+                return (
+                  <li
+                    key={stop.key}
+                    className={`dayplan__item dayplan__item--stop dayplan__item--${item.kind} ${dragKey === stop.key ? 'is-dragging' : ''}`}
+                    draggable={!loading}
+                    onDragStart={() => setDragKey(stop.key)}
+                    onDragEnd={() => setDragKey(null)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => onDropOn(stop.key)}
+                  >
+                    <div className="dayplan__rail" aria-hidden="true">
+                      <span className="dayplan__stop-dot" />
+                    </div>
+                    <div className="dayplan__card">
+                      <div className="dayplan__card-top">
+                        <p className="dayplan__clock">
+                          {item.start}
+                          <span>
+                            –{item.end}
+                            {item.end_time_estimated ? '*' : ''}
+                          </span>
+                        </p>
+                        <div className="dayplan__reorder">
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            disabled={loading || stopIndex <= 0}
+                            onClick={() => moveStop(stop.key, -1)}
+                            aria-label={`Przesuń „${stop.title}” wyżej`}
+                          >
+                            <span aria-hidden="true">↑</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            disabled={loading || stopIndex >= stops.length - 1}
+                            onClick={() => moveStop(stop.key, 1)}
+                            aria-label={`Przesuń „${stop.title}” niżej`}
+                          >
+                            <span aria-hidden="true">↓</span>
+                          </button>
+                        </div>
+                      </div>
+                      <p className="dayplan__kind">{item.kind === 'event' ? 'Wydarzenie' : 'Miejsce'}</p>
+                      <h3>{stop.title}</h3>
+                      {item.end_time_estimated && (
+                        <p className="dayplan__note">
+                          * Koniec szacowany — źródło nie podaje godziny zakończenia.
+                        </p>
+                      )}
+                      <details className="dayplan__edit">
+                        <summary>Zmień godzinę i czas pobytu</summary>
+                        <div className="dayplan__fields">
+                          <label className="dayplan__field">
+                            <span>Start</span>
+                            <input
+                              type="time"
+                              value={stop.preferredStart || item.start}
+                              disabled={loading}
+                              onChange={(event) => {
+                                const value = event.target.value || null
+                                patchStop(stop.key, {
+                                  preferredStart: value,
+                                  breakBeforeMinutes: 0,
+                                })
+                              }}
+                            />
+                          </label>
+                          <label className="dayplan__field">
+                            <span>Pobyt (min)</span>
+                            <input
+                              type="number"
+                              min={15}
+                              max={360}
+                              step={5}
+                              value={stop.visitMinutes}
+                              disabled={loading}
+                              onChange={(event) => {
+                                patchStop(stop.key, {
+                                  visitMinutes: Math.max(15, Number(event.target.value) || 15),
+                                })
+                              }}
+                            />
+                          </label>
+                          <label className="dayplan__field">
+                            <span>Przerwa przed (min)</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={240}
+                              step={5}
+                              value={stop.breakBeforeMinutes ?? 0}
+                              disabled={loading}
+                              onChange={(event) => {
+                                patchStop(stop.key, {
+                                  breakBeforeMinutes: Math.max(0, Number(event.target.value) || 0),
+                                })
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </details>
+                      <button type="button" className="link-button dayplan__remove" onClick={() => removeStop(stop.key)}>
+                        Usuń z planu
+                      </button>
+                    </div>
+                  </li>
+                )
+              }
+  
+              // przerwa bez powiązanego punktu (np. z automatycznego planu) — tylko podgląd
+              return (
+                <li
+                  key={`${item.kind}-${index}-${formatHm(index)}`}
+                  className={`dayplan__item dayplan__item--${item.kind}`}
+                >
+                  <div className="dayplan__rail" aria-hidden="true" />
+                  <div className="dayplan__break">
+                    <span>
+                      {item.kind === 'break'
+                        ? `Przerwa ${item.start}–${item.end} (${item.minutes} min)`
+                        : itemTitle(item)}
+                    </span>
                   </div>
                 </li>
               )
-            }
-
-            // break bez powiązanego stopu (np. z auto planu) — tylko podgląd
-            return (
-              <li
-                key={`${item.kind}-${index}-${formatHm(index)}`}
-                className={`dayplan__item dayplan__item--${item.kind}`}
-              >
-                <div className="dayplan__rail" aria-hidden="true" />
-                <div className="dayplan__card dayplan__card--muted">
-                  <p className="dayplan__kind">
-                    {item.kind === 'break' ? 'Przerwa' : item.kind}
-                  </p>
-                  <h3>{itemTitle(item)}</h3>
-                  <p className="dayplan__meta">
-                    {item.kind === 'break'
-                      ? `${item.start} → ${item.end} · ${item.minutes} min`
-                      : ''}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
+            })}
+          </ol>
+        </div>
 
         <div className="dayplan__map">
           <PlanRouteMap items={items} start={start} />

@@ -21,10 +21,10 @@ export const FEED_CATEGORIES: FeedCategory[] = [
   { id: 'ev-wystawa', label: 'Wystawy', eventTypes: ['wystawa'] },
   { id: 'ev-warsztat', label: 'Warsztaty', eventTypes: ['warsztat'] },
   { id: 'ev-spotkanie', label: 'Spotkania', eventTypes: ['spotkanie'] },
-  { id: 'ev-sport', label: 'Sport (wydarzenia)', eventTypes: ['sport'] },
+  { id: 'ev-sport', label: 'Sport', eventTypes: ['sport'] },
   { id: 'ev-spacer', label: 'Spacery', eventTypes: ['spacer'] },
   { id: 'ev-rodzinne', label: 'Rodzinne', eventTypes: ['rodzinne'] },
-  { id: 'ev-inne', label: 'Inne wydarzenia', eventTypes: ['inne'] },
+  { id: 'ev-inne', label: 'Inne', eventTypes: ['inne'] },
   // — atrakcje OSM —
   { id: 'at-muzeum', label: 'Muzea', attractionKinds: ['muzeum'] },
   { id: 'at-galeria', label: 'Galerie', attractionKinds: ['galeria'] },

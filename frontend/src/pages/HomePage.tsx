@@ -80,7 +80,7 @@ export function HomePage() {
         applyBuiltPlan({
           items: result.items,
           warnings: result.warnings,
-          summary: `Ręczny plan: ${next.length} punkt(ów) na ${planDate}`,
+          summary: null,
           date: planDate,
           start,
         })
@@ -120,7 +120,8 @@ export function HomePage() {
             className={mobileTab === 'events' ? 'is-active' : ''}
             onClick={() => setMobileTab('events')}
           >
-            Lista
+            <span className="tab-icon tab-icon--list" aria-hidden="true" />
+            Propozycje
           </button>
           <button
             type="button"
@@ -129,6 +130,7 @@ export function HomePage() {
             className={mobileTab === 'plan' ? 'is-active' : ''}
             onClick={() => setMobileTab('plan')}
           >
+            <span className="tab-icon tab-icon--plan" aria-hidden="true" />
             Plan dnia
           </button>
           <button
@@ -138,7 +140,8 @@ export function HomePage() {
             className={mobileTab === 'chat' ? 'is-active' : ''}
             onClick={() => setMobileTab('chat')}
           >
-            Czat
+            <span className="tab-icon tab-icon--chat" aria-hidden="true" />
+            Asystent
           </button>
         </div>
 
