@@ -64,7 +64,6 @@ Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
 Dostępne scrapery na start:
 - `demo_fixture` — lokalny HTML (offline)
 - `http_preview` — podgląd dowolnego URL (status, tytuł, linki, wycinek)
-- `team_sandbox` — plik do edycji przez ekipę: `backend/app/scrapers/team_sandbox.py`
 
 Scrapery prawdziwych źródeł (zapis do tabeli `events`):
 - `gbt` — Gdańsk Bay Tech, publiczne JSON API (`gdanskbaytech.pl/kalendarz/api/events`), bez naborów grantowych
