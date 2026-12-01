@@ -112,7 +112,8 @@ def test_returns_all_events_by_default_and_pages_on_request(client):
     data = client.get("/api/events", params=params).json()
     assert data["count"] == data["total"] and data["limit"] is None
     page = client.get("/api/events", params={**params, "limit": 2, "offset": 1}).json()
-    assert page["count"] == 2 and [e["id"] for e in page["events"]] == [e["id"] for e in data["events"][1:3]]
+    # id w FakeRepository są losowane przy każdym zapytaniu — porównujemy tytuły
+    assert page["count"] == 2 and [e["title"] for e in page["events"]] == [e["title"] for e in data["events"][1:3]]
 
 
 def test_ongoing_events_get_date_label(client):
