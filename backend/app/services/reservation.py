@@ -94,12 +94,12 @@ def analyze_event_reservation(event: Event) -> dict[str, Any]:
         return {
             "status": "not_required",
             "label": "Bez zapisów",
-            "message": "Nie trzeba wcześniej rezerwować — według źródła wejście jest bez zapisów.",
+            "message": "Nie trzeba wcześniej rezerwować — wejście jest bez zapisów.",
             "action_url": source_url,
-            "action_label": "Zobacz w źródle",
+            "action_label": "Zobacz stronę",
             "contact_email": email,
             "contact_phone": phone,
-            "basis": f"ze źródła: {note}" if _NO_RESERVATION_RE.search(note) else "ze źródła (opis wydarzenia)",
+            "basis": note if _NO_RESERVATION_RE.search(note) else "opis wydarzenia",
         }
 
     # 2. Jawny wymóg zapisów / rejestracji / rezerwacji
@@ -112,21 +112,21 @@ def analyze_event_reservation(event: Event) -> dict[str, Any]:
         elif note_url:
             action_label = "Zapisz się na stronie"
         else:
-            action_label = "Zapisy w źródle"
+            action_label = "Zapisy na stronie"
 
         if email and not reg_url:
-            message = f"Złóż rezerwację wcześniej — źródło podaje obowiązkowe zapisy (e-mail: {email})."
+            message = f"Złóż rezerwację wcześniej — obowiązkowe zapisy (e-mail: {email})."
         elif reg_url:
-            message = "Złóż rezerwację wcześniej — źródło wymaga wcześniejszych zapisów przez formularz."
+            message = "Złóż rezerwację wcześniej — obowiązują zapisy przez formularz."
         else:
-            message = "Złóż rezerwację wcześniej — źródło informuje, że obowiązują zapisy lub rezerwacja."
+            message = "Złóż rezerwację wcześniej — obowiązują zapisy lub rezerwacja."
 
         basis = (
-            "link do zapisów ze źródła"
+            "link do zapisów"
             if reg_url
-            else f"ze źródła: {note}"
+            else note
             if note_requires
-            else "ze źródła (opis wydarzenia)"
+            else "opis wydarzenia"
         )
         return {
             "status": "required",
@@ -148,12 +148,12 @@ def analyze_event_reservation(event: Event) -> dict[str, Any]:
     )
     if is_paid:
         action_url = ticket_url or note_url or source_url
-        action_label = "Kup / zarezerwuj bilet" if (ticket_url or note_url) else "Sprawdź bilety w źródle"
-        basis = f"ze źródła: {note}" if note else "wydarzenie płatne wg źródła"
+        action_label = "Kup / zarezerwuj bilet" if (ticket_url or note_url) else "Sprawdź bilety"
+        basis = note if note else "wydarzenie płatne"
         return {
             "status": "tickets",
             "label": "Wymagany bilet",
-            "message": "Wydarzenie biletowane — warto kupić lub zarezerwować bilet wcześniej w źródle.",
+            "message": "Wydarzenie biletowane — warto kupić lub zarezerwować bilet wcześniej.",
             "action_url": action_url,
             "action_label": action_label,
             "contact_email": email,
@@ -166,21 +166,21 @@ def analyze_event_reservation(event: Event) -> dict[str, Any]:
         return {
             "status": "recommended",
             "label": "Warto zarezerwować",
-            "message": "Źródło zaleca wcześniejszą rezerwację miejsca przed wyjściem.",
+            "message": "Organizator zaleca wcześniejszą rezerwację miejsca.",
             "action_url": note_url or source_url,
-            "action_label": "Sprawdź w źródle",
+            "action_label": "Sprawdź na stronie",
             "contact_email": email,
             "contact_phone": phone,
-            "basis": "ze źródła (opis wydarzenia)",
+            "basis": "opis wydarzenia",
         }
 
     # 5. Brak danych w źródle — nie zgadujemy
     return {
         "status": "unknown",
         "label": "Rezerwacja: brak danych",
-        "message": "Źródło nie podaje, czy trzeba rezerwować wcześniej — sprawdź na stronie organizatora.",
+        "message": "Brak informacji, czy trzeba rezerwować wcześniej — sprawdź na stronie organizatora.",
         "action_url": source_url,
-        "action_label": "Sprawdź w źródle",
+        "action_label": "Sprawdź na stronie",
         "contact_email": email,
         "contact_phone": phone,
         "basis": None,
@@ -197,7 +197,7 @@ def analyze_attraction_reservation(attraction: Attraction) -> dict[str, Any]:
         return {
             "status": "not_required",
             "label": "Bez rezerwacji",
-            "message": "Rezerwacja nie jest wymagana (wg OpenStreetMap).",
+            "message": "Rezerwacja nie jest wymagana.",
             "action_url": action_url,
             "action_label": action_label,
             "contact_email": None,
@@ -208,7 +208,7 @@ def analyze_attraction_reservation(attraction: Attraction) -> dict[str, Any]:
         return {
             "status": "required",
             "label": "Wymagana rezerwacja",
-            "message": "Złóż rezerwację wcześniej — wymagana rezerwacja (wg OpenStreetMap).",
+            "message": "Złóż rezerwację wcześniej — wymagana rezerwacja.",
             "action_url": action_url,
             "action_label": "Zarezerwuj na stronie" if attraction.website else action_label,
             "contact_email": None,
@@ -219,7 +219,7 @@ def analyze_attraction_reservation(attraction: Attraction) -> dict[str, Any]:
         return {
             "status": "recommended",
             "label": "Warto zarezerwować",
-            "message": "Warto złożyć rezerwację wcześniej — OpenStreetMap oznacza rezerwację jako zalecaną.",
+            "message": "Warto złożyć rezerwację wcześniej.",
             "action_url": action_url,
             "action_label": "Zarezerwuj na stronie" if attraction.website else action_label,
             "contact_email": None,
@@ -230,7 +230,7 @@ def analyze_attraction_reservation(attraction: Attraction) -> dict[str, Any]:
         return {
             "status": "recommended",
             "label": "Możliwa rezerwacja",
-            "message": "Miejsce przyjmuje wcześniejsze rezerwacje (wg OpenStreetMap) — w godzinach szczytu warto zarezerwować.",
+            "message": "Miejsce przyjmuje wcześniejsze rezerwacje — w godzinach szczytu warto zarezerwować.",
             "action_url": action_url,
             "action_label": "Zarezerwuj na stronie" if attraction.website else action_label,
             "contact_email": None,
@@ -241,7 +241,7 @@ def analyze_attraction_reservation(attraction: Attraction) -> dict[str, Any]:
     return {
         "status": "unknown",
         "label": "Rezerwacja: brak danych",
-        "message": "OpenStreetMap nie podaje, czy potrzebna jest rezerwacja — sprawdź na stronie miejsca lub telefonicznie.",
+        "message": "Brak informacji, czy potrzebna jest rezerwacja — sprawdź na stronie miejsca lub telefonicznie.",
         "action_url": action_url,
         "action_label": action_label,
         "contact_email": None,

@@ -30,9 +30,9 @@ export function fallbackReservation(sourceUrl?: string | null, phone?: string | 
   return {
     status: 'unknown',
     label: 'Rezerwacja: brak danych',
-    message: 'Źródło nie podaje, czy trzeba rezerwować wcześniej — sprawdź na stronie organizatora.',
+    message: 'Brak informacji, czy trzeba rezerwować wcześniej — sprawdź na stronie organizatora.',
     action_url: sourceUrl ?? null,
-    action_label: sourceUrl ? 'Sprawdź w źródle' : null,
+    action_label: sourceUrl ? 'Sprawdź na stronie' : null,
     contact_email: null,
     contact_phone: phone ?? null,
     basis: null,

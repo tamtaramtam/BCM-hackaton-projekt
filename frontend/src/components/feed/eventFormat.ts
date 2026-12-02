@@ -75,7 +75,7 @@ export function formatWhenDetailed(event: Event, focusDate?: string): string {
     event.start_date &&
     event.start_date < focus
   ) {
-    return `${base} (w źródle od ${shortDate(event.start_date)})`
+    return `${base} (od ${shortDate(event.start_date)})`
   }
   return base
 }
@@ -97,4 +97,25 @@ export function formatPlaceFull(event: Event): string {
     event.location.city,
   ].filter(Boolean)
   return parts.length > 0 ? parts.join(', ') : 'brak danych o miejscu'
+}
+
+/** Miejsce rozbite na czytelne wiersze (nazwa / adres / dzielnica), bez powtórzeń ze scrapera. */
+export function formatPlaceParts(event: Event): { name: string | null; address: string | null; area: string | null } {
+  const norm = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const name = event.location.name?.trim() || null
+  let address = event.location.address?.trim() || null
+  if (address) {
+    // Źródło często dokleja nazwę miejsca (czasem dwukrotnie) i miasto do adresu — zostawiamy samą ulicę.
+    const nameKey = name ? norm(name) : null
+    const areaKeys = [event.location.district, event.location.city].filter(Boolean).map((v) => norm(String(v)))
+    const pieces = address
+      .split(',')
+      .map((piece) => piece.trim())
+      .filter((piece) => piece && norm(piece) !== nameKey && !areaKeys.includes(norm(piece)))
+    address = pieces.length > 0 ? [...new Set(pieces)].join(', ') : null
+  }
+  const areaParts = [event.location.district, event.location.city].filter(
+    (value, index, all): value is string => Boolean(value) && all.indexOf(value) === index,
+  )
+  return { name, address, area: areaParts.length > 0 ? areaParts.join(', ') : null }
 }

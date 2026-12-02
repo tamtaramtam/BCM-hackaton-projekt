@@ -19,7 +19,7 @@ function summaryParts(totals: NonNullable<ReturnType<typeof useDayPlanner>['plan
   if (totals.known_cost > 0) parts.push(`koszt ${formatZl(totals.known_cost)}`)
   else if (totals.unknown_cost_items === 0) parts.push('za darmo')
   if (totals.unknown_cost_items > 0) {
-    parts.push(`${totals.unknown_cost_items} bez ceny w źródle`)
+    parts.push(`${totals.unknown_cost_items} bez podanej ceny`)
   }
   return parts
 }

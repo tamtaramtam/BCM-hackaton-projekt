@@ -217,12 +217,12 @@ export async function rebuildPlanTimeline(options: {
     const endMin = startMin + visit
     if (stop.kind === 'event' && stop.flexible && windowEnd == null) {
       warnings.push(
-        `„${stop.title}”: źródło podaje tylko zakres dat, bez godzin otwarcia — sprawdź je pod linkiem.`,
+        `„${stop.title}”: podany jest tylko zakres dat, bez godzin otwarcia — sprawdź je pod linkiem.`,
       )
     }
     if (stop.flexible && windowEnd != null && endMin > windowEnd) {
       warnings.push(
-        `„${stop.title}”: według źródła czynne do ${formatHm(windowEnd)}, a plan zakłada pobyt do ${formatHm(endMin)}.`,
+        `„${stop.title}”: czynne do ${formatHm(windowEnd)}, a plan zakłada pobyt do ${formatHm(endMin)}.`,
       )
     }
     if (stop.kind === 'event' && stop.event) {

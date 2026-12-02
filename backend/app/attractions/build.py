@@ -64,9 +64,9 @@ KINDS: dict[tuple[str, str], tuple[str, str, bool | None, int]] = {
 }
 KIND_LABELS = {kind: label for kind, label, _, _ in KINDS.values()}
 WHEELCHAIR_TEXT = {
-    "yes": "dostępne dla osób na wózku (wg OpenStreetMap)",
-    "limited": "częściowo dostępne dla osób na wózku (wg OpenStreetMap)",
-    "no": "niedostępne dla osób na wózku (wg OpenStreetMap)",
+    "yes": "dostępne dla osób na wózku",
+    "limited": "częściowo dostępne dla osób na wózku",
+    "no": "niedostępne dla osób na wózku",
 }
 OSM_ACCESSIBILITY_KEYS = (
     "wheelchair",
@@ -147,23 +147,23 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     osm_a11y = {key: clean_text(tags.get(key)) for key in OSM_ACCESSIBILITY_KEYS if clean_text(tags.get(key))}
     notes = [WHEELCHAIR_TEXT[wheelchair]] if wheelchair in WHEELCHAIR_TEXT else []
     if osm_a11y.get("toilets:wheelchair") == "yes":
-        notes.append("Toaleta dostępna dla wózków (wg OpenStreetMap).")
+        notes.append("Toaleta dostępna dla wózków.")
     elif osm_a11y.get("toilets:wheelchair") == "no":
-        notes.append("Toaleta niedostępna dla wózków (wg OpenStreetMap).")
+        notes.append("Toaleta niedostępna dla wózków.")
     if (steps := osm_a11y.get("step_count")) and steps.isdigit() and int(steps) > 0:
-        notes.append(f"Schody: {steps} stopni (wg OpenStreetMap).")
+        notes.append(f"Schody: {steps} stopni.")
     if osm_a11y.get("ramp") == "yes":
-        notes.append("Podjazd / rampa (wg OpenStreetMap).")
+        notes.append("Podjazd / rampa.")
     elif osm_a11y.get("ramp") == "no":
-        notes.append("Brak podjazdu (wg OpenStreetMap).")
+        notes.append("Brak podjazdu.")
     if (elev := osm_a11y.get("elevator") or osm_a11y.get("lift")) == "yes":
-        notes.append("Winda (wg OpenStreetMap).")
+        notes.append("Winda.")
     elif elev == "no":
-        notes.append("Brak windy (wg OpenStreetMap).")
+        notes.append("Brak windy.")
     if osm_a11y.get("hearing_loop") == "yes":
-        notes.append("Pętla indukcyjna (wg OpenStreetMap).")
+        notes.append("Pętla indukcyjna.")
     if osm_a11y.get("changing_table") == "yes":
-        notes.append("Przewijak (wg OpenStreetMap).")
+        notes.append("Przewijak.")
     if description := clean_text(tags.get("wheelchair:description:pl") or tags.get("wheelchair:description")):
         notes.append(description)
     fee = tags.get("fee")

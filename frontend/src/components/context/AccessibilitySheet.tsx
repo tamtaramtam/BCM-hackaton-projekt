@@ -7,7 +7,7 @@ import { Sheet } from '../ui/Sheet'
 const MOVING: Array<{ id: AccessibilityNeed; label: string; hint: string }> = [
   { id: 'mobilnosc', label: 'Chodzę wolniej', hint: 'Krótsze dojścia, wolniejsze tempo, najwyżej jedna przesiadka.' },
   { id: 'wózek', label: 'Poruszam się na wózku', hint: 'Tylko kursy przystosowane i miejsca bez potwierdzonych barier.' },
-  { id: 'bez_schodow', label: 'Unikam schodów', hint: 'Krótsze dojścia; omijamy miejsca ze schodami opisanymi w źródle.' },
+  { id: 'bez_schodow', label: 'Unikam schodów', hint: 'Krótsze dojścia; omijamy miejsca z opisanymi schodami.' },
 ]
 
 const COMFORT: Array<{ id: AccessibilityNeed; label: string; hint: string }> = [

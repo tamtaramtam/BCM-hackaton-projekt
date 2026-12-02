@@ -22,21 +22,21 @@ function DetailRow({
 }: {
   label: string
   value: string | null | undefined
-  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że źródło go nie podaje. */
+  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że brak danych. */
   always?: boolean
 }) {
   if (!value && !always) return null
   return (
     <div className="event-sheet__row">
       <dt>{label}</dt>
-      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych w źródle'}</dd>
+      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych'}</dd>
     </div>
   )
 }
 
 function formatAttractionPrice(attraction: Attraction): string {
   if (attraction.is_free === true) return 'Wstęp wolny'
-  if (attraction.is_free === false) return 'Płatne (wg OSM)'
+  if (attraction.is_free === false) return 'Płatne'
   return 'Cena: brak danych'
 }
 
@@ -123,13 +123,11 @@ export function AttractionDetailSheet({
           {attraction.name}
         </h2>
 
-        <div className="event-sheet__hero-meta">
-          <p>
-            <strong>{attraction.date_label ?? 'Stałe miejsce'}</strong>
-          </p>
-          <p>{attraction.address ?? 'Gdańsk'}</p>
-          <p className="event-sheet__price">{formatAttractionPrice(attraction)}</p>
-        </div>
+        <dl className="event-sheet__grid event-sheet__facts">
+          <DetailRow label="Kiedy" value={attraction.date_label ?? 'Stałe miejsce'} />
+          <DetailRow label="Adres" value={attraction.address ?? 'Gdańsk'} />
+          <DetailRow label="Cena" value={formatAttractionPrice(attraction)} />
+        </dl>
 
         <ReservationPanel
           itemKey={`attraction:${attraction.id}`}
@@ -145,7 +143,6 @@ export function AttractionDetailSheet({
         />
 
         <dl className="event-sheet__grid">
-          <DetailRow label="Źródło" value={attraction.source_name || 'OpenStreetMap'} />
           <DetailRow
             label="Odległość"
             value={
@@ -156,8 +153,7 @@ export function AttractionDetailSheet({
                 : null
             }
           />
-          <DetailRow label="Godziny (OSM)" value={attraction.opening_hours_raw} always />
-          <DetailRow label="Status dnia" value={attraction.date_label} />
+          <DetailRow label="Godziny otwarcia" value={attraction.opening_hours_raw} always />
           <DetailRow label="Pod dachem" value={indoorLabel(attraction)} always />
           <DetailRow
             label="Czas wizyty"

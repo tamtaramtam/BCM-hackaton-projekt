@@ -260,11 +260,11 @@ def analyze_notes(notes: str | None, source_name: str | None = None) -> dict[str
 
     extras: list[dict[str, str]] = []
     if wheelchair_pos and wheelchair_bar:
-        extras.append(_item("wheelchair", "Wózek / mobilność", "limited", "częściowo dostępne dla wózków (wg źródła)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "limited", "częściowo dostępne dla wózków"))
     elif wheelchair_pos:
-        extras.append(_item("wheelchair", "Wózek / mobilność", "available", "dostępne dla wózków (wg źródła)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "available", "dostępne dla wózków"))
     elif wheelchair_bar:
-        extras.append(_item("wheelchair", "Wózek / mobilność", "barrier", "niedostępne dla wózków (wg źródła)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "barrier", "niedostępne dla wózków"))
 
     if pjm_status != "unknown":
         extras.append(_item("sign_language", "Język migowy (PJM)", pjm_status, pjm_text))
@@ -309,26 +309,26 @@ def analyze_osm_tags(
     step_count = osm.get("step_count")
     ramp = osm.get("ramp")
     if step_count and step_count.isdigit() and int(step_count) > 0:
-        stairs_item = _item("stairs", "Schody / wejście", "barrier", f"schody ({step_count} stopni wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "barrier", f"schody ({step_count} stopni)")
     elif ramp == "yes":
-        stairs_item = _item("stairs", "Schody / wejście", "available", "podjazd / rampa (wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "available", "podjazd / rampa")
     elif ramp == "no":
-        stairs_item = _item("stairs", "Schody / wejście", "barrier", "brak podjazdu (wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "barrier", "brak podjazdu")
     elif wc == "yes":
-        stairs_item = _item("stairs", "Schody / wejście", "available", "wejście bez barier dla wózka (wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "available", "wejście bez barier dla wózka")
     elif wc == "limited":
-        stairs_item = _item("stairs", "Schody / wejście", "limited", "częściowa dostępność wejścia (wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "limited", "częściowa dostępność wejścia")
     elif wc == "no":
-        stairs_item = _item("stairs", "Schody / wejście", "barrier", "bariery architektoniczne — niedostępne dla wózka (wg OSM)")
+        stairs_item = _item("stairs", "Schody / wejście", "barrier", "bariery architektoniczne — niedostępne dla wózka")
     else:
         stairs_item = _unknown("stairs", "Schody / wejście")
 
     # 2. Winda
     elev = osm.get("elevator") or osm.get("lift")
     if elev == "yes":
-        elevator_item = _item("elevator", "Winda", "available", "jest winda (wg OSM)")
+        elevator_item = _item("elevator", "Winda", "available", "jest winda")
     elif elev == "no":
-        elevator_item = _item("elevator", "Winda", "barrier", "brak windy (wg OSM)")
+        elevator_item = _item("elevator", "Winda", "barrier", "brak windy")
     else:
         elevator_item = _unknown("elevator", "Winda")
 
@@ -336,22 +336,22 @@ def analyze_osm_tags(
     wc_toilet = osm.get("toilets:wheelchair")
     plain_toilet = osm.get("toilets")
     if wc_toilet == "yes":
-        toilet_item = _item("toilet", "Toaleta", "available", "toaleta dostępna dla wózków (wg OSM)")
+        toilet_item = _item("toilet", "Toaleta", "available", "toaleta dostępna dla wózków")
     elif wc_toilet == "no":
-        toilet_item = _item("toilet", "Toaleta", "barrier", "toaleta niedostępna dla wózków (wg OSM)")
+        toilet_item = _item("toilet", "Toaleta", "barrier", "toaleta niedostępna dla wózków")
     elif plain_toilet == "yes":
         toilet_item = _item("toilet", "Toaleta", "limited", "toaleta na miejscu (brak info o dostosowaniu w OSM)")
     elif plain_toilet == "no":
-        toilet_item = _item("toilet", "Toaleta", "barrier", "brak toalety (wg OSM)")
+        toilet_item = _item("toilet", "Toaleta", "barrier", "brak toalety")
     else:
         toilet_item = _unknown("toilet", "Toaleta")
 
     # 4. Pętla indukcyjna
     loop = osm.get("hearing_loop")
     if loop == "yes":
-        loop_item = _item("hearing_loop", "Pętla indukcyjna", "available", "pętla indukcyjna (wg OSM)")
+        loop_item = _item("hearing_loop", "Pętla indukcyjna", "available", "pętla indukcyjna")
     elif loop == "no":
-        loop_item = _item("hearing_loop", "Pętla indukcyjna", "barrier", "brak pętli indukcyjnej (wg OSM)")
+        loop_item = _item("hearing_loop", "Pętla indukcyjna", "barrier", "brak pętli indukcyjnej")
     else:
         loop_item = _unknown("hearing_loop", "Pętla indukcyjna")
 
@@ -359,16 +359,16 @@ def analyze_osm_tags(
 
     extras: list[dict[str, str]] = []
     if wc == "yes":
-        extras.append(_item("wheelchair", "Wózek / mobilność", "available", "dostępne dla osób na wózku (wg OSM)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "available", "dostępne dla osób na wózku"))
     elif wc == "limited":
-        extras.append(_item("wheelchair", "Wózek / mobilność", "limited", "częściowo dostępne dla wózków (wg OSM)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "limited", "częściowo dostępne dla wózków"))
     elif wc == "no":
-        extras.append(_item("wheelchair", "Wózek / mobilność", "barrier", "niedostępne dla wózków (wg OSM)"))
+        extras.append(_item("wheelchair", "Wózek / mobilność", "barrier", "niedostępne dla wózków"))
 
     if osm.get("changing_table") == "yes":
-        extras.append(_item("changing_table", "Przewijak", "available", "przewijak (wg OSM)"))
+        extras.append(_item("changing_table", "Przewijak", "available", "przewijak"))
     if osm.get("handrail") == "yes":
-        extras.append(_item("handrail", "Poręcz", "available", "poręcz (wg OSM)"))
+        extras.append(_item("handrail", "Poręcz", "available", "poręcz"))
 
     has_data = any(item["status"] != "unknown" for item in core) or bool(extras)
 

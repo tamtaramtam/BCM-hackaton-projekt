@@ -90,8 +90,8 @@ export function localWarnings(
   if (unknownPrice > 0) {
     warnings.push(
       unknownPrice === 1
-        ? '1 punkt bez ceny w źródle — sprawdź pod linkiem.'
-        : `${unknownPrice} punkty bez ceny w źródle — sprawdź pod linkami.`,
+        ? '1 punkt bez podanej ceny — sprawdź pod linkiem.'
+        : `${unknownPrice} punkty bez podanej ceny — sprawdź pod linkami.`,
     )
   }
   return warnings

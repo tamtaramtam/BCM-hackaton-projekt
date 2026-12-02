@@ -129,7 +129,7 @@ def effects_from_profile(profile: ProfilePreferences | None) -> ProfileEffects:
         effects.walk_speed = "slow"
         effects.max_walk_m = _tighten(effects.max_walk_m, 400)
         effects.max_transfers = _tighten(effects.max_transfers, 1)
-        effects.accessibility_checks.append(("mobility", "dostępność dla wózków wg źródła"))
+        effects.accessibility_checks.append(("mobility", "dostępność dla wózków"))
     if needs & {AccessibilityNeed.MOBILNOSC, AccessibilityNeed.BEZ_SCHODOW}:
         effects.walk_speed = "slow"
         effects.max_walk_m = _tighten(effects.max_walk_m, 500)
@@ -137,11 +137,11 @@ def effects_from_profile(profile: ProfilePreferences | None) -> ProfileEffects:
         if AccessibilityNeed.BEZ_SCHODOW in needs:
             effects.avoid_stairs = True
         if not any(kind == "mobility" for kind, _ in effects.accessibility_checks):
-            effects.accessibility_checks.append(("mobility", "bez barier wg źródła"))
+            effects.accessibility_checks.append(("mobility", "bez barier"))
     if AccessibilityNeed.SLUCH in needs:
-        effects.accessibility_checks.append(("hearing", "pętla indukcyjna / PJM wg źródła"))
+        effects.accessibility_checks.append(("hearing", "pętla indukcyjna / PJM"))
     if AccessibilityNeed.WZROK in needs:
-        effects.accessibility_checks.append(("sight", "udogodnienia dla niewidomych wg źródła"))
+        effects.accessibility_checks.append(("sight", "udogodnienia dla niewidomych"))
         effects.simple_language = True
     if AccessibilityNeed.LATWY_JEZYK in needs:
         effects.simple_language = True
@@ -229,7 +229,7 @@ def score_and_reasons(
     audience_hit = set(event.audience) & effects.audience
     if audience_hit:
         bonus -= 10
-        reasons.append(", ".join(sorted(AUDIENCE_LABELS.get(a, a.value) for a in audience_hit)) + " (wg źródła)")
+        reasons.append(", ".join(sorted(AUDIENCE_LABELS.get(a, a.value) for a in audience_hit)) + "")
 
     summary = accessibility or analyze_notes(event.accessibility_notes, event.source_name)
     for kind, reason in effects.accessibility_checks:

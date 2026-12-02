@@ -194,7 +194,7 @@ export function ProposalsFeed() {
         active={selectedId === event.id}
         planned={planStopKeys.has(`event:${event.id}`)}
         addLabel={otherDay ? `Zaplanuj na ${dateShort(eventDay)}` : undefined}
-        addDisabledReason={stop ? null : 'źródło nie podaje lokalizacji, więc nie zaplanuję dojazdu'}
+        addDisabledReason={stop ? null : 'brak lokalizacji, więc nie zaplanuję dojazdu'}
         onOpen={() => setSelectedId(event.id)}
         onAdd={() => {
           if (stop) actions.addStop(stop, otherDay ? { date: eventDay } : undefined)
@@ -353,7 +353,7 @@ export function ProposalsFeed() {
             />
             Pod dachem
           </label>
-          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone w źródle jako bez schodów / dla wózków">
+          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone jako bez schodów / dla wózków">
             <input
               type="checkbox"
               checked={Boolean(filters.stepFreeOnly)}
@@ -462,7 +462,7 @@ export function ProposalsFeed() {
               )}
             </summary>
             <div className="feed-more__body">
-              <p className="feed-more__group">Tylko potwierdzone w źródle</p>
+              <p className="feed-more__group">Tylko potwierdzone</p>
               <div className="chip-row" role="group" aria-label="Filtry barier i dostępności">
                 <button
                   type="button"
@@ -618,7 +618,7 @@ export function ProposalsFeed() {
               </FeedSection>
               <FeedSection
                 id="feed-unknown"
-                title="Godzina nieznana — sprawdź w źródle"
+                title="Godzina nieznana — sprawdź na stronie"
                 total={sections.unknown.length}
                 limit={LIMITS.unknown}
                 expanded={isOpen('unknown')}

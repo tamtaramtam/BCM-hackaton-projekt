@@ -129,7 +129,7 @@ export function StopCard({
         showUnknown
       />
       {item.end_time_estimated && (
-        <p className="dayplan__note">* Koniec szacowany — źródło nie podaje godziny zakończenia.</p>
+        <p className="dayplan__note">* Koniec szacowany — brak godziny zakończenia.</p>
       )}
 
       <div className="dayplan__card-actions">
