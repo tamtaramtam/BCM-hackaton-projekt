@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AccountSettings } from './auth/AccountSettings'
 import { useAuth } from '../context/AuthContext'
+import { Icon } from './ui/Icon'
 
 type HeaderProps = {
   simplified?: boolean
@@ -32,6 +33,7 @@ export function Header({ simplified = false, actions }: HeaderProps) {
               {!loading && !user && (
                 <>
                   <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>
+                    <Icon name="login" />
                     Zaloguj
                   </button>
                   <button
@@ -39,6 +41,7 @@ export function Header({ simplified = false, actions }: HeaderProps) {
                     className="btn btn--primary btn--compact auth-actions__register"
                     onClick={openRegister}
                   >
+                    <Icon name="register" />
                     Utwórz konto
                   </button>
                 </>
@@ -50,6 +53,7 @@ export function Header({ simplified = false, actions }: HeaderProps) {
                   className="btn btn--ghost btn--compact"
                   onClick={() => setSettingsOpen(true)}
                 >
+                  <Icon name="settings" />
                   Ustawienia
                 </button>
                 <button
@@ -57,6 +61,7 @@ export function Header({ simplified = false, actions }: HeaderProps) {
                   className="btn btn--ghost btn--compact"
                   onClick={() => void logout()}
                 >
+                  <Icon name="logout" />
                   Wyloguj
                 </button>
                 </>

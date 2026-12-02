@@ -284,7 +284,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ułatwienia">
                 {ACCESS_OPTIONS.map(([value, label]) => {
                   const active = prefs.accessibility_needs.includes(value)
-                  return (
+                  const button = (
                     <button
                       key={value}
                       type="button"
@@ -299,6 +299,22 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       {label}
                     </button>
                   )
+                  if (value !== 'bez_schodow') return button
+                  return [
+                    button,
+                    <button
+                      key="no_transfers"
+                      type="button"
+                      className={`choice ${draft.no_transfers ? 'is-active' : ''}`}
+                      aria-pressed={draft.no_transfers}
+                      onClick={() => {
+                        setDraft({ ...draft, no_transfers: !draft.no_transfers })
+                        setInfo(null)
+                      }}
+                    >
+                      Bez przesiadek
+                    </button>,
+                  ]
                 })}
               </div>
             </section>

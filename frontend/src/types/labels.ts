@@ -59,12 +59,13 @@ export const TRANSPORT_LABELS: Record<TransportPreference, string> = {
   dowolny: 'Bez preferencji',
 }
 
+/** Te same nazwy i kolejność co w panelu „Dostępność i ułatwienia”. */
 export const ACCESSIBILITY_LABELS: Record<AccessibilityNeed, string> = {
-  mobilnosc: 'Ograniczona mobilność',
-  wzrok: 'Problemy ze wzrokiem',
-  sluch: 'Problemy ze słuchem',
+  mobilnosc: 'Chodzę wolniej',
   wózek: 'Poruszam się na wózku',
   bez_schodow: 'Unikam schodów',
-  latwy_jezyk: 'Prosty, jasny język',
-  cisza: 'Preferuję ciche miejsca',
+  latwy_jezyk: 'Prosty język',
+  sluch: 'Słabiej słyszę',
+  wzrok: 'Słabiej widzę',
+  cisza: 'Wolę ciche miejsca',
 }

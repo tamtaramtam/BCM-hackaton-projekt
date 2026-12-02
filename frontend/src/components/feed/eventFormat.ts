@@ -110,7 +110,7 @@ export function formatPlaceFull(event: Event): string {
   return parts.length > 0 ? parts.join(', ') : 'brak danych o miejscu'
 }
 
-/** Miejsce rozbite na czytelne wiersze (nazwa / adres / dzielnica), bez powtórzeń ze scrapera. */
+/** Miejsce rozbite na czytelne wiersze (nazwa / adres / dzielnica), bez powtórzeń ze scrapera i bez samego miasta. */
 export function formatPlaceParts(event: Event): { name: string | null; address: string | null; area: string | null } {
   const norm = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   const name = event.location.name?.trim() || null
@@ -125,10 +125,18 @@ export function formatPlaceParts(event: Event): { name: string | null; address: 
       .filter((piece) => piece && norm(piece) !== nameKey && !areaKeys.includes(norm(piece)))
     address = pieces.length > 0 ? [...new Set(pieces)].join(', ') : null
   }
-  const areaParts = [event.location.district, event.location.city].filter(
-    (value, index, all): value is string => Boolean(value) && all.indexOf(value) === index,
-  )
-  return { name, address, area: areaParts.length > 0 ? areaParts.join(', ') : null }
+  // „Okolica” tylko gdy to prawdziwa dzielnica — samo „Gdańsk” (miasto) nic nie mówi,
+  // a dzielnicy już obecnej w adresie nie powtarzamy.
+  const district = event.location.district?.trim() || null
+  const city = event.location.city?.trim() || null
+  const area =
+    district &&
+    norm(district) !== norm(city ?? '') &&
+    norm(district) !== 'gdańsk' &&
+    !(address && norm(address).includes(norm(district)))
+      ? district
+      : null
+  return { name, address, area }
 }
 
 /**

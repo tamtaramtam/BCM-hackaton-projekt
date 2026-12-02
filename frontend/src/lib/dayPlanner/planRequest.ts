@@ -4,6 +4,7 @@ import type { ProfilePreferences } from '../../types/user'
 import { formatHm } from '../rebuildPlanTimeline'
 import type { RouteMobility } from '../rebuildPlanTimeline'
 import type { FreeTime } from './types'
+import { loadGuestProfile } from '../profileCookie'
 
 export const DEFAULT_START = {
   lat: 54.352,
@@ -31,7 +32,7 @@ export function defaultFreeTime(): FreeTime {
     start: { ...DEFAULT_START },
     radiusKm: 5,
     budget: null,
-    mobility: {},
+    mobility: loadGuestProfile().no_transfers ? { max_transfers: 0 } : {},
     withKids: false,
   }
 }

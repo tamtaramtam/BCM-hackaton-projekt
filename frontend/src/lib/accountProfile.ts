@@ -28,6 +28,8 @@ export type AccountDraft = {
   last_name: string
   phone: string
   residence: string
+  /** „Bez przesiadek” — zapisywane w danych konta i na urządzeniu (nie w tabeli profiles). */
+  no_transfers: boolean
   preferences: ProfilePreferences
 }
 
@@ -153,6 +155,8 @@ export async function loadAccountDraft(
     last_name: text(row?.last_name) || text(meta.last_name),
     phone: text(row?.phone) || text(meta.phone),
     residence: text(row?.residence) || text(meta.residence) || text(guest.residence),
+    no_transfers:
+      typeof meta.no_transfers === 'boolean' ? meta.no_transfers : Boolean(guest.no_transfers),
     preferences: withMetaInterests(mergePrefs(prefsFromRow(row), guest.preferences), meta),
   }
 }
@@ -263,6 +267,7 @@ export async function saveAccountDraft(
       phone,
       residence,
       interests: preferences.interests,
+      no_transfers: draft.no_transfers,
     },
   })
   if (authError) {
@@ -274,6 +279,7 @@ export async function saveAccountDraft(
     preferences,
     first_name,
     residence,
+    no_transfers: draft.no_transfers,
   })
   window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
   return preferences
