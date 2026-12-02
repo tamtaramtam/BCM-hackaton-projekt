@@ -293,6 +293,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                   type="time"
                   step={900}
                   value={time.draft.to}
+                  title="Godzina końca: najpóźniej 23:59 (północ)"
                   aria-invalid={Boolean(time.error)}
                   onChange={(event) => time.change('to', event.target.value)}
                 />
@@ -303,6 +304,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                 {time.error}
               </p>
             )}
+            {!time.error && time.note && <p className="ctx-note">{time.note}</p>}
           </div>
 
           <div className="simple-block">
