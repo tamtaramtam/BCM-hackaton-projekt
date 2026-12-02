@@ -24,7 +24,13 @@ export type PlanAlternative = {
   indoor?: boolean | null
 }
 
-export type WeatherPeriod = { from: string; to: string }
+export type WeatherPeriod = {
+  from: string
+  to: string
+  /** Prawdziwy koniec, gdy opad trwa po północy (HH:MM następnego dnia). */
+  until?: string
+  until_next_day?: boolean
+}
 
 export type WeatherHour = {
   hour: string

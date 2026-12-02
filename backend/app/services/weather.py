@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time as _time
 from dataclasses import dataclass, field
-from datetime import date, time
+from datetime import date, time, timedelta
 from typing import Any
 
 import httpx
@@ -105,6 +105,8 @@ class DayForecast:
     hours: list[HourForecast] = field(default_factory=list)
     reason: str | None = None
     attribution: str = ATTRIBUTION
+    # Godziny następnego dnia: opad trwający po północy nie kończy się „o 23:59”.
+    next_hours: list[HourForecast] = field(default_factory=list)
 
     def bad_weather_between(self, start: time, end: time) -> bool:
         """Czy w godzinach [start, end] prognoza przewiduje opad (deszcz albo śnieg)."""
@@ -127,6 +129,23 @@ class DayForecast:
                 periods.append((h.hour, end))
         return periods
 
+    def _overnight_end(self, test) -> tuple[time, bool] | None:
+        """Gdy opad trwa do końca dnia: (prawdziwy koniec, czy to już następny dzień)."""
+        if not self.hours or not test(self.hours[-1]) or self.hours[-1].hour.hour != 23:
+            return None
+        if not self.next_hours:
+            return None
+        end_hour = 0
+        for h in self.next_hours:
+            if h.hour.hour != end_hour or not test(h):
+                break
+            end_hour += 1
+        if end_hour == 0:
+            return time(0, 0), True  # kończy się o północy
+        if end_hour >= 24:
+            return time(23, 59), True  # cały następny dzień
+        return time(end_hour), True
+
     def rain_periods(self) -> list[tuple[time, time]]:
         return self._periods(lambda h: h.rainy)
 
@@ -146,17 +165,23 @@ class DayForecast:
         return " ".join(parts) or "Bez opadów w prognozie."
 
     def to_dict(self) -> dict[str, Any]:
-        def fmt(periods: list[tuple[time, time]]) -> list[dict[str, str]]:
-            return [{"from": f"{a:%H:%M}", "to": f"{b:%H:%M}"} for a, b in periods]
+        def fmt(periods: list[tuple[time, time]], test) -> list[dict[str, Any]]:
+            items: list[dict[str, Any]] = [{"from": f"{a:%H:%M}", "to": f"{b:%H:%M}"} for a, b in periods]
+            # „to” zostaje w obrębie dnia (zgodność z filtrami okna); „until” to prawdziwy koniec.
+            if items and items[-1]["to"] == "23:59" and (overnight := self._overnight_end(test)):
+                end, next_day = overnight
+                items[-1]["until"] = f"{end:%H:%M}"
+                items[-1]["until_next_day"] = next_day
+            return items
 
         return {
             "date": self.day.isoformat(),
             "available": self.available,
             "reason": self.reason,
             "summary": self.summary(),
-            "rain_periods": fmt(self.rain_periods()),
-            "snow_periods": fmt(self.snow_periods()),
-            "bad_weather_periods": fmt(self.bad_weather_periods()),
+            "rain_periods": fmt(self.rain_periods(), lambda h: h.rainy),
+            "snow_periods": fmt(self.snow_periods(), lambda h: h.snowy),
+            "bad_weather_periods": fmt(self.bad_weather_periods(), lambda h: h.bad_weather),
             "hours": [h.to_dict() for h in self.hours],
             "attribution": self.attribution if self.available else None,
         }
@@ -254,6 +279,17 @@ def get_open_meteo(day: date, lat: float, lon: float) -> DayForecast:
 
 
 def get_forecast(day: date, lat: float = GDANSK[0], lon: float = GDANSK[1]) -> DayForecast:
+    """Prognoza dnia; gdy opad trwa do północy, dociągamy następny dzień, żeby podać prawdziwy koniec."""
+    forecast = _forecast_for_day(day, lat, lon)
+    last = forecast.hours[-1] if forecast.available and forecast.hours else None
+    if last is not None and last.hour.hour == 23 and last.bad_weather:
+        following = _forecast_for_day(day + timedelta(days=1), lat, lon)
+        if following.available:
+            forecast.next_hours = following.hours
+    return forecast
+
+
+def _forecast_for_day(day: date, lat: float, lon: float) -> DayForecast:
     """WeatherAPI (dokładniejsze, 3 dni), a gdy nie obejmuje dnia albo nie działa — Open-Meteo."""
     primary = _get_weatherapi(day, lat, lon)
     if primary.available:

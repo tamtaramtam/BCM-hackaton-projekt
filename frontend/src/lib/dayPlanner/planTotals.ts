@@ -1,6 +1,7 @@
 import type { PlanItem, PlanTotals, WeatherForecast } from '../../types/dayPlan'
 import { parseHm } from '../rebuildPlanTimeline'
 import type { FreeTime } from './types'
+import { formatPeriod } from '../weatherText'
 
 function itemPrice(item: PlanItem): number | null {
   if (item.kind === 'event') {
@@ -80,7 +81,7 @@ export function localWarnings(
       })
       if (overlap) {
         warnings.push(
-          `„${itemTitle(item)}” jest na zewnątrz, a w godzinach ${overlap.from}–${overlap.to} prognoza przewiduje opady.`,
+          `„${itemTitle(item)}” jest na zewnątrz, a prognoza przewiduje opady ${formatPeriod(overlap)}.`,
         )
       }
     }
