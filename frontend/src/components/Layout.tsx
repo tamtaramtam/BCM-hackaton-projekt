@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AuthModal } from './auth/AuthModal'
 import { Footer } from './Footer'
 import { Header } from './Header'
+import { BackToTop } from './ui/BackToTop'
 
 type LayoutProps = {
   children: ReactNode
@@ -32,6 +33,7 @@ export function Layout({
       </div>
       <Footer onReplaySurvey={onReplaySurvey} />
       <AuthModal />
+      <BackToTop />
     </div>
   )
 }
