@@ -199,6 +199,17 @@
   text-shadow: 0 1px 10px rgba(18, 35, 56, 0.55);
 }
 
+.landing-photo__credit {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.landing-photo__credit a {
+  color: inherit;
+  text-underline-offset: 0.12em;
+}
+
 .landing-photo::after {
   content: "";
   position: absolute;
