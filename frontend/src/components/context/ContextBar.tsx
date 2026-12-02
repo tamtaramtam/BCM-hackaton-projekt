@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
+import { useLanguage } from '../../context/language'
+import { tr } from '../../i18n/runtime'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { dateLong, dayLabel } from '../../lib/text'
+import { dayLabel } from '../../lib/text'
 import { Sheet } from '../ui/Sheet'
 import { ContextFields } from './ContextFields'
 import { WeatherPill } from './WeatherPill'
 
 function budgetText(budget: number | null): string | null {
   if (budget == null) return null
-  return budget === 0 ? 'za darmo' : `do ${budget} zł`
+  return budget === 0 ? tr('free') : tr('budgetUpTo', { amount: budget })
 }
 
 /** Pasek „Twój wolny czas” na komputerze: całe pytanie w jednym zdaniu. */
 export function ContextBar() {
   const { freeTime, weather } = useDayPlanner()
+  const { t } = useLanguage()
   const barRef = useRef<HTMLElement | null>(null)
 
   // wysokość paska → zmienna CSS, żeby przyklejony panel planu nie chował się pod nim
@@ -28,9 +31,9 @@ export function ContextBar() {
   }, [])
 
   return (
-    <section className="ctx-bar" aria-label="Twój wolny czas" ref={barRef}>
+    <section className="ctx-bar" aria-label={t('freeTime')} ref={barRef}>
       <div className="ctx-bar__inner">
-        <ContextFields layout="inline" showStart={false} />
+        <ContextFields layout="inline" />
         <WeatherPill weather={weather} freeTime={freeTime} />
       </div>
     </section>
@@ -40,23 +43,24 @@ export function ContextBar() {
 /** Na telefonie: krótkie podsumowanie, które otwiera arkusz z polami. */
 export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: () => void }) {
   const { freeTime, weather } = useDayPlanner()
+  const { t } = useLanguage()
   const { setSimplified } = useAccessibilityDisplay()
   const [open, setOpen] = useState(false)
   const day = dayLabel(freeTime.date)
   const budget = budgetText(freeTime.budget)
 
   return (
-    <section className="ctx-summary" aria-label="Twój wolny czas">
+    <section className="ctx-summary" aria-label={t('freeTime')}>
       <button type="button" className="ctx-summary__btn" onClick={() => setOpen(true)}>
         <span className="ctx-summary__main">
-          {day === 'Dziś' || day === 'Jutro' ? day : dateLong(freeTime.date)}, {freeTime.timeFrom}–
+          {day}, {freeTime.timeFrom}–
           {freeTime.timeTo}
         </span>
         <span className="ctx-summary__sub">
-          z: {freeTime.start.name}
+          {t('fromPlace', { name: freeTime.start.name })}
           {budget ? `, ${budget}` : ''}
         </span>
-        <span className="ctx-summary__edit">Zmień</span>
+        <span className="ctx-summary__edit">{t('change')}</span>
       </button>
       <div className="ctx-summary__row">
         <WeatherPill weather={weather} freeTime={freeTime} />
@@ -66,11 +70,11 @@ export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: 
             className="link-button ctx-summary__a11y"
             onClick={() => setSimplified(true)}
           >
-            Tryb uproszczony
+            {t('simplifiedMode')}
           </button>
           {onOpenAccessibility && (
             <button type="button" className="link-button ctx-summary__a11y" onClick={onOpenAccessibility}>
-              Dostępność
+              {t('accessibility')}
             </button>
           )}
         </div>
@@ -79,11 +83,11 @@ export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: 
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="Twój wolny czas"
+        title={t('freeTime')}
         variant="bottom"
         footer={
           <button type="button" className="btn btn--primary" onClick={() => setOpen(false)}>
-            Pokaż propozycje
+            {t('showProposals')}
           </button>
         }
       >

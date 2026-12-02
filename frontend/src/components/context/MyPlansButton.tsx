@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { toLocalIsoDate } from '../../api'
-import { countLabel, dayLabel } from '../../lib/text'
+import { dayLabel, noun } from '../../lib/text'
+import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 
 /** Lista zapisanych dni, otwierana obok kalendarza. */
 export function MyPlansButton() {
   const { savedDays, freeTime, setFreeTime } = useDayPlanner()
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const today = toLocalIsoDate()
@@ -34,13 +36,13 @@ export function MyPlansButton() {
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        Moje plany
+        {t('myPlans')}
         {savedDays.length > 0 && <span className="ctx-plans-btn__count">{savedDays.length}</span>}
       </button>
       {open && (
         <div className="ctx-plans-menu" role="menu">
           {savedDays.length === 0 ? (
-            <p className="ctx-plans-empty">Nie masz jeszcze zaplanowanych dni.</p>
+            <p className="ctx-plans-empty">{t('noSavedDays')}</p>
           ) : (
             savedDays.map((day) => {
               const current = day.date === freeTime.date
@@ -59,7 +61,7 @@ export function MyPlansButton() {
                   <span className="ctx-plans-item__meta">
                     {day.timeFrom}–{day.timeTo}
                     {' · '}
-                    {countLabel(day.stops.length, 'punkt', 'punkty', 'punktów')}
+                    {noun(day.stops.length, 'point')}
                   </span>
                 </button>
               )

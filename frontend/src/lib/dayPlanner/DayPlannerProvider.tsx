@@ -5,6 +5,8 @@ import type { AccessibilityNeed } from '../../types/user'
 import { PROFILE_UPDATED_EVENT } from '../accountProfile'
 import { loadGuestProfile, saveGuestProfile } from '../profileCookie'
 import { parseHm, rebuildPlanTimeline } from '../rebuildPlanTimeline'
+import { tr } from '../../i18n/runtime'
+import { scrollPageToTop } from '../scrollToTop'
 import { dateLong, describeError } from '../text'
 import { buildPlanRequest, defaultFreeTime, defaultWindow, mobilityForRoutes } from './planRequest'
 import { alternativesByStop, prepareItems, stopsFromItems } from './planResponse'
@@ -200,7 +202,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
       setPlan((prev) => ({
         ...prev,
         status: 'idle',
-        error: describeError(err, 'Nie udało się ułożyć planu.'),
+        error: describeError(err, tr('planFailed')),
       }))
       return null
     }
@@ -266,7 +268,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         setPlan((prev) => ({
           ...prev,
           status: 'idle',
-          error: describeError(err, 'Nie udało się przeliczyć dojazdów.'),
+          error: describeError(err, tr('routesFailed')),
         }))
         return null
       }
@@ -304,7 +306,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
       }
       freeTimeRef.current = next
       setFreeTimeState(next)
-      const label = `Przywrócono plan na ${dateLong(saved.date)}`
+      const label = tr('planRestored', { date: dateLong(saved.date) })
       const opened: PlanState = { ...EMPTY_PLAN, mode: 'manual', stops: saved.stops, lastChange: label }
       planRef.current = opened
       setPlan(opened)
@@ -435,8 +437,8 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
     contextTimer.current = window.setTimeout(() => {
       const current = planRef.current
       if (current.stops.length === 0) return
-      if (current.mode === 'auto') void runServer({ label: 'Plan dopasowany do nowych ustawień' })
-      else void rebuildLocal(current.stops, 'Przeliczono dojazdy dla nowych ustawień')
+      if (current.mode === 'auto') void runServer({ label: tr('planFit') })
+      else void rebuildLocal(current.stops, tr('routesRecalc'))
     }, 700)
   }, [
     freeTime.timeFrom,
@@ -517,13 +519,13 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
 
     return {
       autoPlan: () =>
-        runServer({ label: 'Ułożono plan dnia', modifiers: [], resetExclude: true }),
+        runServer({ label: tr('planBuilt'), modifiers: [], resetExclude: true }),
 
       replan: async () => {
         // „Ułóż od nowa”: pomiń punkty dobrane wcześniej przez planer, zostaw wybrane ręcznie
         const current = planRef.current
         const previous = current.stops.filter((stop) => stop.origin !== 'manual').map((stop) => stop.refId)
-        const label = 'Ułożono nowy plan z innymi propozycjami'
+        const label = tr('planRebuilt')
         const response = await runServer({ label, exclude: previous })
         const placed = response?.items.some((item) => item.kind === 'event' || item.kind === 'attraction')
         if (response && !placed && current.excludeIds.length > 0) {
@@ -537,6 +539,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         const current = planRef.current
         if (current.stops.some((stop) => stop.refId === alternative.id)) return Promise.resolve(null)
         const manual = current.stops.filter((stop) => stop.origin === 'manual').map((stop) => stop.refId)
+        scrollPageToTop()
         return runServer({
           label: `Dodano „${alternative.title}”`,
           keep: [...current.stops.map((stop) => stop.refId), alternative.id],
@@ -573,7 +576,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         const dropped = findStop(stopKey)
         if (!dropped) return Promise.resolve(null)
         return runServer({
-          label: `Szukam czegoś zamiast „${dropped.title}”`,
+          label: tr('lookingInstead', { title: dropped.title }),
           exclude: [dropped.refId],
           replace: { drop: dropped.refId, planIds: current.stops.map((stop) => stop.refId) },
         })
@@ -587,6 +590,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         }
         const current = planRef.current
         if (current.stops.some((row) => row.key === stop.key)) return
+        scrollPageToTop()
         void rebuildLocal(
           insertChronologically(current.stops, { ...stop, origin: 'manual' }),
           `Dodano „${stop.title}”`,
@@ -598,7 +602,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         const stop = findStop(stopKey)
         void rebuildLocal(
           planRef.current.stops.filter((row) => row.key !== stopKey),
-          stop ? `Usunięto „${stop.title}”` : 'Usunięto punkt',
+          stop ? tr('removedTitle', { title: stop.title }) : tr('removedStop'),
         )
       },
 
@@ -609,7 +613,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         if (index < 0 || target < 0 || target >= stops.length) return
         const [row] = stops.splice(index, 1)
         stops.splice(target, 0, row)
-        void rebuildLocal(stops, `Przesunięto „${row.title}”`)
+        void rebuildLocal(stops, tr('movedTitle', { title: row.title }))
       },
 
       reorderStop: (fromKey, toKey) => {
@@ -620,7 +624,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         if (from < 0 || to < 0) return
         const [row] = stops.splice(from, 1)
         stops.splice(to, 0, row)
-        void rebuildLocal(stops, `Przesunięto „${row.title}”`)
+        void rebuildLocal(stops, tr('movedTitle', { title: row.title }))
       },
 
       patchStop: (stopKey, patch) => {
@@ -640,7 +644,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         if (timeFrom) patch.timeFrom = timeFrom.slice(0, 5)
         if (timeTo) patch.timeTo = timeTo.slice(0, 5)
         if (patch.timeFrom || patch.timeTo) setFreeTime(patch)
-        return rebuildLocal(stops, 'Asystent zapisał plan')
+        return rebuildLocal(stops, tr('agentSaved'))
       },
 
       clear: () => {
@@ -662,7 +666,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
                 ...EMPTY_PLAN,
                 ...prev.undo,
                 undo: null,
-                lastChange: 'Przywrócono poprzedni plan',
+                lastChange: tr('planUndone'),
               }
             : prev,
         )

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { useAgentSurface } from '../assistant/agentSurface'
 import { ContextBar } from '../context/ContextBar'
@@ -8,6 +9,7 @@ import { PlanPanel } from '../plan/PlanPanel'
 /** Komputer: plan jako pasek u góry, propozycje pod nim. Pasek chowa się do góry. */
 export function DesktopShell() {
   const { plan } = useDayPlanner()
+  const { t } = useLanguage()
   const { openDesk } = useAgentSurface()
   const [planCollapsed, setPlanCollapsed] = useState(false)
   const stopsCount = plan.stops.length
@@ -27,17 +29,15 @@ export function DesktopShell() {
             type="button"
             className="plan-band__handle"
             onClick={() => setPlanCollapsed(false)}
-            title={
-              stopsCount > 0 ? `Pokaż panel Twój plan (${stopsCount})` : 'Pokaż panel Twój plan'
-            }
-            aria-label="Pokaż panel Twój plan"
+            title={stopsCount > 0 ? t('showPlanCount', { count: stopsCount }) : t('showPlan')}
+            aria-label={t('showPlan')}
             aria-expanded={false}
             aria-hidden={!planCollapsed}
             tabIndex={planCollapsed ? 0 : -1}
           >
-            <span>Twój plan</span>
+            <span>{t('yourPlan')}</span>
             {stopsCount > 0 && (
-              <span className="plan-rail__count" aria-label={`Liczba punktów w planie: ${stopsCount}`}>
+              <span className="plan-rail__count" aria-label={t('planCountAria', { count: stopsCount })}>
                 {stopsCount}
               </span>
             )}

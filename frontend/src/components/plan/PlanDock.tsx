@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { countLabel } from '../../lib/text'
+import { noun } from '../../lib/text'
 import { Orb } from '../agent/Orb'
 
 type PlanDockProps = {
@@ -12,6 +13,7 @@ type PlanDockProps = {
 /** Dolny pasek na telefonie: mini-linia planu (otwiera plan) i przycisk asystenta. */
 export function PlanDock({ onOpenPlan, onOpenAssistant, onOpenAsk }: PlanDockProps) {
   const { plan } = useDayPlanner()
+  const { t } = useLanguage()
   const busy = plan.status === 'loading'
   const count = plan.stops.length
   const stopItems = plan.items.filter((item) => item.kind === 'event' || item.kind === 'attraction')
@@ -31,7 +33,7 @@ export function PlanDock({ onOpenPlan, onOpenAssistant, onOpenAsk }: PlanDockPro
   }, [plan.lastChange, plan.stops])
 
   return (
-    <div className="dock" role="region" aria-label="Twój plan i asystent">
+    <div className="dock" role="region" aria-label={`${t('yourPlan')}, ${t('assistant')}`}>
       {flash && (
         <p className="dock__flash" aria-hidden="true">
           {flash}
@@ -43,8 +45,8 @@ export function PlanDock({ onOpenPlan, onOpenAssistant, onOpenAsk }: PlanDockPro
           className="dock__plan dock__plan--empty"
           onClick={onOpenAssistant}
         >
-          <span className="dock__title">Ułóż mój plan</span>
-          <span className="dock__sub">pisz albo mów z asystentem</span>
+          <span className="dock__title">{t('buildMyPlan')}</span>
+          <span className="dock__sub">{t('buildMyPlanSub')}</span>
         </button>
       ) : (
         <button type="button" className="dock__plan" onClick={onOpenPlan}>
@@ -55,25 +57,25 @@ export function PlanDock({ onOpenPlan, onOpenAssistant, onOpenAsk }: PlanDockPro
           </span>
           <span className="dock__text">
             <span className="dock__title">
-              Twój plan: {countLabel(count, 'punkt', 'punkty', 'punktów')}
+              {t('yourPlan')}: {noun(count, 'point')}
             </span>
             <span className="dock__sub">
               {busy
-                ? 'przeliczam…'
+                ? t('recalculating')
                 : first && last && (first.kind === 'event' || first.kind === 'attraction') &&
                     (last.kind === 'event' || last.kind === 'attraction')
                   ? `${first.start}–${last.end}`
-                  : 'pokaż szczegóły'}
+                  : t('showDetails')}
             </span>
           </span>
           <span className="dock__chevron" aria-hidden="true" />
         </button>
       )}
-      <button type="button" className="dock__assistant" onClick={onOpenAsk} aria-label="Zapytaj asystenta">
+      <button type="button" className="dock__assistant" onClick={onOpenAsk} aria-label={t('askOpen')}>
         <span className="dock__orb">
           <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
         </span>
-        <span className="dock__assistant-label">Asystent</span>
+        <span className="dock__assistant-label">{t('assistant')}</span>
       </button>
     </div>
   )

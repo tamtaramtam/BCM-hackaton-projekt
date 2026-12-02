@@ -2,12 +2,11 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { Attraction } from '../../api'
 import { formatDistance } from '../../lib/geo'
 import { isFlexibleEvent, planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
-import { countLabel, dateLong, dateShort, plural } from '../../lib/text'
+import { countLabel, dateLong, dateShort, noun, plural } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useSegIndicator } from '../../lib/useSegIndicator'
-import { StartField } from '../context/ContextFields'
-import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
+import { useLanguage } from '../../context/language'
+import { eventTypeLabel, feedCategoryLabel } from '../../i18n/dictionaries'
 import { FEED_CATEGORIES } from '../../types/feedCategories'
 import { asReservationInfo } from '../../types/reservation'
 import { AttractionDetailSheet } from './AttractionDetailSheet'
@@ -90,8 +89,6 @@ function FeedSection({ id, title, hint, variant = 'event', total, limit, expande
 }
 
 export function ProposalsFeed() {
-  // Na komputerze „ruszam z” stoi przy odległości (na telefonie jest w arkuszu „Twój wolny czas”).
-  const isDesktop = useMediaQuery('(min-width: 1100px)')
   const viewSeg = useSegIndicator<HTMLDivElement>()
   const sourceSeg = useSegIndicator<HTMLDivElement>()
   const rangeSeg = useSegIndicator<HTMLDivElement>()
@@ -100,6 +97,7 @@ export function ProposalsFeed() {
   const togglePanel = (panel: 'events' | 'places' | 'a11y') =>
     setOpenPanel((current) => (current === panel ? null : panel))
   const { freeTime, setFreeTime, planStopKeys, actions } = useDayPlanner()
+  const { t } = useLanguage()
   const [filters, setFilters] = useState<FeedFilters>({
     query: '',
     source: 'all',
@@ -190,7 +188,7 @@ export function ProposalsFeed() {
         itemKey={`event:${event.id}`}
         variant="event"
         time={timeCell}
-        kind={EVENT_TYPE_LABELS[event.specification.event_type] ?? event.specification.event_type}
+        kind={eventTypeLabel(event.specification.event_type)}
         title={event.title}
         meta={[
           formatPlace(event),
@@ -292,38 +290,42 @@ export function ProposalsFeed() {
     <section className="feed" aria-labelledby="feed-title">
       <header className="feed__head">
         <div>
-          <h2 id="feed-title">Propozycje</h2>
+          <h2 id="feed-title">{t('proposals')}</h2>
           <p className="feed__meta" aria-live="polite">
             {data.loading
-              ? 'Szukam…'
+              ? t('searching')
               : filters.range === 'next30'
-                ? `${countLabel(data.events.length, 'wydarzenie', 'wydarzenia', 'wydarzeń')} w ciągu 30 dni od ${dateLong(freeTime.date)}`
-                : `${countLabel(total, 'propozycja', 'propozycje', 'propozycji')} na ${freeTime.timeFrom}–${freeTime.timeTo}`}
+                ? t('in30Days', { count: noun(data.events.length, 'event'), date: dateLong(freeTime.date) })
+                : t('proposalsFor', {
+                    count: noun(total, 'proposal'),
+                    from: freeTime.timeFrom,
+                    to: freeTime.timeTo,
+                  })}
           </p>
         </div>
         <div className="seg seg--view" role="group" aria-label="Widok" ref={viewSeg}>
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-            Lista
+            {t('list')}
           </button>
           <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
-            Mapa
+            {t('map')}
           </button>
         </div>
       </header>
 
       <div className="feed__filters">
         <label className="feed-search">
-          <span className="sr-only">Szukaj wydarzeń i miejsc</span>
+          <span className="sr-only">{t('searchEvents')}</span>
           <input
             type="search"
-            placeholder="Szukaj: koncert, kawiarnia, park, Oliwa…"
+            placeholder={t('searchPlaceholder')}
             value={filters.query}
             onChange={(event) => patchFilters({ query: event.target.value })}
           />
         </label>
 
         <div className="feed__filter-row">
-          <div className="seg" role="group" aria-label="Pokaż" ref={sourceSeg}>
+          <div className="seg" role="group" aria-label={t('show')} ref={sourceSeg}>
             {SOURCE_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -331,12 +333,12 @@ export function ProposalsFeed() {
                 aria-pressed={filters.source === option.value}
                 onClick={() => patchFilters({ source: option.value })}
               >
-                {option.label}
+                {option.value === 'all' ? t('everything') : option.value === 'events' ? t('events') : t('places')}
               </button>
             ))}
           </div>
           <label className="feed__radius">
-            <span>Budżet</span>
+            <span>{t('budget')}</span>
             <select
               value={budgetValue}
               onChange={(event) =>
@@ -345,7 +347,11 @@ export function ProposalsFeed() {
             >
               {budgetOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value === 'none'
+                    ? t('budgetNone')
+                    : option.value === '0'
+                      ? t('budgetFree')
+                      : t('budgetUpTo', { amount: option.value })}
                 </option>
               ))}
             </select>
@@ -356,7 +362,7 @@ export function ProposalsFeed() {
               checked={freeTime.withKids}
               onChange={(event) => setFreeTime({ withKids: event.target.checked })}
             />
-            Z dziećmi
+            {t('withKids')}
           </label>
           <label className="check-chip">
             <input
@@ -364,23 +370,18 @@ export function ProposalsFeed() {
               checked={filters.indoorOnly}
               onChange={(event) => patchFilters({ indoorOnly: event.target.checked })}
             />
-            Pod dachem
+            {t('underRoof')}
           </label>
           <div className="feed__where">
-            {isDesktop && (
-              <div className="ctx-fields ctx-fields--inline feed__start">
-                <StartField layout="inline" />
-              </div>
-            )}
             <label className="feed__radius">
-              <span>Odległość</span>
+              <span>{t('distance')}</span>
               <select
                 value={freeTime.radiusKm}
                 onChange={(event) => setFreeTime({ radiusKm: Number(event.target.value) })}
               >
                 {RADIUS_OPTIONS.map((km) => (
                   <option key={km} value={km}>
-                    do {km} km
+                    {t('upToKm', { km })}
                   </option>
                 ))}
               </select>
@@ -396,7 +397,7 @@ export function ProposalsFeed() {
               aria-expanded={openPanel === 'events'}
               onClick={() => togglePanel('events')}
             >
-              Dni i wydarzenia
+              {t('daysAndEvents')}
               {(eventCategoriesActive || filters.range !== 'day') && (
                 <span className="feed-more__count">
                   {[
@@ -414,7 +415,7 @@ export function ProposalsFeed() {
               aria-expanded={openPanel === 'places'}
               onClick={() => togglePanel('places')}
             >
-              Miejsca i lokale
+              {t('placesAndVenues')}
               {placeCategoriesActive > 0 && (
                 <span className="feed-more__count">
                   {placeCategoriesActive} {plural(placeCategoriesActive, 'rodzaj', 'rodzaje', 'rodzajów')}
@@ -427,7 +428,7 @@ export function ProposalsFeed() {
               aria-expanded={openPanel === 'a11y'}
               onClick={() => togglePanel('a11y')}
             >
-              Udogodnienia
+              {t('facilities')}
               {barrierFiltersCount > 0 && (
                 <span className="feed-more__count">
                   {barrierFiltersCount} {plural(barrierFiltersCount, 'filtr', 'filtry', 'filtrów')}
@@ -464,7 +465,7 @@ export function ProposalsFeed() {
                     aria-pressed={filters.categories.has(category.id)}
                     onClick={() => toggleCategory(category.id)}
                   >
-                    {category.label}
+                    {feedCategoryLabel(category.id)}
                   </button>
                 ))}
               </div>
@@ -482,7 +483,7 @@ export function ProposalsFeed() {
                     aria-pressed={filters.categories.has(category.id)}
                     onClick={() => toggleCategory(category.id)}
                   >
-                    {category.label}
+                    {feedCategoryLabel(category.id)}
                   </button>
                 ))}
               </div>
@@ -555,8 +556,8 @@ export function ProposalsFeed() {
         <div className={`feed__sections ${data.loading ? 'is-loading' : ''}`}>
           {!data.loading && total === 0 && !data.error && (
             <div className="feed__empty">
-              <p className="feed__empty-title">Nic nie pasuje do Twojego czasu.</p>
-              <p>Spróbuj szerszego okna godzin, innego dnia albo większej odległości.</p>
+              <p className="feed__empty-title">{t('emptyFeedTitle')}</p>
+              <p>{t('emptyFeedLead')}</p>
               {filtersActive && (
                 <button
                   type="button"

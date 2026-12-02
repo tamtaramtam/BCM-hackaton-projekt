@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { shiftIsoDate, toLocalIsoDate } from '../../api'
 import { useTimeRangeDraft } from '../../lib/useTimeRangeDraft'
 import { dayLabel } from '../../lib/text'
+import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { DatePicker } from './DatePicker'
 import { MyPlansButton } from './MyPlansButton'
@@ -10,13 +11,13 @@ import { StartPointPicker } from './StartPointPicker'
 type ContextFieldsProps = {
   /** inline = jedno zdanie w pasku (komputer); stacked = formularz w arkuszu (telefon) */
   layout: 'inline' | 'stacked'
-  /** Na komputerze punkt startu jest w wierszu filtrów propozycji (StartField). */
   showStart?: boolean
 }
 
 /** Pola „Twojego wolnego czasu”: dzień, godziny i start. Budżet jest w filtrach propozycji. */
 export function ContextFields({ layout, showStart = true }: ContextFieldsProps) {
   const { freeTime, setFreeTime } = useDayPlanner()
+  const { t } = useLanguage()
   const ids = { day: useId(), from: useId(), to: useId() }
   const today = toLocalIsoDate()
   const time = useTimeRangeDraft(
@@ -27,7 +28,7 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
   return (
     <div className={`ctx-fields ctx-fields--${layout}`}>
       <div className="ctx-field ctx-field--day">
-        <label htmlFor={ids.day}>{layout === 'inline' ? 'Mam wolne' : 'Dzień'}</label>
+        <label htmlFor={ids.day}>{layout === 'inline' ? t('freeTimeInline') : t('day')}</label>
         <DatePicker
           id={ids.day}
           value={freeTime.date}
@@ -40,7 +41,7 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
       </div>
 
       <div className="ctx-field ctx-field--time">
-        <label htmlFor={ids.from}>{layout === 'inline' ? 'od' : 'Od'}</label>
+        <label htmlFor={ids.from}>{layout === 'inline' ? t('fromInline') : t('from')}</label>
         <input
           id={ids.from}
           type="time"
@@ -49,13 +50,13 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
           aria-invalid={Boolean(time.error)}
           onChange={(event) => time.change('from', event.target.value)}
         />
-        <label htmlFor={ids.to}>{layout === 'inline' ? 'do' : 'Do'}</label>
+        <label htmlFor={ids.to}>{layout === 'inline' ? t('toInline') : t('to')}</label>
         <input
           id={ids.to}
           type="time"
           step={900}
           value={time.draft.to}
-          title="Godzina końca: najpóźniej 23:59 (północ)"
+          title={t('endTimeTitle')}
           aria-invalid={Boolean(time.error)}
           onChange={(event) => time.change('to', event.target.value)}
         />
@@ -76,6 +77,7 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
 /** Punkt startu („ruszam z”) z wyskakującym wyborem. */
 export function StartField({ layout }: { layout: 'inline' | 'stacked' }) {
   const { freeTime, setFreeTime } = useDayPlanner()
+  const { t } = useLanguage()
   const labelId = useId()
   const [startOpen, setStartOpen] = useState(false)
   const startRef = useRef<HTMLDivElement | null>(null)
@@ -100,7 +102,7 @@ export function StartField({ layout }: { layout: 'inline' | 'stacked' }) {
   return (
     <div className="ctx-field ctx-field--start" ref={startRef}>
       <span className="ctx-field__label" id={labelId}>
-        {layout === 'inline' ? 'ruszam z' : 'Skąd ruszasz'}
+        {layout === 'inline' ? t('start') : t('leaveFromLong')}
       </span>
       <button
         type="button"

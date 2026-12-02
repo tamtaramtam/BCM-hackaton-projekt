@@ -244,7 +244,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                   aria-pressed={freeTime.date === day}
                   onClick={() => setFreeTime({ date: day })}
                 >
-                  {dayLabel(day, today) === 'Dziś' || dayLabel(day, today) === 'Jutro'
+                  {day === today || day === shiftIsoDate(today, 1)
                     ? `${dayLabel(day, today)} (${dateLong(day)})`
                     : dateLong(day)}
                 </button>

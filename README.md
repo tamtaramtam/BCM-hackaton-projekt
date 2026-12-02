@@ -103,7 +103,7 @@ cd backend
 python -m app.transit.gtfs_build --days 7   # -> backend/transit_data/ (ok. 1 MB na dzień)
 ```
 
-Pogoda: klucz `WEATHERAPI_KEY` (darmowy plan WeatherAPI.com, 3 dni prognozy). Współrzędne wydarzeń: scrapery geokodują adresy przez Nominatim (OpenStreetMap, 1 zapytanie/s, cache w `backend/geocode_cache.json`); `{"geocode": false}` w Labie wyłącza.
+Pogoda: klucz `WEATHERAPI_KEY` (darmowy plan WeatherAPI.com, 3 dni prognozy). Współrzędne wydarzeń: scrapery geokodują adresy przez Nominatim (OpenStreetMap, 1 zapytanie/s, cache w `backend/geocode_cache.json`); `{"geocode": false}` wyłącza geokodowanie.
 
 ### Miejsca stałe (muzea, parki, baseny…) — `GET /api/attractions`
 
@@ -127,12 +127,7 @@ Każde miejsce ma `open_status` (`open` / `unknown`), `date_label` („otwarte 1
 
 W `POST /api/plan` miejsca wypełniają luki między wydarzeniami (`include_attractions`, domyślnie `true`): tylko ze znanymi godzinami otwarcia, z szacowanym czasem wizyty (`end_time_estimated: true`), przy deszczu lub śniegu tylko pod dachem, przy budżecie 0 zł tylko z wstępem wolnym. W planie mają `kind: "attraction"` i pole `attraction` zamiast `event`.
 
-## Scraper Lab (testy ekipy)
-
-Osobna strefa do testowania scrapowania — nie dla użytkownika końcowego.
-
-- UI: [http://localhost:5173/lab](http://localhost:5173/lab)
-- API: `GET /api/lab/scrapers`, `POST /api/lab/scrapers/{id}/run`, `GET /api/lab/runs`
+## Scrapery wydarzeń
 
 Dostępne scrapery na start:
 - `demo_fixture` — lokalny HTML (offline)
@@ -145,7 +140,7 @@ Scrapery prawdziwych źródeł (zapis do tabeli `events`):
 - `nck` — Nadbałtyckie Centrum Kultury (`nck.org.pl/pl/kalendarium`), listing + strony szczegółów (termin, wstęp, **udogodnienia**: pętla indukcyjna, PJM, parter), tylko wydarzenia w Gdańsku
 - `trojmiasto` — Trójmiasto.pl (JSON-LD), tylko Gdańsk; zapisujemy **tylko fakty + link** (bez opisów i zdjęć — to utwory portalu). Regulamin Portalu nie zabrania pobierania, `robots.txt` pozwala na `/imprezy/`, brak zastrzeżenia TDM
 
-Parametry w Labie (pole JSON): `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
+Parametry uruchomienia: `{"limit": 5}` szybki test, `{"save": true, "admin_token": "..."}` zapis do Supabase.
 
 Z linii poleceń (to samo uruchamia GitHub Actions **co godzinę** — `.github/workflows/scrape.yml`):
 
@@ -235,7 +230,7 @@ Na stronie: workspace z eventami, asystent AI + mapa zasięgu, logowanie / rejes
 
 ## Co jest już połączone
 
-- React ↔ FastAPI (`/api/health`, `/api/events`, scraper lab)
+- React ↔ FastAPI (`/api/health`, `/api/events`)
 - FastAPI ↔ Supabase / scrapery GBT, GAK, NCK, Trojmiasto
 - UI: onboarding, auth (nick/email), kafelki eventów, asystent Orb + mapa zasięgu
 - Model użytkownika: cookie gościa + tabela `profiles`

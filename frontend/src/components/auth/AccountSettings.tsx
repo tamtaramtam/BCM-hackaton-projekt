@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/language'
+import { accessLabel, ageLabel, discountLabel, interestLabel, transportLabel } from '../../i18n/dictionaries'
 import { DistrictSelect } from './DistrictSelect'
 import { loadAccountDraft, saveAccountDraft, type AccountDraft } from '../../lib/accountProfile'
 import {
@@ -24,11 +26,11 @@ type AccountSettingsProps = {
   onClose: () => void
 }
 
-const AGE_OPTIONS = Object.entries(AGE_RANGE_LABELS) as [AgeRange, string][]
-const INTEREST_OPTIONS = Object.entries(INTEREST_LABELS) as [Interest, string][]
-const TRANSPORT_OPTIONS = Object.entries(TRANSPORT_LABELS) as [TransportPreference, string][]
-const DISCOUNT_OPTIONS = Object.entries(DISCOUNT_LABELS) as [DiscountBenefit, string][]
-const ACCESS_OPTIONS = Object.entries(ACCESSIBILITY_LABELS) as [AccessibilityNeed, string][]
+const AGE_IDS = Object.keys(AGE_RANGE_LABELS) as AgeRange[]
+const INTEREST_IDS = Object.keys(INTEREST_LABELS) as Interest[]
+const TRANSPORT_IDS = Object.keys(TRANSPORT_LABELS) as TransportPreference[]
+const DISCOUNT_IDS = Object.keys(DISCOUNT_LABELS) as DiscountBenefit[]
+const ACCESS_IDS = Object.keys(ACCESSIBILITY_LABELS) as AccessibilityNeed[]
 
 function toggleItem<T extends string>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
@@ -36,6 +38,7 @@ function toggleItem<T extends string>(list: T[], value: T): T[] {
 
 export function AccountSettings({ onClose }: AccountSettingsProps) {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const [draft, setDraft] = useState<AccountDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
@@ -126,7 +129,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     >
       <div className="auth-modal__panel account-settings__panel">
         <div className="auth-modal__head">
-          <h2 id="account-settings-title">Ustawienia konta</h2>
+          <h2 id="account-settings-title">{t('accountSettings')}</h2>
           <button type="button" className="auth-modal__close" onClick={onClose} aria-label="Zamknij">
             ×
           </button>
@@ -135,15 +138,15 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
           Uzupełnij dane i zainteresowania. Dzięki temu wydarzenia i miejsca będą lepiej dopasowane.
         </p>
 
-        {loading && <p>Wczytuję ustawienia…</p>}
+        {loading && <p>{t('loadingSettings')}</p>}
         {!loading && error && !draft && <p className="form-error">{error}</p>}
 
         {draft && (
           <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
             <section className="account-settings__section">
-              <h3>Dane konta</h3>
+              <h3>{t('accountData')}</h3>
               <label className="field">
-                <span>Nick</span>
+                <span>{t('nick')}</span>
                 <input
                   required
                   minLength={2}
@@ -159,7 +162,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               </label>
               <div className="auth-form__grid">
                 <label className="field">
-                  <span>Imię</span>
+                  <span>{t('firstName')}</span>
                   <input
                     value={draft.first_name}
                     onChange={(event) => setDraft({ ...draft, first_name: event.target.value })}
@@ -167,7 +170,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                   />
                 </label>
                 <label className="field">
-                  <span>Nazwisko</span>
+                  <span>{t('lastName')}</span>
                   <input
                     value={draft.last_name}
                     onChange={(event) => setDraft({ ...draft, last_name: event.target.value })}
@@ -175,7 +178,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                   />
                 </label>
                 <label className="field">
-                  <span>Telefon</span>
+                  <span>{t('phone')}</span>
                   <input
                     value={draft.phone}
                     onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
@@ -193,10 +196,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
             </section>
 
             <section className="account-settings__section">
-              <h3>Wiek</h3>
-              <p className="account-settings__hint">Wybierz jeden przedział. Możesz zostawić puste.</p>
+              <h3>{t('age')}</h3>
+              <p className="account-settings__hint">{t('ageHint')}</p>
               <div className="choice-grid" role="group" aria-label="Przedział wiekowy">
-                {AGE_OPTIONS.map(([value, label]) => (
+                {AGE_IDS.map((value) => (
                   <button
                     key={value}
                     type="button"
@@ -206,19 +209,19 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       patchPrefs({ age_range: prefs.age_range === value ? null : value })
                     }
                   >
-                    {label}
+                    {ageLabel(value)}
                   </button>
                 ))}
               </div>
             </section>
 
             <section className="account-settings__section">
-              <h3>Zainteresowania</h3>
+              <h3>{t('interests')}</h3>
               <p className="account-settings__hint">
-                Zaznacz co najmniej trzy. Wybrano: {prefs.interests.length}.
+                {t('interestsLead', { count: prefs.interests.length })}
               </p>
               <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
-                {INTEREST_OPTIONS.map(([value, label]) => {
+                {INTEREST_IDS.map((value) => {
                   const active = prefs.interests.includes(value)
                   return (
                     <button
@@ -228,7 +231,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       aria-pressed={active}
                       onClick={() => patchPrefs({ interests: toggleItem(prefs.interests, value) })}
                     >
-                      {label}
+                      {interestLabel(value)}
                     </button>
                   )
                 })}
@@ -236,10 +239,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
             </section>
 
             <section className="account-settings__section">
-              <h3>Transport</h3>
-              <p className="account-settings__hint">Jak zwykle się przemieszczasz. Opcjonalnie.</p>
+              <h3>{t('transport')}</h3>
+              <p className="account-settings__hint">{t('transportHint')}</p>
               <div className="choice-grid" role="group" aria-label="Transport">
-                {TRANSPORT_OPTIONS.map(([value, label]) => (
+                {TRANSPORT_IDS.map((value) => (
                   <button
                     key={value}
                     type="button"
@@ -251,17 +254,17 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       })
                     }
                   >
-                    {label}
+                    {transportLabel(value)}
                   </button>
                 ))}
               </div>
             </section>
 
             <section className="account-settings__section">
-              <h3>Ulgi i statusy</h3>
-              <p className="account-settings__hint">Zaznacz te, z których korzystasz. Opcjonalnie.</p>
+              <h3>{t('discounts')}</h3>
+              <p className="account-settings__hint">{t('discountsHint')}</p>
               <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ulgi">
-                {DISCOUNT_OPTIONS.map(([value, label]) => {
+                {DISCOUNT_IDS.map((value) => {
                   const active = prefs.discounts.includes(value)
                   return (
                     <button
@@ -271,7 +274,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       aria-pressed={active}
                       onClick={() => patchPrefs({ discounts: toggleItem(prefs.discounts, value) })}
                     >
-                      {label}
+                      {discountLabel(value)}
                     </button>
                   )
                 })}
@@ -279,10 +282,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
             </section>
 
             <section className="account-settings__section">
-              <h3>Ułatwienia</h3>
-              <p className="account-settings__hint">Opcjonalnie — pomagają odsiać mniej wygodne miejsca.</p>
+              <h3>{t('accessTitle')}</h3>
+              <p className="account-settings__hint">{t('accessHint')}</p>
               <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ułatwienia">
-                {ACCESS_OPTIONS.map(([value, label]) => {
+                {ACCESS_IDS.map((value) => {
                   const active = prefs.accessibility_needs.includes(value)
                   const button = (
                     <button
@@ -296,7 +299,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                         })
                       }
                     >
-                      {label}
+                      {accessLabel(value)}
                     </button>
                   )
                   if (value !== 'bez_schodow') return button
@@ -312,7 +315,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                         setInfo(null)
                       }}
                     >
-                      Bez przesiadek
+                      {t('noTransfers')}
                     </button>,
                   ]
                 })}
@@ -324,10 +327,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
 
             <div className="auth-form__actions">
               <button type="submit" className="btn btn--primary" disabled={busy}>
-                {busy ? 'Zapisuję…' : 'Zapisz ustawienia'}
+                {busy ? t('saving') : t('saveSettings')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={onClose}>
-                Zamknij
+                {t('close')}
               </button>
             </div>
           </form>

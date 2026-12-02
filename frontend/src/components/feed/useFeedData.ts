@@ -198,7 +198,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
         })
         if (placesResponse === 'missing') {
           setPlacesHint(
-            'Lista miejsc (muzea, parki, baseny) nie jest jeszcze przygotowana — zespół może ją zbudować w Scraper Lab.',
+            'Lista miejsc (muzea, parki, baseny) nie jest jeszcze przygotowana.',
           )
         }
         setRaw({

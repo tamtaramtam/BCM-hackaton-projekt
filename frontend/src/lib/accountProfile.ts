@@ -1,3 +1,4 @@
+import { tr } from '../i18n/runtime'
 import { supabase } from './supabase'
 import { loadGuestProfile, saveGuestProfile } from './profileCookie'
 import {
@@ -164,23 +165,23 @@ export async function loadAccountDraft(
 export function validateAccountDraft(draft: AccountDraft): string | null {
   const nick = draft.nick.trim()
   if (nick.length < 2 || nick.length > 40) {
-    return 'Nick musi mieć od 2 do 40 znaków.'
+    return tr('nickLength')
   }
   if (!isValidName(draft.first_name) || !isValidName(draft.last_name)) {
-    return 'Imię i nazwisko mogą zawierać tylko litery, spację i myślnik.'
+    return tr('nameChars')
   }
   if (!isValidPhone(draft.phone)) {
-    return 'Podaj polski numer telefonu: 9 cyfr, np. 501 234 567.'
+    return tr('phoneInvalid')
   }
   if (!isValidResidence(draft.residence.trim())) {
-    return 'Wybierz dzielnicę z listy.'
+    return tr('districtRequired')
   }
   const count = draft.preferences.interests.length
   if (count > 0 && count < 3) {
-    return 'Zaznacz co najmniej 3 zainteresowania albo żadnego.'
+    return tr('interestsRule')
   }
   if (count > 25) {
-    return 'Możesz wybrać najwyżej 25 zainteresowań.'
+    return tr('interestsMax')
   }
   return null
 }
@@ -203,13 +204,13 @@ function completedPrefs(prefs: ProfilePreferences): ProfilePreferences {
 function friendlySaveError(message: string): string {
   const lower = message.toLowerCase()
   if (lower.includes('profiles_nick_unique') || lower.includes('nick')) {
-    return 'Ten nick jest już zajęty. Wybierz inny.'
+    return tr('authNickTaken')
   }
   if (lower.includes('profiles_interests_count')) {
-    return 'Zainteresowania: wybierz co najmniej 3 albo zostaw puste.'
+    return tr('interestsDb')
   }
   if (lower.includes('invalid input value for enum')) {
-    return 'Baza nie przyjmuje jeszcze jednej z wybranych wartości. Uruchom najnowsze migracje Supabase.'
+    return tr('dbMigration')
   }
   return message
 }

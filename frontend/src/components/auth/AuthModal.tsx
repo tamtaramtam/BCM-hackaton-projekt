@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/language'
 import { isValidResidence } from '../../data/gdanskDistricts'
 import { DistrictSelect } from './DistrictSelect'
 import { useBackdropClose } from '../../lib/useBackdropClose'
@@ -18,6 +19,7 @@ const emptyRegister = {
 
 export function AuthModal() {
   const { modal, closeModal, login, register, configured, openLogin, openRegister } = useAuth()
+  const { t } = useLanguage()
   const [loginForm, setLoginForm] = useState({ identifier: '', password: '' })
   const [registerForm, setRegisterForm] = useState(emptyRegister)
   const [error, setError] = useState<string | null>(null)
@@ -33,7 +35,7 @@ export function AuthModal() {
 
   if (!modal) return null
 
-  const title = modal === 'login' ? 'Zaloguj się' : 'Utwórz konto'
+  const title = modal === 'login' ? t('loginLong') : t('register')
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -78,7 +80,7 @@ export function AuthModal() {
           phone: normalizePhone(registerForm.phone) || null,
           residence: registerForm.residence.trim() || null,
         })
-        setInfo('Konto utworzone. Jeśli wymagane jest potwierdzenie e-mail — sprawdź skrzynkę.')
+        setInfo(t('accountCreated'))
         setRegisterForm(emptyRegister)
         // Jeśli sesja jest od razu aktywna, zamykamy
         closeModal()
@@ -101,14 +103,14 @@ export function AuthModal() {
       <div className="auth-modal__panel">
         <div className="auth-modal__head">
           <h2 id="auth-modal-title">{title}</h2>
-          <button type="button" className="auth-modal__close" onClick={closeModal} aria-label="Zamknij">
+          <button type="button" className="auth-modal__close" onClick={closeModal} aria-label={t('close')}>
             ×
           </button>
         </div>
 
         {!configured && (
           <p className="form-error">
-            Uzupełnij VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY w frontend/.env
+            {t('missingSupabase')}
           </p>
         )}
 
@@ -116,7 +118,7 @@ export function AuthModal() {
           {modal === 'register' && (
             <>
               <label className="field">
-                <span>Nick *</span>
+                <span>{t('nickRequired')}</span>
                 <input
                   required
                   value={registerForm.nick}
@@ -125,7 +127,7 @@ export function AuthModal() {
                 />
               </label>
               <label className="field">
-                <span>E-mail *</span>
+                <span>{t('emailRequired')}</span>
                 <input
                   required
                   type="email"
@@ -135,7 +137,7 @@ export function AuthModal() {
                 />
               </label>
               <label className="field">
-                <span>Hasło * (min. 8 znaków)</span>
+                <span>{t('passwordHint')}</span>
                 <input
                   required
                   type="password"
@@ -146,10 +148,10 @@ export function AuthModal() {
                 />
               </label>
 
-              <p className="auth-form__optional">Dane opcjonalne</p>
+              <p className="auth-form__optional">{t('authOptional')}</p>
               <div className="auth-form__grid">
                 <label className="field">
-                  <span>Imię</span>
+                  <span>{t('firstName')}</span>
                   <input
                     value={registerForm.first_name}
                     onChange={(e) =>
@@ -159,7 +161,7 @@ export function AuthModal() {
                   />
                 </label>
                 <label className="field">
-                  <span>Nazwisko</span>
+                  <span>{t('lastName')}</span>
                   <input
                     value={registerForm.last_name}
                     onChange={(e) =>
@@ -169,13 +171,13 @@ export function AuthModal() {
                   />
                 </label>
                 <label className="field">
-                  <span>Telefon</span>
+                  <span>{t('phone')}</span>
                   <input
                     value={registerForm.phone}
                     onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
                     type="tel"
                     inputMode="tel"
-                    placeholder="np. 501 234 567"
+                    placeholder={t('phonePlaceholder')}
                     autoComplete="tel"
                   />
                 </label>
@@ -190,18 +192,18 @@ export function AuthModal() {
           {modal === 'login' && (
             <>
               <label className="field">
-                <span>Nick albo e-mail</span>
+                <span>{t('nickOrEmail')}</span>
                 <input
                   required
                   type="text"
                   value={loginForm.identifier}
                   onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
                   autoComplete="username"
-                  placeholder="np. ania123 albo ania@email.com"
+                  placeholder={t('loginPlaceholder')}
                 />
               </label>
               <label className="field">
-                <span>Hasło</span>
+                <span>{t('password')}</span>
                 <input
                   required
                   type="password"
@@ -218,20 +220,20 @@ export function AuthModal() {
 
           <div className="auth-form__actions">
             <button type="submit" className="btn btn--primary" disabled={busy}>
-              {busy ? 'Proszę czekać…' : modal === 'login' ? 'Zaloguj' : 'Utwórz konto'}
+              {busy ? t('pleaseWait') : modal === 'login' ? t('login') : t('register')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={closeModal}>
-              Anuluj
+              {t('cancel')}
             </button>
           </div>
           <p className="auth-form__switch">
-            {modal === 'login' ? 'Nie masz konta?' : 'Masz już konto?'}{' '}
+            {modal === 'login' ? t('noAccount') : t('hasAccount')}{' '}
             <button
               type="button"
               className="link-button"
               onClick={modal === 'login' ? openRegister : openLogin}
             >
-              {modal === 'login' ? 'Utwórz konto' : 'Zaloguj się'}
+              {modal === 'login' ? t('register') : t('loginLong')}
             </button>
           </p>
         </form>

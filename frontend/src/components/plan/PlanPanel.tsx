@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { buildGoogleMapsDirectionsUrl } from '../../lib/googleMapsDirections'
-import { countLabel, dateLong, formatZl } from '../../lib/text'
+import { tr } from '../../i18n/runtime'
+import { useLanguage } from '../../context/language'
+import { dateLong, formatZl, noun } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { asReservationInfo } from '../../types/reservation'
 import { Orb } from '../agent/Orb'
@@ -13,27 +15,31 @@ import { PlanRouteMap } from './PlanRouteMap'
 import { PlanTimeline } from './PlanTimeline'
 
 function summaryParts(totals: NonNullable<ReturnType<typeof useDayPlanner>['plan']['totals']>): string[] {
-  const parts = [countLabel(totals.events, 'punkt', 'punkty', 'punktów')]
-  parts.push(totals.travel_min > 0 ? `dojazdy ${totals.travel_min} min` : 'bez dojazdów')
-  if (totals.transfers > 0) parts.push(countLabel(totals.transfers, 'przesiadka', 'przesiadki', 'przesiadek'))
-  if (totals.known_cost > 0) parts.push(`koszt ${formatZl(totals.known_cost)}`)
-  else if (totals.unknown_cost_items === 0) parts.push('za darmo')
-  if (totals.unknown_cost_items > 0) {
-    parts.push(`${totals.unknown_cost_items} bez podanej ceny`)
-  }
+  const parts = [noun(totals.events, 'point')]
+  parts.push(totals.travel_min > 0 ? tr('travel', { min: totals.travel_min }) : tr('noTravel'))
+  if (totals.transfers > 0) parts.push(noun(totals.transfers, 'transfer'))
+  if (totals.known_cost > 0) parts.push(`${tr('price')} ${formatZl(totals.known_cost)}`)
+  else if (totals.unknown_cost_items === 0) parts.push(tr('free'))
+  if (totals.unknown_cost_items > 0) parts.push(tr('somePricesMissing'))
   return parts
 }
 
 /** Panel „Twój plan”: podsumowanie, zmiany jednym kliknięciem, linia tramwajowa i mapa trasy. */
 /** Rodzaj rady — ten sam wygląd dla wszystkich, ikonka i etykieta mówią, czego dotyczy. */
 function tipKind(text: string): { id: string; icon: string; label: string } {
-  const t = text.toLowerCase()
-  if (/spóźnien|godzin|czynne|kończy się|czas wizyty|szacowan/.test(t)) return { id: 'time', icon: '⏱', label: 'Czas' }
-  if (/cen|zł|płatn|bezpłat|ulg/.test(t)) return { id: 'price', icon: 'zł', label: 'Cena' }
-  if (/deszcz|śnieg|opad|pogod|prognoz/.test(t)) return { id: 'weather', icon: '☂', label: 'Pogoda' }
-  if (/wózk|barier|dostępn|schod|pieszo/.test(t)) return { id: 'access', icon: '♿', label: 'Dostępność' }
-  if (/nie zmieści/.test(t)) return { id: 'dropped', icon: '!', label: 'Plan' }
-  return { id: 'info', icon: 'i', label: 'Informacja' }
+  const folded = text.toLowerCase()
+  if (/spóźn|godzin|czynne|kończy|czas|time|open|hour|час|годин|відчин/.test(folded)) {
+    return { id: 'time', icon: '⏱', label: tr('tipTime') }
+  }
+  if (/cen|zł|płatn|bezpłat|ulg|price|cost|цін/.test(folded)) return { id: 'price', icon: 'zł', label: tr('tipPrice') }
+  if (/deszcz|śnieg|opad|pogod|prognoz|rain|weather|дощ|погод/.test(folded)) {
+    return { id: 'weather', icon: '☂', label: tr('tipWeather') }
+  }
+  if (/wózk|barier|dostępn|schod|pieszo|stair|access|wheel|сход|візок|бар/.test(folded)) {
+    return { id: 'access', icon: '♿', label: tr('tipAccess') }
+  }
+  if (/nie zmieści|did not fit|не вміст/.test(folded)) return { id: 'dropped', icon: '!', label: tr('tipPlan') }
+  return { id: 'info', icon: 'i', label: tr('tipInfo') }
 }
 
 export function PlanPanel({
@@ -46,6 +52,7 @@ export function PlanPanel({
   onCollapse?: () => void
 }) {
   const { plan, freeTime, actions } = useDayPlanner()
+  const { t } = useLanguage()
   const [routeOpen, setRouteOpen] = useState(false)
   const busy = plan.status === 'loading'
   const hasStops = plan.stops.length > 0
@@ -88,12 +95,12 @@ export function PlanPanel({
     <section
       className={`plan ${inSheet ? 'plan--sheet' : 'plan--band'} ${busy ? 'is-busy' : ''}`}
       aria-labelledby={inSheet ? undefined : 'plan-title'}
-      aria-label={inSheet ? 'Twój plan' : undefined}
+      aria-label={inSheet ? t('yourPlan') : undefined}
       aria-busy={busy}
     >
       <header className="plan__head">
         <div className="plan__identity">
-          {!inSheet && <h2 id="plan-title">Twój plan</h2>}
+          {!inSheet && <h2 id="plan-title">{t('yourPlan')}</h2>}
           <p className="plan__when">
             {dateLong(freeTime.date)}, {freeTime.timeFrom}–{freeTime.timeTo}, start: {freeTime.start.name}
           </p>
@@ -119,7 +126,7 @@ export function PlanPanel({
                 disabled={!onOpenAssistant}
                 onClick={onOpenAssistant}
               >
-                Ułóż z asystentem
+                {t('buildMyPlan')}
               </button>
               <button type="button" className="link-button" disabled={busy} onClick={actions.clear}>
                 Wyczyść plan
@@ -138,7 +145,7 @@ export function PlanPanel({
               <span className="plan__assistant-orb">
                 <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
               </span>
-              Asystent
+              {t('assistant')}
             </button>
           )}
           {onCollapse && (
@@ -146,8 +153,8 @@ export function PlanPanel({
               type="button"
               className="plan__collapse"
               onClick={onCollapse}
-              title="Schowaj panel Twój plan"
-              aria-label="Schowaj panel Twój plan"
+              title={t('hidePlan')}
+              aria-label={t('hidePlan')}
               aria-expanded={true}
             >
               <svg
@@ -167,13 +174,13 @@ export function PlanPanel({
       </header>
 
       <p className="sr-only" aria-live="polite">
-        {busy ? 'Układam plan…' : plan.lastChange ?? ''}
+        {busy ? t('arranging') : plan.lastChange ?? ''}
       </p>
 
       {plan.error && <p className="notice notice--error">{plan.error}</p>}
       {plan.dropped.length > 0 && (
         <p className="notice notice--warn">
-          Nie zmieściło się w planie: {plan.dropped.map((title) => `„${title}”`).join(', ')}.
+          {t('dropped', { titles: plan.dropped.map((title) => `„${title}”`).join(', ') })}
         </p>
       )}
 
@@ -181,17 +188,15 @@ export function PlanPanel({
         <div className="plan__main">
           {!hasStops ? (
             <div className="plan__empty">
-              <p className="plan__empty-title">Twój plan jest pusty</p>
-              <p>
-                Dzień układasz w rozmowie z asystentem. Możesz pisać albo mówić, a plan pojawi się też na tej osi.
-              </p>
+              <p className="plan__empty-title">{t('planEmptyTitle')}</p>
+              <p>{t('planEmptyLead')}</p>
               <button
                 type="button"
                 className="btn btn--primary plan__cta"
                 onClick={onOpenAssistant}
                 disabled={!onOpenAssistant}
               >
-                Ułóż mój plan
+                {t('buildMyPlan')}
               </button>
             </div>
           ) : (
@@ -199,14 +204,14 @@ export function PlanPanel({
               {plan.totals && (
                 <p className="plan__totals">
                   {summaryParts(plan.totals).join(', ')}
-                  {busy && <span className="plan__busy">przeliczam…</span>}
+                  {busy && <span className="plan__busy">{t('recalculating')}</span>}
                 </p>
               )}
               <PlanReservationReminder items={reservationAlerts} />
               <PlanTimeline />
               {plan.warnings.length > 0 && (
                 <details className="plan__warnings">
-                  <summary>Warto wiedzieć ({plan.warnings.length})</summary>
+                  <summary>{t('worthKnowing', { count: plan.warnings.length })}</summary>
                   <ul className="tips">
                     {plan.warnings.map((warning) => {
                       const kind = tipKind(warning)
@@ -227,7 +232,7 @@ export function PlanPanel({
               )}
               {plan.summary && (
                 <details className="plan__text">
-                  <summary>Plan w kilku zdaniach</summary>
+                  <summary>{t('planInSentences')}</summary>
                   <p>{plan.summary}</p>
                 </details>
               )}
@@ -240,7 +245,7 @@ export function PlanPanel({
       <Sheet
         open={routeOpen}
         onClose={() => setRouteOpen(false)}
-        title="Podgląd trasy"
+        title={t('routePreview')}
         variant="bottom"
         className="plan-route-sheet"
       >

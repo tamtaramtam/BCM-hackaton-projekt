@@ -61,36 +61,11 @@
   color: var(--ink);
 }
 
-/* znak: przystanek na linii */
-.brand__mark {
-  position: relative;
-  display: inline-block;
-  width: 1.7rem;
-  height: 1.7rem;
+.brand__logo {
+  display: block;
+  height: 2.6rem;
+  width: auto;
   flex: 0 0 auto;
-}
-
-.brand__mark span:first-child {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 0.3rem;
-  border-radius: 0.15rem;
-  background: var(--stripe);
-  transform: translateX(-50%);
-}
-
-.brand__mark span:last-child {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1.05rem;
-  height: 1.05rem;
-  border: 0.24rem solid var(--amber);
-  border-radius: 50%;
-  background: var(--paper);
-  transform: translate(-50%, -50%);
 }
 
 .brand__text {
@@ -194,9 +169,8 @@
     font-size: 1.02rem;
   }
 
-  .brand__mark {
-    width: 1.35rem;
-    height: 1.35rem;
+  .brand__logo {
+    height: 2.15rem;
   }
 
   .auth-actions {
@@ -278,7 +252,7 @@
 /* przycisk „Na górę” (BackToTop) */
 .back-to-top {
   position: fixed;
-  right: 1.25rem;
+  left: 1.25rem;
   bottom: 1.25rem;
   z-index: 1150;
   display: inline-flex;
@@ -324,7 +298,7 @@ body:has(.dock) .back-to-top {
 
 @media (max-width: 640px) {
   .back-to-top {
-    right: 0.9rem;
+    left: 0.9rem;
     padding: 0;
     width: 2.9rem;
     justify-content: center;

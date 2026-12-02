@@ -5,6 +5,7 @@ import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { surveyFromAgent } from '../../lib/surveyMatch'
 import { AGE_RANGE_LABELS, INTEREST_LABELS } from '../../types/labels'
 import type { ProfilePreferences } from '../../types/user'
+import { useLanguage } from '../../context/language'
 import { beginAgentSession, isElevenLabsConfigured } from '../workspace/ElevenLabsAssistant'
 
 type ChatLine = { id: string; role: 'assistant' | 'user'; text: string }
@@ -15,12 +16,13 @@ type SurveyBotProps = {
 }
 
 export function SurveyBot(props: SurveyBotProps) {
+  const { t } = useLanguage()
   if (!isElevenLabsConfigured()) {
     return (
       <div className="survey-chat__fallback">
-        <p>Rozmowa z asystentem jest teraz niedostępna. Ankietę możesz wypełnić sam.</p>
+        <p>{t('surveyUnavailable')}</p>
         <button type="button" className="btn btn--primary" onClick={props.onManual}>
-          Wypełnij sam
+          {t('fillMyself')}
         </button>
       </div>
     )
@@ -34,6 +36,7 @@ export function SurveyBot(props: SurveyBotProps) {
 }
 
 function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
+  const { t } = useLanguage()
   const { freeTime } = useDayPlanner()
   const [lines, setLines] = useState<ChatLine[]>([])
   const [draft, setDraft] = useState('')
@@ -68,7 +71,7 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
         if (!next) return
         void beginAgentSession(startRef.current, freeTimeRef.current, next === 'text', surveyVars).catch(
           () => {
-            setError('Nie udało się przełączyć rozmowy.')
+            setError(t('switchFailed'))
           },
         )
       },
@@ -78,10 +81,10 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
           setVoice(false)
           pendingMode.current = 'text'
           endRef.current()
-          setError('Mikrofon niedostępny. Zostało pisanie.')
+          setError(t('micUnavailable'))
           return
         }
-        setError(typeof err === 'string' ? err : 'Nie udało się połączyć z asystentem.')
+        setError(typeof err === 'string' ? err : t('connectFailed'))
       },
       onMessage: (msg: MessagePayload) => {
         const text = msg.message?.trim()
@@ -132,7 +135,7 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
     booted.current = true
     void beginAgentSession(startRef.current, freeTimeRef.current, true, surveyVars).catch(() => {
       booted.current = false
-      setError('Nie udało się połączyć z asystentem.')
+      setError(t('connectFailed'))
     })
     return () => {
       endRef.current()
@@ -163,7 +166,7 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
       return
     }
     void beginAgentSession(startSession, freeTimeRef.current, mode === 'text', surveyVars).catch(() => {
-      setError('Nie udało się połączyć z asystentem.')
+      setError(t('connectFailed'))
     })
   }
 
@@ -189,25 +192,25 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
       <div className="survey-chat__bar">
         <p className="survey-chat__wait" aria-live="polite">
           {status === 'connecting'
-            ? 'Łączę z asystentem…'
+            ? t('surveyConnecting')
             : voice
               ? isSpeaking
-                ? 'Mówi…'
+                ? t('surveySpeaking')
                 : isListening
-                  ? 'Słucha…'
-                  : 'Rozmowa głosowa'
+                  ? t('surveyListening')
+                  : t('surveyVoice')
               : waiting
-                ? 'Asystent pisze…'
-                : 'Możesz pisać albo mówić'}
+                ? t('surveyWriting')
+                : t('surveyTypeOrTalk')}
         </p>
         <div className="survey-chat__modes">
           {voice ? (
             <>
               <button type="button" className="btn btn--ghost btn--compact" onClick={() => setMuted(!isMuted)}>
-                {isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                {isMuted ? t('micOn') : t('micOff')}
               </button>
               <button type="button" className="btn btn--ghost btn--compact" onClick={() => connect('text')}>
-                Tylko pisanie
+                {t('textOnly')}
               </button>
             </>
           ) : (
@@ -217,39 +220,39 @@ function SurveyChat({ onSaved, onManual }: SurveyBotProps) {
               disabled={status === 'connecting'}
               onClick={() => connect('voice')}
             >
-              Mów
+              {t('talk')}
             </button>
           )}
         </div>
       </div>
       <div className="survey-chat__log" ref={listRef} aria-live="polite">
-        {lines.length === 0 && <p className="survey-chat__wait">Łączę z asystentem…</p>}
+        {lines.length === 0 && <p className="survey-chat__wait">{t('surveyConnecting')}</p>}
         {lines.map((line) => (
           <p key={line.id} className={`survey-chat__bubble survey-chat__bubble--${line.role}`}>
             {line.text}
           </p>
         ))}
-        {waiting && !voice && <p className="survey-chat__wait">Asystent pisze…</p>}
+        {waiting && !voice && <p className="survey-chat__wait">{t('surveyWriting')}</p>}
       </div>
       {error && <p className="form-error">{error}</p>}
       <div className="survey-chat__composer">
         <label className="sr-only" htmlFor={inputId}>
-          Odpowiedź w ankiecie
+          {t('surveyPlaceholder')}
         </label>
         <input
           id={inputId}
           ref={inputRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Napisz, co lubisz robić"
+          placeholder={t('surveyPlaceholder')}
           autoComplete="off"
         />
         <button type="submit" className="btn btn--primary" disabled={!draft.trim()}>
-          Wyślij
+          {t('send')}
         </button>
       </div>
       <button type="button" className="btn btn--ghost" onClick={onManual}>
-        Wolę wypełnić sam
+        {t('chooseManual')}
       </button>
     </form>
   )

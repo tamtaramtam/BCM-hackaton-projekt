@@ -45,7 +45,7 @@ class HttpPreviewScraper(BaseScraper):
             async with httpx.AsyncClient(
                 follow_redirects=True,
                 timeout=20.0,
-                headers={"User-Agent": "GdanskNaDzis-ScraperLab/0.1 (+hackaton)"},
+                headers={"User-Agent": "GdanskNaDzis-Scraper/0.1 (+hackaton)"},
             ) as client:
                 response = await client.get(url)
         except Exception as exc:  # noqa: BLE001

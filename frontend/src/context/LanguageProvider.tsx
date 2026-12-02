@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setActiveLanguage } from '../i18n/runtime'
 import {
   LANGUAGE_STORAGE_KEY,
   LanguageContext,
@@ -6,11 +7,12 @@ import {
   translate,
   type Language,
   type LanguageApi,
-  type LanguageKey,
+  type MessageKey,
 } from './language'
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(loadLanguage)
+  setActiveLanguage(language)
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -26,7 +28,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const t = useCallback(
-    (key: LanguageKey) => translate(language, key),
+    (key: MessageKey, vars?: Record<string, string | number>) => translate(language, key, vars),
     [language],
   )
 

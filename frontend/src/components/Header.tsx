@@ -18,13 +18,10 @@ export function Header({ simplified = false, actions }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link to="/" className="brand" aria-label="Gdańsk na dziś – strona główna">
-          <span className="brand__mark" aria-hidden="true">
-            <span />
-            <span />
-          </span>
+        <Link to="/" className="brand" aria-label={t('brandHome')}>
+          <img className="brand__logo" src="/logo.png" alt="" />
           <span className="brand__text">
-            Gdańsk <span className="brand__product">na dziś</span>
+            Gdańsk <span className="brand__product">{t('brandToday')}</span>
           </span>
         </Link>
 

@@ -71,7 +71,7 @@ function Home() {
       onReplaySurvey={replaySurvey}
       headerActions={
         <div className="header-a11y-group">
-          <div className="header-text-size" role="group" aria-label="Rozmiar tekstu">
+          <div className="header-text-size" role="group" aria-label={t('textSize')}>
             {settings.textScale !== 'normal' && (
               <span className="header-text-size__value" aria-live="polite">
                 {textBadge}

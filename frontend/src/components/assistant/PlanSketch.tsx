@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/runtime'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import type { PlanItem } from '../../types/dayPlan'
 
@@ -8,7 +9,7 @@ function stopTitle(item: Extract<PlanItem, { kind: 'event' | 'attraction' }>): s
 function travelLabel(item: Extract<PlanItem, { kind: 'travel' }>): string {
   const lines = item.lines?.filter(Boolean) ?? []
   if (lines.length > 0) return `${lines.join(', ')} · ${item.duration_min} min`
-  return `pieszo ${item.duration_min} min`
+  return `${tr('onFoot')} ${item.duration_min} min`
 }
 
 /** Krótka oś planu w oknie asystenta: godziny i nazwy, bez pełnych kart. */
@@ -17,11 +18,11 @@ export function PlanSketch() {
   const stops = plan.items.filter((item) => item.kind === 'event' || item.kind === 'attraction')
 
   if (stops.length === 0) {
-    return <p className="sketch__empty">Skrót planu pojawi się tutaj, gdy asystent doda punkt.</p>
+    return <p className="sketch__empty">{tr('sketchEmpty')}</p>
   }
 
   return (
-    <ol className="sketch" aria-label="Skrót planu">
+    <ol className="sketch" aria-label={tr('sketchAria')}>
       {plan.items.map((item, index) => {
         if (item.kind === 'travel') {
           return (

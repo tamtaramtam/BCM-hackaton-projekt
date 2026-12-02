@@ -1,7 +1,8 @@
 import { parseHm } from '../../lib/rebuildPlanTimeline'
 import type { FreeTime, WeatherState } from '../../lib/dayPlanner/types'
 import type { WeatherPeriod } from '../../types/dayPlan'
-import { formatPeriod, formatTempRange } from '../../lib/weatherText'
+import { useLanguage } from '../../context/language'
+import { formatTempRange } from '../../lib/weatherText'
 
 function overlapping(periods: WeatherPeriod[] | undefined, from: number, to: number): WeatherPeriod[] {
   return (periods ?? []).filter((period) => {
@@ -13,19 +14,20 @@ function overlapping(periods: WeatherPeriod[] | undefined, from: number, to: num
 
 /** Prognoza dla okna wolnego czasu (WeatherAPI do 3 dni, dalej Open-Meteo do 16); gdy brak, mówimy to wprost. */
 export function WeatherPill({ weather, freeTime }: { weather: WeatherState; freeTime: FreeTime }) {
+  const { t } = useLanguage()
   const forecast = weather.forecast?.date === freeTime.date ? weather.forecast : null
 
   if (!forecast) {
     if (weather.status === 'loading' || weather.status === 'idle') {
       return (
         <p className="weather-pill weather-pill--muted">
-          <span className="weather-pill__text">Sprawdzam prognozę…</span>
+          <span className="weather-pill__text">{t('weatherLoading')}</span>
         </p>
       )
     }
     return (
       <p className="weather-pill weather-pill--muted">
-        <span className="weather-pill__text">Brak informacji o pogodzie</span>
+        <span className="weather-pill__text">{t('weatherMissing')}</span>
       </p>
     )
   }
@@ -35,7 +37,7 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
         className="weather-pill weather-pill--muted"
         title={forecast.reason ?? 'Prognoza obejmuje najwyżej 16 dni naprzód'}
       >
-        <span className="weather-pill__text">Brak informacji o pogodzie</span>
+        <span className="weather-pill__text">{t('weatherMissing')}</span>
       </p>
     )
   }
@@ -63,9 +65,14 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
 
   const snow = overlapping(forecast.snow_periods, from, to).length > 0
   const rain = overlapping(forecast.rain_periods, from, to).length > 0
-  const word = snow && rain ? 'Deszcz ze śniegiem' : snow ? 'Śnieg' : 'Deszcz'
-  const when = bad.map(formatPeriod).join(', ')
-  const text = `${word} ${when}${tempLabel ? `, ${tempLabel}` : ''}. Plan wybierze miejsca pod dachem.`
+  const when = bad
+    .map((period) => {
+      if (period.until_next_day) return `${t('fromInline')} ${period.from}`
+      if (period.to === '23:59') return `${period.from}–24:00`
+      return `${period.from}–${period.to}`
+    })
+    .join(', ')
+  const text = t(snow && rain ? 'rainSnowShort' : snow ? 'snowShort' : 'rainShort', { when })
   return (
     <p className="weather-pill weather-pill--wet" title={text}>
       <span className="weather-pill__icon weather-pill__icon--rain" aria-hidden="true" />

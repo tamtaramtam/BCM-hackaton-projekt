@@ -14,6 +14,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
       >
         <option value="pl">{t('polish')}</option>
         <option value="en">{t('english')}</option>
+        <option value="uk">{t('ukrainian')}</option>
       </select>
     </label>
   )

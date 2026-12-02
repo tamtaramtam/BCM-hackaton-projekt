@@ -21,6 +21,8 @@ import {
 } from '../../lib/onboarding'
 import { useAuth } from '../../context/AuthContext'
 import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
+import { useLanguage } from '../../context/language'
+import { accessLabel, ageLabel, interestLabel, transportLabel } from '../../i18n/dictionaries'
 import { SurveyBot } from './SurveyBot'
 
 type Step = 'welcome' | 'choose' | 'bot' | 'matched' | 'age' | 'interests' | 'extras' | 'account'
@@ -31,21 +33,16 @@ type OnboardingFlowProps = {
   initialStep?: Step
 }
 
-const AGE_OPTIONS = Object.entries(AGE_RANGE_LABELS) as [AgeRange, string][]
-const INTEREST_OPTIONS = Object.entries(INTEREST_LABELS) as [Interest, string][]
-const TRANSPORT_OPTIONS = Object.entries(TRANSPORT_LABELS) as [
-  TransportPreference,
-  string,
-][]
-const ACCESS_OPTIONS = Object.entries(ACCESSIBILITY_LABELS) as [
-  AccessibilityNeed,
-  string,
-][]
+const AGE_IDS = Object.keys(AGE_RANGE_LABELS) as AgeRange[]
+const INTEREST_IDS = Object.keys(INTEREST_LABELS) as Interest[]
+const TRANSPORT_IDS = Object.keys(TRANSPORT_LABELS) as TransportPreference[]
+const ACCESS_IDS = Object.keys(ACCESSIBILITY_LABELS) as AccessibilityNeed[]
 
 function Progress({ step }: { step: number }) {
+  const { t } = useLanguage()
   return (
     <div className="onboarding__progress">
-      <p className="onboarding__step">Pytanie {step} z 3</p>
+      <p className="onboarding__step">{t('questionOf', { step })}</p>
       <ol aria-hidden="true">
         {[1, 2, 3].map((index) => (
           <li key={index} className={index <= step ? 'is-done' : ''} />
@@ -58,6 +55,7 @@ function Progress({ step }: { step: number }) {
 export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: OnboardingFlowProps) {
   const { openRegister } = useAuth()
   const { setSimplified } = useAccessibilityDisplay()
+  const { t } = useLanguage()
   const initial = useMemo(() => loadGuestProfile(), [])
   const [step, setStep] = useState<Step>(initialStep)
   const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
@@ -127,7 +125,7 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
 
   function continueFromInterests() {
     if (prefs.interests.length < 3) {
-      setError('Wybierz co najmniej 3 zainteresowania.')
+      setError(t('interestsError'))
       return
     }
     setError(null)
@@ -153,21 +151,18 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
       <div className={`onboarding__panel${step === 'bot' ? ' onboarding__panel--chat' : ''}`}>
         {step === 'welcome' && (
           <>
-            <h2 id="onboarding-title">Masz wolny czas? Sprawdź, co dziś w Gdańsku.</h2>
-            <p className="onboarding__lead">
-              Odpowiedz na trzy krótkie pytania, a podpowiemy wydarzenia i miejsca dopasowane do
-              Ciebie. Możesz to pominąć — aplikacja działa także bez ankiety i bez konta.
-            </p>
+            <h2 id="onboarding-title">{t('welcomeTitle')}</h2>
+            <p className="onboarding__lead">{t('welcomeLead')}</p>
             <div className="onboarding__actions">
               <button type="button" className="btn btn--primary" onClick={goSurvey}>
-                Zrób krótką ankietę
+                {t('welcomeStart')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń i przejdź dalej
+                {t('welcomeSkip')}
               </button>
             </div>
             <div className="onboarding__a11y-box">
-              <p>Wolisz prostszy układ i większy tekst?</p>
+              <p>{t('welcomeSimpleAsk')}</p>
               <button
                 type="button"
                 className="btn btn--ghost btn--compact"
@@ -176,7 +171,7 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
                   skipAll()
                 }}
               >
-                Włącz tryb uproszczony
+                {t('welcomeSimpleOn')}
               </button>
             </div>
           </>
@@ -184,24 +179,21 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
 
         {step === 'choose' && (
           <>
-            <h2 id="onboarding-title">Jak chcesz wypełnić ankietę?</h2>
-            <p className="onboarding__lead">
-              Możesz zaznaczyć odpowiedzi sam albo opowiedzieć asystentowi, co lubisz. On dopasuje
-              to do kategorii, których używa aplikacja.
-            </p>
+            <h2 id="onboarding-title">{t('chooseTitle')}</h2>
+            <p className="onboarding__lead">{t('chooseLead')}</p>
             <div className="survey-paths">
               <button type="button" className="choice survey-path" onClick={() => setStep('age')}>
-                <strong>Wypełnię sam</strong>
-                <span>Trzy krótkie pytania, krok po kroku.</span>
+                <strong>{t('chooseManual')}</strong>
+                <span>{t('chooseManualHint')}</span>
               </button>
               <button type="button" className="choice survey-path" onClick={() => setStep('bot')}>
-                <strong>Porozmawiam z asystentem</strong>
-                <span>Piszesz albo mówisz, a on wybiera kategorie za Ciebie.</span>
+                <strong>{t('chooseBot')}</strong>
+                <span>{t('chooseBotHint')}</span>
               </button>
             </div>
             <div className="onboarding__actions">
               <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń ankietę
+                {t('skipSurvey')}
               </button>
             </div>
           </>
@@ -209,35 +201,32 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
 
         {step === 'bot' && (
           <>
-            <h2 id="onboarding-title">Ankieta z asystentem</h2>
-            <p className="onboarding__lead">
-              Napisz albo powiedz, co lubisz robić. Asystent dopyta o wiek i dojazd, a potem zapisze
-              to jako kategorie aplikacji.
-            </p>
+            <h2 id="onboarding-title">{t('botTitle')}</h2>
+            <p className="onboarding__lead">{t('botLead')}</p>
             <SurveyBot onSaved={acceptBotProfile} onManual={() => setStep('age')} />
           </>
         )}
 
         {step === 'matched' && (
           <>
-            <h2 id="onboarding-title">Dopasowane zainteresowania</h2>
+            <h2 id="onboarding-title">{t('matchedTitle')}</h2>
             <p className="onboarding__lead">
-              {prefs.age_range ? `${AGE_RANGE_LABELS[prefs.age_range]}. ` : ''}
-              Tak zapisaliśmy to, co powiedziałeś.
+              {prefs.age_range ? `${ageLabel(prefs.age_range)}. ` : ''}
+              {t('matchedLead')}
             </p>
-            <div className="choice-grid choice-grid--wrap" aria-label="Dopasowane kategorie">
+            <div className="choice-grid choice-grid--wrap" aria-label={t('matchedAria')}>
               {prefs.interests.map((interest) => (
                 <span key={interest} className="choice is-active">
-                  {INTEREST_LABELS[interest]}
+                  {interestLabel(interest)}
                 </span>
               ))}
             </div>
             <div className="onboarding__actions">
               <button type="button" className="btn btn--primary" onClick={() => setStep('account')}>
-                Dalej
+                {t('next')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={() => setStep('interests')}>
-                Popraw ręcznie
+                {t('fixManually')}
               </button>
             </div>
           </>
@@ -246,23 +235,23 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
         {step === 'age' && (
           <>
             <Progress step={1} />
-            <h2 id="onboarding-title">Jaki jest Twój przedział wiekowy?</h2>
-            <p className="onboarding__lead">Wybierz jedną odpowiedź.</p>
-            <div className="choice-grid" role="group" aria-label="Przedział wiekowy">
-              {AGE_OPTIONS.map(([value, label]) => (
+            <h2 id="onboarding-title">{t('ageTitle')}</h2>
+            <p className="onboarding__lead">{t('ageLead')}</p>
+            <div className="choice-grid" role="group" aria-label={t('ageAria')}>
+              {AGE_IDS.map((value) => (
                 <button
                   key={value}
                   type="button"
                   className={`choice ${prefs.age_range === value ? 'is-active' : ''}`}
                   onClick={() => chooseAge(value)}
                 >
-                  {label}
+                  {ageLabel(value)}
                 </button>
               ))}
             </div>
             <div className="onboarding__actions">
               <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń ankietę
+                {t('skipSurvey')}
               </button>
             </div>
           </>
@@ -271,12 +260,10 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
         {step === 'interests' && (
           <>
             <Progress step={2} />
-            <h2 id="onboarding-title">Co lubisz robić?</h2>
-            <p className="onboarding__lead">
-              Zaznacz co najmniej trzy. Wybrano: {prefs.interests.length}.
-            </p>
-            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Zainteresowania">
-              {INTEREST_OPTIONS.map(([value, label]) => (
+            <h2 id="onboarding-title">{t('interestsTitle')}</h2>
+            <p className="onboarding__lead">{t('interestsLead', { count: prefs.interests.length })}</p>
+            <div className="choice-grid choice-grid--wrap" role="group" aria-label={t('interestsAria')}>
+              {INTEREST_IDS.map((value) => (
                 <button
                   key={value}
                   type="button"
@@ -284,17 +271,17 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
                   onClick={() => toggleInterest(value)}
                   aria-pressed={prefs.interests.includes(value)}
                 >
-                  {label}
+                  {interestLabel(value)}
                 </button>
               ))}
             </div>
             {error && <p className="form-error">{error}</p>}
             <div className="onboarding__actions">
               <button type="button" className="btn btn--primary" onClick={continueFromInterests}>
-                Dalej
+                {t('next')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={skipAll}>
-                Pomiń ankietę
+                {t('skipSurvey')}
               </button>
             </div>
           </>
@@ -303,10 +290,10 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
         {step === 'extras' && (
           <>
             <Progress step={3} />
-            <h2 id="onboarding-title">Jak zwykle się przemieszczasz?</h2>
-            <p className="onboarding__lead">To pytanie jest opcjonalne.</p>
-            <div className="choice-grid" role="group" aria-label="Transport">
-              {TRANSPORT_OPTIONS.map(([value, label]) => (
+            <h2 id="onboarding-title">{t('transportTitle')}</h2>
+            <p className="onboarding__lead">{t('optionalQuestion')}</p>
+            <div className="choice-grid" role="group" aria-label={t('transportAria')}>
+              {TRANSPORT_IDS.map((value) => (
                 <button
                   key={value}
                   type="button"
@@ -315,14 +302,14 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
                     persistPrefs({ ...prefs, preferred_transport: value, profile_skipped: false })
                   }
                 >
-                  {label}
+                  {transportLabel(value)}
                 </button>
               ))}
             </div>
 
-            <h3 className="onboarding__sub">Ułatwienia (opcjonalnie)</h3>
-            <div className="choice-grid choice-grid--wrap" role="group" aria-label="Ułatwienia">
-              {ACCESS_OPTIONS.map(([value, label]) => {
+            <h3 className="onboarding__sub">{t('accessTitle')}</h3>
+            <div className="choice-grid choice-grid--wrap" role="group" aria-label={t('accessAria')}>
+              {ACCESS_IDS.map((value) => {
                 const active = prefs.accessibility_needs.includes(value)
                 return (
                   <button
@@ -337,7 +324,7 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
                       persistPrefs({ ...prefs, accessibility_needs, profile_skipped: false })
                     }}
                   >
-                    {label}
+                    {accessLabel(value)}
                   </button>
                 )
               })}
@@ -345,10 +332,10 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
 
             <div className="onboarding__actions">
               <button type="button" className="btn btn--primary" onClick={finishSurvey}>
-                Zakończ ankietę
+                {t('finishSurvey')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={finishSurvey}>
-                Pomiń to pytanie
+                {t('skipQuestion')}
               </button>
             </div>
           </>
@@ -356,11 +343,8 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
 
         {step === 'account' && (
           <>
-            <h2 id="onboarding-title">Chcesz założyć konto?</h2>
-            <p className="onboarding__lead">
-              Konto przyda się, jeśli chcesz zapisać ulubione pomysły na innych urządzeniach.
-              Nie musisz go zakładać — wszystko działa też bez logowania.
-            </p>
+            <h2 id="onboarding-title">{t('accountTitle')}</h2>
+            <p className="onboarding__lead">{t('accountLead')}</p>
             <div className="onboarding__actions">
               <button
                 type="button"
@@ -370,14 +354,14 @@ export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: Onboardi
                   openRegister()
                 }}
               >
-                Utwórz konto
+                {t('register')}
               </button>
               <button
                 type="button"
                 className="btn btn--ghost"
                 onClick={() => finishEverything({ account_prompt_done: true })}
               >
-                Kontynuuj bez konta
+                {t('continueWithout')}
               </button>
             </div>
           </>

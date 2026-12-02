@@ -236,3 +236,36 @@
     transition: none;
   }
 }
+
+.page {
+  width: min(880px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+.nav-links {
+  margin-top: 0.75rem;
+}
+
+.nav-links a {
+  font-weight: 600;
+}
+
+.home-panel {
+  margin-bottom: 1rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+
+.home-panel h2 {
+  margin-bottom: 0.6rem;
+  font-size: var(--fs-lg);
+}
+
+.hint {
+  margin-top: 0.4rem;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}

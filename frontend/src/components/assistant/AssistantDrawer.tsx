@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { MessagePayload } from '@elevenlabs/client'
 import { useConversation } from '@elevenlabs/react'
+import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { PlanRouteMap } from '../plan/PlanRouteMap'
 import { Sheet } from '../ui/Sheet'
@@ -55,6 +56,7 @@ function AgentRuntime({
   setSurface: (next: AgentSurface) => void
 }) {
   const { plan, freeTime } = useDayPlanner()
+  const { t } = useLanguage()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -77,16 +79,16 @@ function AgentRuntime({
         pendingMode.current = null
         if (!next) return
         void beginAgentSession(startSession, freeTimeRef.current, next === 'text').catch(() => {
-          setError('Nie udało się przełączyć rozmowy.')
+          setError(t('switchFailed'))
         })
       },
       onError: (err) => {
-        const text = typeof err === 'string' ? err : 'Błąd połączenia z asystentem'
+        const text = typeof err === 'string' ? err : t('connectFailed')
         if (voice) {
           setVoice(false)
           pendingMode.current = 'text'
           endSession()
-          setError('Mikrofon niedostępny. Zostało pisanie.')
+          setError(t('micUnavailable'))
           return
         }
         setError(text)
@@ -119,7 +121,7 @@ function AgentRuntime({
     booted.current = true
     void beginAgentSession(startRef.current, freeTimeRef.current, true).catch(() => {
       booted.current = false
-      setError('Nie udało się połączyć z asystentem.')
+      setError(t('connectFailed'))
     })
   }, [surface])
 
@@ -155,7 +157,7 @@ function AgentRuntime({
       return
     }
     void beginAgentSession(startSession, freeTimeRef.current, mode === 'text').catch(() => {
-      setError('Nie udało się połączyć z asystentem.')
+      setError(t('connectFailed'))
     })
   }
 
@@ -179,23 +181,23 @@ function AgentRuntime({
 
   const statusLabel =
     status === 'connecting'
-      ? 'Łączę z asystentem…'
+      ? t('surveyConnecting')
       : error
-        ? 'Połączenie przerwane'
+        ? t('connectionLost')
         : voice
           ? isSpeaking
-            ? 'Mówi…'
+            ? t('surveySpeaking')
             : isListening
-              ? 'Słucha…'
-              : 'Rozmowa głosowa'
+              ? t('surveyListening')
+              : t('surveyVoice')
           : waiting
-            ? 'Asystent pisze…'
+            ? t('surveyWriting')
             : surface === 'desk'
-              ? 'Możesz pisać'
-              : 'Pytaj o stronę'
+              ? t('canType')
+              : t('askOrTalk')
 
   const chat = (
-    <section className="assistant-chat" aria-label="Rozmowa z asystentem">
+    <section className="assistant-chat" aria-label={t('assistant')}>
       <div className="assistant__status">
         <span className="assistant__orb">
           <Orb agentState={agentState} colors={['#c8102e', '#d4a017']} />
@@ -205,10 +207,10 @@ function AgentRuntime({
           {voice ? (
             <>
               <button type="button" className="btn btn--ghost btn--compact" onClick={() => setMuted(!isMuted)}>
-                {isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                {isMuted ? t('micOn') : t('micOff')}
               </button>
               <button type="button" className="btn btn--ghost btn--compact" onClick={() => connect('text')}>
-                Tylko pisanie
+                {t('textOnly')}
               </button>
             </>
           ) : (
@@ -218,7 +220,7 @@ function AgentRuntime({
               disabled={status === 'connecting'}
               onClick={() => connect('voice')}
             >
-              Mów
+              {t('talk')}
             </button>
           )}
         </div>
@@ -229,9 +231,9 @@ function AgentRuntime({
           <p className="assistant__wait">
             {status === 'connected'
               ? surface === 'desk'
-                ? 'Napisz, jaki dzień chcesz ułożyć. Plan obok zmienia się razem z rozmową.'
-                : 'Pytaj o całą stronę: jak działa, co dziś jest w Gdańsku, jak ułożyć dzień.'
-              : 'Łączę z asystentem…'}
+                ? t('deskHint')
+                : t('askHint')
+              : t('surveyConnecting')}
           </p>
         )}
         {messages.map((message) => (
@@ -253,19 +255,19 @@ function AgentRuntime({
         }}
       >
         <label className="sr-only" htmlFor={inputId}>
-          Wiadomość do asystenta
+          {t('askPlaceholder')}
         </label>
         <input
           ref={inputRef}
           id={inputId}
           type="text"
           autoComplete="off"
-          placeholder={surface === 'desk' ? 'Np. po południu park i kawiarnia' : 'Zapytaj o stronę albo o Gdańsk'}
+          placeholder={surface === 'desk' ? t('deskPlaceholder') : t('askPlaceholder')}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
         />
         <button type="submit" className="btn btn--primary" disabled={!draft.trim()}>
-          Wyślij
+          {t('send')}
         </button>
       </form>
     </section>
@@ -284,18 +286,18 @@ function AgentRuntime({
           <span className="ask-fab__mark" aria-hidden="true">
             AI
           </span>
-          <span className="sr-only">{surface === 'ask' ? 'Zamknij asystenta' : 'Otwórz asystenta'}</span>
+          <span className="sr-only">{surface === 'ask' ? t('askClose') : t('askOpen')}</span>
         </button>
       )}
 
       {surface === 'ask' && (
-        <div className="ask-pop" id="ask-panel" role="dialog" aria-label="Zapytaj asystenta">
+        <div className="ask-pop" id="ask-panel" role="dialog" aria-label={t('askOpen')}>
           <header className="ask-pop__head">
-            <strong>Zapytaj</strong>
+            <strong>{t('askTitle')}</strong>
             <button type="button" className="btn btn--ghost btn--compact" onClick={() => setSurface('desk')}>
-              Ułóż plan
+              {t('buildMyPlan')}
             </button>
-            <button type="button" className="ask-pop__close" onClick={() => setSurface('closed')} aria-label="Zamknij">
+            <button type="button" className="ask-pop__close" onClick={() => setSurface('closed')} aria-label={t('close')}>
               ×
             </button>
           </header>
@@ -306,21 +308,21 @@ function AgentRuntime({
       <Sheet
         open={surface === 'desk'}
         onClose={() => setSurface('closed')}
-        title="Plan z asystentem"
+        title={t('yourPlan')}
         variant="auto"
         size="full"
         className="assistant"
       >
         <div className="assistant-layout">
           {chat}
-          <aside className="assistant-stage" aria-label="Podgląd planu w trakcie rozmowy">
+          <aside className="assistant-stage" aria-label={t('planPreview')}>
             <div className="assistant-map">
               <PlanRouteMap items={plan.items} start={freeTime.start} />
             </div>
             <div className="assistant-sketch">
               <p className="assistant-sketch__label">
-                Plan
-                {plan.status === 'loading' && <span className="plan__busy">przeliczam…</span>}
+                {t('tipPlan')}
+                {plan.status === 'loading' && <span className="plan__busy">{t('recalculating')}</span>}
               </p>
               <PlanSketch />
             </div>

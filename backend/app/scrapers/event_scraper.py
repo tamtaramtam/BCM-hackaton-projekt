@@ -1,11 +1,10 @@
 """Baza dla scraperów prawdziwych źródeł wydarzeń.
 
 Scraper zwraca listę ``ScrapedEvent`` (= ``EventCreate`` + surowy rekord ze źródła).
-Działa w Scraper Labie jak każdy inny scraper, a z ``params.save = true``
-zapisuje wynik do Supabase (tabela ``events``).
+Z ``params.save = true`` zapisuje wynik do Supabase (tabela ``events``).
 
 Parametry (wszystkie opcjonalne):
-- ``limit``        – maks. liczba wydarzeń (szybki test w Labie)
+- ``limit``        – maks. liczba wydarzeń (szybki test)
 - ``save``         – zapisz do Supabase
 - ``admin_token``  – wymagany do zapisu, jeśli w .env ustawiono ADMIN_TOKEN
 """
