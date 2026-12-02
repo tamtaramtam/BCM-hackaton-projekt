@@ -1,5 +1,8 @@
 """Prognoza pogody godzinowej z WeatherAPI.com (free: 3 dni, 100 tys. zapytań/mies.).
 
+Dalsze dni (do 16) — zapasowo Open-Meteo (bez klucza, CC BY 4.0), żeby wybór dnia w kalendarzu
+nie kończył się „brakiem prognozy” już od czwartego dnia.
+
 Deszcz w danej godzinie: ``will_it_rain = 1`` albo ``chance_of_rain >= 50`` albo ``precip_mm >= 0.5``.
 Brak klucza / błąd API -> ``available = False`` (plan działa dalej, tylko bez planu B na deszcz).
 """
@@ -17,7 +20,20 @@ from app.config import get_settings
 from app.scrapers.common import USER_AGENT
 
 WEATHERAPI_URL = "https://api.weatherapi.com/v1/forecast.json"
+OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 ATTRIBUTION = "Powered by WeatherAPI.com"
+OPEN_METEO_ATTRIBUTION = "Weather data by Open-Meteo.com (CC BY 4.0)"
+OPEN_METEO_MAX_DAYS = 16
+# kody WMO -> krótki opis (tylko te, które Open-Meteo faktycznie zwraca)
+WMO_CODES = {
+    0: "Bezchmurnie", 1: "Przeważnie bezchmurnie", 2: "Częściowe zachmurzenie", 3: "Pochmurno",
+    45: "Mgła", 48: "Szadź", 51: "Lekka mżawka", 53: "Mżawka", 55: "Gęsta mżawka",
+    56: "Marznąca mżawka", 57: "Marznąca mżawka", 61: "Słaby deszcz", 63: "Deszcz", 65: "Ulewa",
+    66: "Marznący deszcz", 67: "Marznący deszcz", 71: "Słaby śnieg", 73: "Śnieg", 75: "Intensywny śnieg",
+    77: "Ziarna śniegu", 80: "Przelotny deszcz", 81: "Przelotne opady", 82: "Gwałtowne opady",
+    85: "Przelotny śnieg", 86: "Intensywny przelotny śnieg", 95: "Burza", 96: "Burza z gradem",
+    99: "Burza z gradem",
+}
 CACHE_SECONDS = 30 * 60
 RAIN_CHANCE = 50
 RAIN_MM = 0.5
@@ -88,6 +104,7 @@ class DayForecast:
     available: bool
     hours: list[HourForecast] = field(default_factory=list)
     reason: str | None = None
+    attribution: str = ATTRIBUTION
 
     def bad_weather_between(self, start: time, end: time) -> bool:
         """Czy w godzinach [start, end] prognoza przewiduje opad (deszcz albo śnieg)."""
@@ -141,7 +158,7 @@ class DayForecast:
             "snow_periods": fmt(self.snow_periods()),
             "bad_weather_periods": fmt(self.bad_weather_periods()),
             "hours": [h.to_dict() for h in self.hours],
-            "attribution": ATTRIBUTION if self.available else None,
+            "attribution": self.attribution if self.available else None,
         }
 
 
@@ -171,7 +188,81 @@ def parse_weatherapi(payload: dict[str, Any], day: date) -> DayForecast:
     return DayForecast(day=day, available=False, reason="Prognoza nie obejmuje tego dnia (WeatherAPI free: 3 dni)")
 
 
+def parse_open_meteo(payload: dict[str, Any], day: date) -> DayForecast:
+    hourly = payload.get("hourly") or {}
+    stamps = hourly.get("time") or []
+
+    def column(name: str) -> list[Any]:
+        values = hourly.get(name) or []
+        return values if len(values) == len(stamps) else [None] * len(stamps)
+
+    temps, chances, precip = column("temperature_2m"), column("precipitation_probability"), column("rain")
+    snow, codes = column("snowfall"), column("weather_code")
+    hours = []
+    for i, stamp in enumerate(stamps):  # "2026-12-05T15:00"
+        if not stamp.startswith(day.isoformat()):
+            continue
+        try:
+            hour = time.fromisoformat(stamp.split("T")[1])
+        except (IndexError, ValueError):
+            continue
+        code = codes[i]
+        hours.append(HourForecast(
+            hour=hour,
+            temp_c=temps[i],
+            chance_of_rain=chances[i],
+            will_it_rain=False,
+            precip_mm=precip[i],
+            condition=WMO_CODES.get(code) if code is not None else None,
+            snow_cm=snow[i],
+        ))
+    if not hours:
+        return DayForecast(day=day, available=False, reason="Open-Meteo nie podało prognozy na ten dzień")
+    return DayForecast(day=day, available=True, hours=hours, attribution=OPEN_METEO_ATTRIBUTION)
+
+
+def get_open_meteo(day: date, lat: float, lon: float) -> DayForecast:
+    """Zapasowa prognoza do 16 dni naprzód (bez klucza)."""
+    from datetime import datetime
+
+    from app.scrapers.common import WARSAW
+
+    ahead = (day - datetime.now(WARSAW).date()).days
+    if ahead < 0 or ahead >= OPEN_METEO_MAX_DAYS:
+        return DayForecast(day=day, available=False, reason="Prognoza jest dostępna najwyżej 16 dni naprzód")
+    cache_key = ("om:" + day.isoformat(), round(lat, 2), round(lon, 2))
+    cached = _cache.get(cache_key)
+    if cached and _time.monotonic() - cached[0] < CACHE_SECONDS:
+        return parse_open_meteo(cached[1], day)
+    try:
+        response = httpx.get(
+            OPEN_METEO_URL,
+            params={
+                "latitude": f"{lat:.4f}", "longitude": f"{lon:.4f}",
+                "hourly": "temperature_2m,precipitation_probability,rain,snowfall,weather_code",
+                "timezone": "Europe/Warsaw", "start_date": day.isoformat(), "end_date": day.isoformat(),
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=15,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except Exception as exc:  # noqa: BLE001 - brak pogody nie blokuje planu
+        return DayForecast(day=day, available=False, reason=f"Open-Meteo niedostępne: {exc.__class__.__name__}")
+    _cache[cache_key] = (_time.monotonic(), payload)
+    return parse_open_meteo(payload, day)
+
+
 def get_forecast(day: date, lat: float = GDANSK[0], lon: float = GDANSK[1]) -> DayForecast:
+    """WeatherAPI (dokładniejsze, 3 dni), a gdy nie obejmuje dnia albo nie działa — Open-Meteo."""
+    primary = _get_weatherapi(day, lat, lon)
+    if primary.available:
+        return primary
+    fallback = get_open_meteo(day, lat, lon)
+    return fallback if fallback.available else primary
+
+
+def _get_weatherapi(day: date, lat: float, lon: float) -> DayForecast:
     key = get_settings().weatherapi_key
     if not key:
         return DayForecast(day=day, available=False, reason="Brak WEATHERAPI_KEY w backend/.env")

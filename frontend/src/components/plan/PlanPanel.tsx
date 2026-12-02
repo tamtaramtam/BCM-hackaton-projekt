@@ -25,6 +25,17 @@ function summaryParts(totals: NonNullable<ReturnType<typeof useDayPlanner>['plan
 }
 
 /** Panel „Twój plan”: podsumowanie, zmiany jednym kliknięciem, linia tramwajowa i mapa trasy. */
+/** Rodzaj rady — ten sam wygląd dla wszystkich, ikonka i etykieta mówią, czego dotyczy. */
+function tipKind(text: string): { id: string; icon: string; label: string } {
+  const t = text.toLowerCase()
+  if (/spóźnien|godzin|czynne|kończy się|czas wizyty|szacowan/.test(t)) return { id: 'time', icon: '⏱', label: 'Czas' }
+  if (/cen|zł|płatn|bezpłat|ulg/.test(t)) return { id: 'price', icon: 'zł', label: 'Cena' }
+  if (/deszcz|śnieg|opad|pogod|prognoz/.test(t)) return { id: 'weather', icon: '☂', label: 'Pogoda' }
+  if (/wózk|barier|dostępn|schod|pieszo/.test(t)) return { id: 'access', icon: '♿', label: 'Dostępność' }
+  if (/nie zmieści/.test(t)) return { id: 'dropped', icon: '!', label: 'Plan' }
+  return { id: 'info', icon: 'i', label: 'Informacja' }
+}
+
 export function PlanPanel({
   inSheet = false,
   onOpenAssistant,
@@ -106,7 +117,8 @@ export function PlanPanel({
                 type="button"
                 className="btn btn--ghost btn--compact"
                 disabled={busy}
-                onClick={() => void actions.autoPlan()}
+                onClick={() => void actions.replan()}
+                title="Nowy plan z innymi propozycjami; to, co dodałeś sam, zostaje"
               >
                 Ułóż od nowa
               </button>
@@ -197,10 +209,21 @@ export function PlanPanel({
               {plan.warnings.length > 0 && (
                 <details className="plan__warnings">
                   <summary>Warto wiedzieć ({plan.warnings.length})</summary>
-                  <ul>
-                    {plan.warnings.map((warning) => (
-                      <li key={warning}>{warning}</li>
-                    ))}
+                  <ul className="tips">
+                    {plan.warnings.map((warning) => {
+                      const kind = tipKind(warning)
+                      return (
+                        <li key={warning} className={`tip tip--${kind.id}`}>
+                          <span className="tip__icon" aria-hidden="true">
+                            {kind.icon}
+                          </span>
+                          <span className="tip__body">
+                            <span className="tip__label">{kind.label}</span>
+                            <span className="tip__text">{warning}</span>
+                          </span>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </details>
               )}

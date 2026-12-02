@@ -349,6 +349,32 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
       autoPlan: () =>
         runServer({ label: 'Ułożono plan dnia', modifiers: [], resetExclude: true }),
 
+      replan: async () => {
+        // „Ułóż od nowa”: pomiń punkty dobrane wcześniej przez planer, zostaw wybrane ręcznie
+        const current = planRef.current
+        const previous = current.stops.filter((stop) => stop.origin !== 'manual').map((stop) => stop.refId)
+        const label = 'Ułożono nowy plan z innymi propozycjami'
+        const response = await runServer({ label, exclude: previous })
+        const placed = response?.items.some((item) => item.kind === 'event' || item.kind === 'attraction')
+        if (response && !placed && current.excludeIds.length > 0) {
+          // wyczerpały się propozycje — zacznij wykluczanie od nowa (tylko ostatni plan)
+          return runServer({ label, exclude: previous, resetExclude: true })
+        }
+        return response
+      },
+
+      addAlternative: (alternative) => {
+        const current = planRef.current
+        if (current.stops.some((stop) => stop.refId === alternative.id)) return Promise.resolve(null)
+        const manual = current.stops.filter((stop) => stop.origin === 'manual').map((stop) => stop.refId)
+        return runServer({
+          label: `Dodano „${alternative.title}”`,
+          keep: [...current.stops.map((stop) => stop.refId), alternative.id],
+          manual: [...manual, alternative.id],
+          titles: { [alternative.id]: alternative.title },
+        })
+      },
+
       setModifiers: (ids, label) =>
         runServer({
           label: label ?? 'Zmieniono plan',

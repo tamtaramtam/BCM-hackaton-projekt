@@ -33,8 +33,8 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
     setSettings((current) => ({
       ...current,
       simplified: enabled,
-      // Włączenie trybu uproszczonego podnosi tekst do dużego, jeśli był normalny — łatwiej czytać od razu.
-      textScale: enabled && current.textScale === 'normal' ? 'large' : current.textScale,
+      // Włączenie trybu uproszczonego podnosi tekst do dużego; wyłączenie wraca do normalnego.
+      textScale: enabled ? (current.textScale === 'normal' ? 'large' : current.textScale) : 'normal',
     }))
     setAnnouncement(enabled ? 'Włączono tryb uproszczony' : 'Wyłączono tryb uproszczony')
   }, [])
@@ -52,6 +52,16 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
           : current.textScale === 'large'
             ? 'xlarge'
             : 'normal'
+      setAnnouncement(`Rozmiar tekstu: ${TEXT_SCALE_LABELS[next]}`)
+      return { ...current, textScale: next }
+    })
+  }, [])
+
+  const stepTextScale = useCallback((direction: 1 | -1) => {
+    setSettings((current) => {
+      const order: TextScale[] = ['normal', 'large', 'xlarge']
+      const index = Math.min(order.length - 1, Math.max(0, order.indexOf(current.textScale) + direction))
+      const next = order[index]
       setAnnouncement(`Rozmiar tekstu: ${TEXT_SCALE_LABELS[next]}`)
       return { ...current, textScale: next }
     })
@@ -89,6 +99,7 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
       setSimplified,
       setTextScale,
       cycleTextScale,
+      stepTextScale,
       setHighContrast,
       setReducedMotion,
       resetDisplay,
@@ -100,6 +111,7 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
       setSimplified,
       setTextScale,
       cycleTextScale,
+      stepTextScale,
       setHighContrast,
       setReducedMotion,
       resetDisplay,

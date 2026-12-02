@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { addLightTiles } from '../../lib/mapTiles'
 import type { PlanItem } from '../../types/dayPlan'
 
 type PlanRouteMapProps = {
@@ -58,6 +59,10 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
   return { polylines, markers }
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+}
+
 export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -75,10 +80,7 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
       zoomControl: true,
     })
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map)
+    addLightTiles(map)
 
     layerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map
@@ -108,26 +110,27 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
       const color = line.kind === 'ride' ? '#c8102e' : '#122338'
       const poly = L.polyline(line.points, {
         color,
-        weight: line.kind === 'ride' ? 4 : 3,
-        dashArray: line.kind === 'walk' ? '6 8' : undefined,
-        opacity: 0.9,
+        weight: line.kind === 'ride' ? 5 : 3,
+        dashArray: line.kind === 'walk' ? '2 7' : undefined,
+        lineCap: 'round',
+        opacity: 0.95,
       })
       poly.addTo(layer)
       for (const point of line.points) bounds.push(point)
     }
 
+    let stopNumber = 0
     for (const marker of geometry.markers) {
-      const color =
-        marker.kind === 'start' ? '#122338' : marker.kind === 'attraction' ? '#15549a' : '#c8102e'
-      const circle = L.circleMarker([marker.lat, marker.lon], {
-        radius: marker.kind === 'start' ? 8 : 7,
-        color: '#fff',
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 1,
+      const isStart = marker.kind === 'start'
+      if (!isStart) stopNumber += 1
+      const label = isStart ? 'Start' : marker.label
+      const icon = L.divIcon({
+        className: `route-pin route-pin--${marker.kind}`,
+        html: `<span class="route-pin__dot">${isStart ? '' : stopNumber}</span><span class="route-pin__label">${escapeHtml(label)}</span>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
       })
-      circle.bindTooltip(marker.label, { direction: 'top', offset: [0, -6] })
-      circle.addTo(layer)
+      L.marker([marker.lat, marker.lon], { icon, title: label, keyboard: false }).addTo(layer)
       bounds.push([marker.lat, marker.lon])
     }
 
@@ -142,6 +145,14 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
   return (
     <div className="plan-route-map">
       {empty && <p className="plan-route-map__empty">Dodaj punkty, żeby zobaczyć trasę.</p>}
+      {!empty && (
+        <ul className="plan-route-map__legend" aria-label="Legenda mapy">
+          <li><span className="legend-dot legend-dot--event" aria-hidden="true" />Wydarzenie</li>
+          <li><span className="legend-dot legend-dot--attraction" aria-hidden="true" />Miejsce</li>
+          <li><span className="legend-line legend-line--ride" aria-hidden="true" />Tramwaj / autobus</li>
+          <li><span className="legend-line legend-line--walk" aria-hidden="true" />Pieszo</li>
+        </ul>
+      )}
       <div className="plan-route-map__canvas" ref={containerRef} />
     </div>
   )

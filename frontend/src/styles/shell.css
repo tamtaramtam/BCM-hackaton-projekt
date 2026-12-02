@@ -225,3 +225,37 @@
     padding-block: 0.5rem;
   }
 }
+
+/* nazwa użytkownika pod przyciskami, wyrównana do prawej */
+.auth-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.auth-area .auth-user {
+  max-width: 22rem;
+  font-size: var(--fs-xs);
+  text-align: right;
+}
+
+/* A− 100% A+ */
+.header-text-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.header-text-size__value {
+  min-width: 2.6rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.header-text-size .btn:disabled {
+  opacity: 0.4;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { shiftIsoDate, toLocalIsoDate } from '../../api'
 import { parseHm } from '../../lib/rebuildPlanTimeline'
-import { dateLong, dayLabel } from '../../lib/text'
+import { dayLabel } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { StartPointPicker } from './StartPointPicker'
 
@@ -13,12 +13,8 @@ type ContextFieldsProps = {
 /** Pola „Twojego wolnego czasu”: dzień, godziny i start. Budżet jest w filtrach propozycji. */
 export function ContextFields({ layout }: ContextFieldsProps) {
   const { freeTime, setFreeTime } = useDayPlanner()
-  const ids = { day: useId(), from: useId(), to: useId(), other: useId() }
+  const ids = { day: useId(), from: useId(), to: useId() }
   const today = toLocalIsoDate()
-  const quickDays = Array.from({ length: 7 }, (_, index) => shiftIsoDate(today, index))
-  const isQuickDay = quickDays.includes(freeTime.date)
-  const [otherDay, setOtherDay] = useState(!isQuickDay)
-  const otherMode = otherDay || !isQuickDay
   const [timeError, setTimeError] = useState<string | null>(null)
   const [startOpen, setStartOpen] = useState(false)
   const startRef = useRef<HTMLDivElement | null>(null)
@@ -56,40 +52,28 @@ export function ContextFields({ layout }: ContextFieldsProps) {
     <div className={`ctx-fields ctx-fields--${layout}`}>
       <div className="ctx-field ctx-field--day">
         <label htmlFor={ids.day}>{layout === 'inline' ? 'Mam wolne' : 'Dzień'}</label>
-        <select
+        <input
           id={ids.day}
-          value={otherMode ? 'other' : freeTime.date}
-          onChange={(event) => {
-            if (event.target.value === 'other') {
-              setOtherDay(true)
-              return
+          type="date"
+          className="ctx-date"
+          min={today}
+          max={shiftIsoDate(today, 90)}
+          value={freeTime.date}
+          onClick={(event) => {
+            // cały przycisk otwiera kalendarz, nie tylko mała ikonka
+            try {
+              event.currentTarget.showPicker?.()
+            } catch {
+              // starsze przeglądarki: zostaje zwykłe pole daty
             }
-            if (setFreeTime({ date: event.target.value })) setOtherDay(false)
           }}
-        >
-          {quickDays.map((day, index) => (
-            <option key={day} value={day}>
-              {index < 2 ? `${dayLabel(day, today)}, ${dateLong(day)}` : dateLong(day)}
-            </option>
-          ))}
-          <option value="other">Inny dzień…</option>
-        </select>
-        {otherMode && (
-          <>
-            <label className="sr-only" htmlFor={ids.other}>
-              Wybierz dzień
-            </label>
-            <input
-              id={ids.other}
-              type="date"
-              min={today}
-              value={freeTime.date}
-              onChange={(event) => {
-                if (event.target.value) setFreeTime({ date: event.target.value })
-              }}
-            />
-          </>
-        )}
+          onChange={(event) => {
+            const value = event.target.value
+            if (!value) return
+            setFreeTime({ date: value < today ? today : value })
+          }}
+        />
+        <span className="ctx-day-name">{dayLabel(freeTime.date, today)}</span>
       </div>
 
       <div className="ctx-field ctx-field--time">

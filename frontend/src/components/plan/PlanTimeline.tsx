@@ -72,10 +72,16 @@ export function PlanTimeline() {
                         </span>
                       ))}
                   {legs.length === 0 && (item.lines ?? []).length === 0 && (
-                    <span className="walk-chip">pieszo</span>
+                    <span className="walk-chip">pieszo {item.duration_min} min</span>
                   )}
                 </span>
-                <span className="dayplan__travel-dur">{item.duration_min} min</span>
+                {/* łączny czas tylko gdy odcinków jest kilka — przy samym spacerze byłby powtórzeniem */}
+                {legs.length > 1 && (
+                  <span className="dayplan__travel-dur">razem {item.duration_min} min</span>
+                )}
+                {legs.length === 0 && (item.lines ?? []).length > 0 && (
+                  <span className="dayplan__travel-dur">{item.duration_min} min</span>
+                )}
               </div>
             </li>
           )
@@ -122,6 +128,7 @@ export function PlanTimeline() {
               onRemove={() => actions.removeStop(stop.key)}
               onSwap={(alternative) => void actions.swapStop(stop.key, alternative)}
               onReplace={() => void actions.replaceStop(stop.key)}
+              onAddAlternative={(alternative) => void actions.addAlternative(alternative)}
             />
           </li>
         )

@@ -33,6 +33,8 @@ export type FreeTime = {
   /** Budżet na cały plan w zł; null = bez limitu, 0 = tylko za darmo. */
   budget: number | null
   mobility: MobilityOverrides
+  /** Dzień z dziećmi: wydarzenia dla dzieci i rodzin, miejsca przyjazne rodzinom. */
+  withKids: boolean
 }
 
 export type PlanSnapshot = {
@@ -74,6 +76,10 @@ export type DayPlannerApi = {
   planStopKeys: Set<string>
   actions: {
     autoPlan: () => Promise<DayPlanResponse | null>
+    /** Nowy plan z innymi propozycjami niż obecne (ręcznie wybrane zostają). */
+    replan: () => Promise<DayPlanResponse | null>
+    /** Dodaj propozycję z planu B jako kolejny punkt; obecne punkty zostają. */
+    addAlternative: (alternative: PlanAlternative) => Promise<DayPlanResponse | null>
     setModifiers: (ids: ModifierId[], label?: string) => Promise<DayPlanResponse | null>
     swapStop: (stopKey: string, alternative: PlanAlternative) => Promise<DayPlanResponse | null>
     replaceStop: (stopKey: string) => Promise<DayPlanResponse | null>

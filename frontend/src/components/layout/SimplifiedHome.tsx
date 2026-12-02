@@ -424,7 +424,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
             type="button"
             className="btn btn--primary simple-cta"
             disabled={busy}
-            onClick={() => void actions.autoPlan()}
+            onClick={() => void (plan.stops.length > 0 ? actions.replan() : actions.autoPlan())}
           >
             {busy
               ? 'Układam plan…'

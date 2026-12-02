@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { addLightTiles } from '../../lib/mapTiles'
 
 export type FeedMapPoint = {
   id: string
@@ -42,10 +43,7 @@ export function FeedMap({ points, start, selectedId, onSelect }: FeedMapProps) {
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
     const map = L.map(containerRef.current, { center: [54.352, 18.6466], zoom: 12 })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map)
+    addLightTiles(map)
     layerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map
     const resizeObserver = new ResizeObserver(() => map.invalidateSize())
