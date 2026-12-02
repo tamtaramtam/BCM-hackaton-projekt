@@ -3,6 +3,7 @@ import { AuthModal } from './auth/AuthModal'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { BackToTop } from './ui/BackToTop'
+import { useLanguage } from '../context/language'
 
 type LayoutProps = {
   children: ReactNode
@@ -22,10 +23,11 @@ export function Layout({
   headerActions,
   className = '',
 }: LayoutProps) {
+  const { t } = useLanguage()
   return (
     <div className={`app-shell ${fillViewport ? 'app-shell--fill' : ''} ${className}`.trim()}>
       <a className="skip-link" href="#main-content">
-        Przejdź do treści
+        {t('skipToContent')}
       </a>
       <Header simplified={simplifiedHeader} actions={headerActions} />
       <div id="main-content" className="app-shell__content" tabIndex={-1}>

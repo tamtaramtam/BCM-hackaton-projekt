@@ -6,6 +6,8 @@ import { MobileShell } from '../components/layout/MobileShell'
 import { SimplifiedHome } from '../components/layout/SimplifiedHome'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { useAccessibilityDisplay } from '../context/accessibilityDisplay'
+import { useLanguage } from '../context/language'
+import { LanguageToggle } from '../components/accessibility/LanguageToggle'
 import { ContrastToggle } from '../components/accessibility/ContrastToggle'
 import { DayPlannerProvider } from '../lib/dayPlanner/DayPlannerProvider'
 import { useDayPlanner } from '../lib/dayPlanner/useDayPlanner'
@@ -23,6 +25,7 @@ export function HomePage() {
 function Home() {
   const { profile, freeTime, reloadProfile } = useDayPlanner()
   const { settings, activeCount, setSimplified, stepTextScale } = useAccessibilityDisplay()
+  const { t } = useLanguage()
   const isDesktop = useMediaQuery('(min-width: 1100px)')
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
   const [onboardingKey, setOnboardingKey] = useState(0)
@@ -55,47 +58,52 @@ function Home() {
       headerActions={
         <div className="header-a11y-group">
           <div className="header-text-size" role="group" aria-label="Rozmiar tekstu">
+            {settings.textScale !== 'normal' && (
+              <span className="header-text-size__value" aria-live="polite">
+                {textBadge}
+              </span>
+            )}
             <button
               type="button"
               className="btn btn--ghost btn--compact header-a11y-btn"
               onClick={() => stepTextScale(-1)}
               disabled={settings.textScale === 'normal'}
-              aria-label="Zmniejsz tekst"
-              title="Zmniejsz tekst"
+              aria-label={t('decreaseText')}
+              title={t('decreaseText')}
             >
               A−
             </button>
-            <span className="header-text-size__value" aria-live="polite">
-              {textBadge}
-            </span>
             <button
               type="button"
               className="btn btn--ghost btn--compact header-a11y-btn"
               onClick={() => stepTextScale(1)}
               disabled={settings.textScale === 'xlarge'}
-              aria-label="Powiększ tekst"
-              title="Powiększ tekst"
+              aria-label={t('increaseText')}
+              title={t('increaseText')}
             >
               A+
             </button>
           </div>
           <ContrastToggle />
+          <LanguageToggle />
           <button
             type="button"
             className={`btn btn--ghost btn--compact header-a11y-btn header-a11y-simple ${settings.simplified ? 'is-active' : ''}`}
             aria-pressed={settings.simplified}
             onClick={() => setSimplified(!settings.simplified)}
           >
-            {settings.simplified ? 'Tryb uproszczony ✓' : 'Tryb uproszczony'}
+            {settings.simplified
+              ? `${t('simplifiedMode')} ✓`
+              : t('simplifiedMode')}
           </button>
           <button
             type="button"
             className={`btn btn--ghost btn--compact header-a11y-btn ${totalA11yCount > 0 ? 'is-active' : ''}`}
             onClick={() => setAccessibilityOpen(true)}
           >
-            Dostępność
+            {t('accessibility')}
             {totalA11yCount > 0 && (
-              <span className="header-a11y-badge" aria-label={`Aktywne ułatwienia: ${totalA11yCount}`}>
+              <span className="header-a11y-badge" aria-label={`${t('activeAccessibility')}: ${totalA11yCount}`}>
                 {totalA11yCount}
               </span>
             )}
