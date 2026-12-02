@@ -1,6 +1,7 @@
 import { parseHm } from '../../lib/rebuildPlanTimeline'
 import type { FreeTime, WeatherState } from '../../lib/dayPlanner/types'
 import type { WeatherPeriod } from '../../types/dayPlan'
+import { formatPeriod, formatTempRange } from '../../lib/weatherText'
 
 function overlapping(periods: WeatherPeriod[] | undefined, from: number, to: number): WeatherPeriod[] {
   return (periods ?? []).filter((period) => {
@@ -46,12 +47,8 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
     return h + 60 > from && h < to
   })
   const temps = hours.map((hour) => hour.temp_c).filter((t): t is number => t != null)
-  const tempLabel =
-    temps.length > 0
-      ? Math.round(Math.min(...temps)) === Math.round(Math.max(...temps))
-        ? `${Math.round(temps[0])}°C`
-        : `${Math.round(Math.min(...temps))}–${Math.round(Math.max(...temps))}°C`
-      : null
+  const tempRange = formatTempRange(temps)
+  const tempLabel = tempRange ? `temperatura ${tempRange}` : null
 
   const bad = overlapping(forecast.bad_weather_periods, from, to)
   if (bad.length === 0) {
@@ -67,7 +64,7 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
   const snow = overlapping(forecast.snow_periods, from, to).length > 0
   const rain = overlapping(forecast.rain_periods, from, to).length > 0
   const word = snow && rain ? 'Deszcz ze śniegiem' : snow ? 'Śnieg' : 'Deszcz'
-  const when = bad.map((period) => `${period.from}–${period.to}`).join(', ')
+  const when = bad.map(formatPeriod).join(', ')
   const text = `${word} ${when}${tempLabel ? `, ${tempLabel}` : ''}. Plan wybierze miejsca pod dachem.`
   return (
     <p className="weather-pill weather-pill--wet" title={text}>
