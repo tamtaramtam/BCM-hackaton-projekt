@@ -59,7 +59,7 @@ export type WeatherForecast = {
 export type LatLon = { lat: number; lon: number; name?: string }
 
 export type RouteLeg = {
-  type: 'walk' | 'ride' | string
+  type: 'walk' | 'ride' | 'bike' | 'car' | string
   from?: LatLon & { stop_id?: string }
   to?: LatLon & { stop_id?: string }
   meters?: number
@@ -176,6 +176,7 @@ export type PlanRequestBody = {
     walk_speed?: 'normal' | 'slow'
     max_walk_m?: number
     wheelchair?: boolean
+    mode?: 'transit' | 'walk' | 'bike' | 'car'
   }
   modifiers?: ModifierId[]
   exclude_event_ids?: string[]

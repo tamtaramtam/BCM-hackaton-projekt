@@ -349,7 +349,7 @@ export function ProposalsFeed() {
   const withoutLocation = data.events.filter((event) => event.distanceM == null).length
 
   return (
-    <section className="feed" aria-labelledby="feed-title">
+    <section className="feed" aria-labelledby="feed-title" data-tour="feed">
       <header className="feed__head">
         <div>
           <h2 id="feed-title">{t('proposals')}</h2>
@@ -375,7 +375,7 @@ export function ProposalsFeed() {
         </div>
       </header>
 
-      <div className="feed__filters">
+      <div className="feed__filters" data-tour="filters">
         <label className="feed-search">
           <span className="sr-only">{t('searchEvents')}</span>
           <input

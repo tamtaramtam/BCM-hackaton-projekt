@@ -104,6 +104,63 @@ async def places(
     }
 
 
+def _direct_mode_route(
+    *,
+    from_lat: float,
+    from_lon: float,
+    to_lat: float,
+    to_lon: float,
+    depart_s: int,
+    day: date,
+    mode: Literal["walk", "bike", "car"],
+    walk_speed: Literal["normal", "slow"] = "normal",
+) -> dict[str, object]:
+    """Jedna noga ORS (pieszo / rower / auto) — bez ZTM."""
+    from app.services.ors_routing import resolve_route
+    from app.transit.router import WALK_KMH, hhmm
+
+    walk_mps = WALK_KMH.get(walk_speed, WALK_KMH["normal"]) * 1000 / 3600
+    geometry = resolve_route(
+        from_lat,
+        from_lon,
+        to_lat,
+        to_lon,
+        mode=mode,
+        walk_mps=walk_mps if mode == "walk" else None,
+    )
+    minutes = int(geometry["minutes"])
+    arrive_s = depart_s + minutes * 60
+    leg_type = mode
+    labels = {"walk": "Pieszo", "bike": "Rowerem", "car": "Samochodem"}
+    leg = {
+        "type": leg_type,
+        "from": {"name": "Start", "lat": from_lat, "lon": from_lon},
+        "to": {"name": "Cel", "lat": to_lat, "lon": to_lon},
+        "meters": geometry["meters"],
+        "minutes": minutes,
+        "depart": hhmm(depart_s),
+        "arrive": hhmm(arrive_s),
+        "path": geometry["path"],
+        "geometry_source": geometry["geometry_source"],
+    }
+    return {
+        "depart": leg["depart"],
+        "arrive": leg["arrive"],
+        "depart_s": depart_s,
+        "arrive_s": arrive_s,
+        "duration_min": minutes,
+        "transfers": 0,
+        "walk_meters": geometry["meters"] if mode == "walk" else 0,
+        "lines": [],
+        "legs": [leg],
+        "date": day.isoformat(),
+        "summary": f"{labels[mode]} ok. {minutes} min ({geometry['meters']} m).",
+        "attribution": TRANSIT_ATTRIBUTION,
+        "geometry_source": geometry["geometry_source"],
+        "travel_mode": mode,
+    }
+
+
 @router.get("/transit/route")
 def transit_route(
     from_lat: float,
@@ -116,14 +173,29 @@ def transit_route(
     walk_speed: Literal["normal", "slow"] = "normal",
     max_walk_m: Annotated[int, Query(ge=100, le=2000)] = 800,
     wheelchair: bool = False,
+    mode: Literal["transit", "walk", "bike", "car"] = "transit",
 ) -> dict[str, object]:
-    """Trasa komunikacją ZTM (tramwaje, autobusy) + dojście pieszo. Godziny wg rozkładu GTFS.
+    """Trasa: ZTM + pieszo, albo wyłącznie pieszo / rower / samochód (ORS).
 
-    Odcinki piesze: OpenRouteService (po drogach), a gdy brak klucza/limitu — linia prosta.
+    Odcinki: OpenRouteService (po drogach), a gdy brak klucza/limitu — linia prosta.
     """
     now = datetime.now(WARSAW)
     day = date_ or now.date()
     start = time_ or now.time()
+    depart_s = start.hour * 3600 + start.minute * 60
+
+    if mode in ("walk", "bike", "car"):
+        return _direct_mode_route(
+            from_lat=from_lat,
+            from_lon=from_lon,
+            to_lat=to_lat,
+            to_lon=to_lon,
+            depart_s=depart_s,
+            day=day,
+            mode=mode,
+            walk_speed=walk_speed,
+        )
+
     opts = RouteOptions(max_transfers=max_transfers, walk_speed=walk_speed, max_walk_m=max_walk_m, wheelchair=wheelchair)
     route = None
     try:
@@ -132,7 +204,7 @@ def transit_route(
             transit_day,
             (from_lat, from_lon),
             (to_lat, to_lon),
-            start.hour * 3600 + start.minute * 60,
+            depart_s,
             opts,
         )
     except TransitDataMissing:
@@ -141,41 +213,16 @@ def transit_route(
         route = None
 
     if route is None:
-        # Czysto pieszo z ORS/prostą — zamiast 404 crashującego UI planu
-        from app.services.ors_routing import resolve_foot_route
-        from app.transit.router import WALK_KMH, hhmm
-
-        walk_mps = WALK_KMH.get(walk_speed, WALK_KMH["normal"]) * 1000 / 3600
-        depart_s = start.hour * 3600 + start.minute * 60
-        geometry = resolve_foot_route(from_lat, from_lon, to_lat, to_lon, walk_mps=walk_mps)
-        minutes = int(geometry["minutes"])
-        arrive_s = depart_s + minutes * 60
-        leg = {
-            "type": "walk",
-            "from": {"name": "Start", "lat": from_lat, "lon": from_lon},
-            "to": {"name": "Cel", "lat": to_lat, "lon": to_lon},
-            "meters": geometry["meters"],
-            "minutes": minutes,
-            "depart": hhmm(depart_s),
-            "arrive": hhmm(arrive_s),
-            "path": geometry["path"],
-            "geometry_source": geometry["geometry_source"],
-        }
-        return {
-            "depart": leg["depart"],
-            "arrive": leg["arrive"],
-            "depart_s": depart_s,
-            "arrive_s": arrive_s,
-            "duration_min": minutes,
-            "transfers": 0,
-            "walk_meters": geometry["meters"],
-            "lines": [],
-            "legs": [leg],
-            "date": day.isoformat(),
-            "summary": f"Pieszo ok. {minutes} min ({geometry['meters']} m).",
-            "attribution": TRANSIT_ATTRIBUTION,
-            "geometry_source": geometry["geometry_source"],
-        }
+        return _direct_mode_route(
+            from_lat=from_lat,
+            from_lon=from_lon,
+            to_lat=to_lat,
+            to_lon=to_lon,
+            depart_s=depart_s,
+            day=day,
+            mode="walk",
+            walk_speed=walk_speed,
+        )
 
     walk_sources = {
         leg.get("geometry_source")
@@ -197,9 +244,10 @@ def walk_route(
     from_lon: float,
     to_lat: float,
     to_lon: float,
+    mode: Literal["walk", "bike", "car"] = "walk",
 ) -> dict[str, object]:
-    """Pieszo: ORS po chodnikach albo linia prosta. Nigdy nie zwraca błędu limitu — zawsze path."""
-    from app.services.ors_routing import resolve_foot_route
+    """Pieszo / rower / auto: ORS albo linia prosta. Zawsze zwraca path."""
+    from app.services.ors_routing import resolve_route
 
-    geometry = resolve_foot_route(from_lat, from_lon, to_lat, to_lon)
+    geometry = resolve_route(from_lat, from_lon, to_lat, to_lon, mode=mode)
     return {"ok": True, **geometry}

@@ -4,7 +4,7 @@ import type { PlanItem, PlanStop, TransitRoute } from '../types/dayPlan'
 /** Ustawienia trasy przekazywane do /api/transit/route (z profilu i z „Ułatwień”). */
 export type RouteMobility = Pick<
   TransitRouteQuery,
-  'max_transfers' | 'walk_speed' | 'max_walk_m' | 'wheelchair'
+  'max_transfers' | 'walk_speed' | 'max_walk_m' | 'wheelchair' | 'mode'
 >
 
 export function parseHm(value: string | null | undefined): number | null {
@@ -21,10 +21,17 @@ export function formatHm(totalMinutes: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
-function walkFallback(
+const FALLBACK_M_PER_MIN: Record<string, number> = {
+  walk: 80,
+  bike: 250,
+  car: 500,
+}
+
+function directFallback(
   from: { lat: number; lon: number; name: string },
   to: { lat: number; lon: number; name: string },
   departHm: string,
+  mode: 'walk' | 'bike' | 'car' = 'walk',
 ): TransitRoute {
   const toRad = (deg: number) => (deg * Math.PI) / 180
   const R = 6371000
@@ -34,9 +41,11 @@ function walkFallback(
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(from.lat)) * Math.cos(toRad(to.lat)) * Math.sin(dLon / 2) ** 2
   const meters = Math.round(2 * R * Math.asin(Math.sqrt(a)) * 1.25)
-  const minutes = Math.max(1, Math.ceil(meters / 80))
+  const mPerMin = FALLBACK_M_PER_MIN[mode] ?? 80
+  const minutes = Math.max(1, Math.ceil(meters / mPerMin))
   const departMin = parseHm(departHm) ?? 12 * 60
   const arriveMin = departMin + minutes
+  const labels = { walk: 'Pieszo', bike: 'Rowerem', car: 'Samochodem' }
   return {
     depart: departHm,
     arrive: formatHm(arriveMin),
@@ -44,11 +53,11 @@ function walkFallback(
     arrive_s: arriveMin * 60,
     duration_min: minutes,
     transfers: 0,
-    walk_meters: meters,
+    walk_meters: mode === 'walk' ? meters : 0,
     lines: [],
     legs: [
       {
-        type: 'walk',
+        type: mode,
         from,
         to,
         meters,
@@ -62,15 +71,15 @@ function walkFallback(
         geometry_source: 'straight',
       },
     ],
-    summary: `Pieszo ok. ${minutes} min (${meters} m).`,
+    summary: `${labels[mode]} ok. ${minutes} min (${meters} m).`,
   }
 }
 
-/** Brakujące ścieżki odcinków pieszych zastępuje linią prostą (do rysowania na mapie). */
+/** Brakujące ścieżki odcinków pieszych/rower/auto zastępuje linią prostą (mapa). */
 export function ensureWalkPaths(route: { legs?: TransitRoute['legs'] }) {
   for (const leg of route.legs ?? []) {
     if (
-      leg.type === 'walk' &&
+      (leg.type === 'walk' || leg.type === 'bike' || leg.type === 'car') &&
       (!leg.path || leg.path.length < 2) &&
       leg.from?.lat != null &&
       leg.to?.lat != null
@@ -104,7 +113,9 @@ async function fetchRouteOrWalk(
     ensureWalkPaths(route)
     return route
   } catch {
-    return walkFallback(from, to, departHm)
+    const mode = mobility.mode
+    const direct = mode === 'bike' || mode === 'car' || mode === 'walk' ? mode : 'walk'
+    return directFallback(from, to, departHm, direct)
   }
 }
 

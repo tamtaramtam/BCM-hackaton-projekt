@@ -136,6 +136,15 @@ export async function agentDynamicVariables(here: FreeTime): Promise<Record<stri
     search_radius_km: String(here.radiusKm ?? 5),
     include_paid: 'true',
     user_transport: profile.preferences.preferred_transport || '',
+    travel_mode:
+      here.mobility.mode ||
+      (profile.preferences.preferred_transport === 'pieszo'
+        ? 'walk'
+        : profile.preferences.preferred_transport === 'rower'
+          ? 'bike'
+          : profile.preferences.preferred_transport === 'samochod'
+            ? 'car'
+            : 'transit'),
     user_accessibility: profile.preferences.accessibility_needs.join(', '),
     weather_summary: weatherSummary,
     user_lat: String(here.start.lat),
@@ -144,7 +153,7 @@ export async function agentDynamicVariables(here: FreeTime): Promise<Record<stri
     plan_date: here.date,
     survey_mode: 'nie',
     survey_greeting:
-      'Cześć! Pytaj o Gdańsk na dziś — o stronę, miejsca i wydarzenia. Jak chcesz, ułożę też plan dnia.',
+      'Cześć! Pytaj o TwójGdańsk — o stronę, miejsca i wydarzenia. Jak chcesz, ułożę też plan dnia.',
   }
 }
 
@@ -215,6 +224,53 @@ function ElevenLabsSession() {
     } catch (err) {
       return `Błąd pogody: ${err instanceof Error ? err.message : 'nieznany'}`
     }
+  })
+
+  useConversationClientTool('set_travel_mode', async (params: Record<string, unknown>) => {
+    const raw = String(params.mode || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+    const aliases: Record<string, 'transit' | 'walk' | 'bike' | 'car'> = {
+      transit: 'transit',
+      ztm: 'transit',
+      komunikacja: 'transit',
+      'komunikacja miejska': 'transit',
+      tramwaj: 'transit',
+      autobus: 'transit',
+      walk: 'walk',
+      pieszo: 'walk',
+      pies: 'walk',
+      spacer: 'walk',
+      bike: 'bike',
+      rower: 'bike',
+      rowerem: 'bike',
+      bicycle: 'bike',
+      car: 'car',
+      auto: 'car',
+      samochod: 'car',
+      samochodem: 'car',
+      driving: 'car',
+    }
+    const mode = aliases[raw]
+    if (!mode) {
+      return 'Podaj środek transportu: komunikacja (ZTM), pieszo, rower albo samochód.'
+    }
+    const labels = {
+      transit: 'komunikacja miejska (ZTM)',
+      walk: 'pieszo',
+      bike: 'rowerem',
+      car: 'samochodem',
+    }
+    const here = freeTimeRef.current
+    setFreeTimeRef.current({
+      mobility: {
+        ...here.mobility,
+        mode,
+      },
+    })
+    return `Środek transportu ustawiony: ${labels[mode]}. Dojazdy w planie będą liczone w tym trybie.`
   })
 
   useConversationClientTool('set_my_location', async (params: Record<string, unknown>) => {

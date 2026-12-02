@@ -68,6 +68,8 @@
 }
 
 .route-pin__swatch--walk,
+.route-pin__swatch--bike,
+.route-pin__swatch--car,
 .route-pin__swatch--ride {
   width: 1.1rem;
   height: 0;
@@ -78,6 +80,15 @@
 
 .route-pin__swatch--walk {
   border-top-style: dashed;
+}
+
+.route-pin__swatch--bike {
+  border-top-color: #0b6e4f;
+  border-top-style: dashed;
+}
+
+.route-pin__swatch--car {
+  border-top-color: #1f4e79;
 }
 
 .route-pin__swatch--ride {

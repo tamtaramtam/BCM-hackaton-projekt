@@ -215,6 +215,11 @@
   list-style: none;
 }
 
+/* Miejsca zwykle bez zdjęć — niższy rząd, bez pustej dziury w karcie. */
+.feed-section--place .feed-section__grid {
+  --feed-row-h: 19.5rem;
+}
+
 @container (max-width: 900px) {
   .feed-section__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -416,6 +421,20 @@
   flex: 1 1 auto;
   min-height: 0;
   padding: 0.8rem 0.85rem 0.55rem;
+}
+
+.feed-card--no-media .feed-card__content {
+  gap: 0.4rem;
+  padding: 0.75rem 0.85rem 0.45rem;
+}
+
+.feed-card--no-media .feed-card__title {
+  -webkit-line-clamp: 2;
+  min-height: calc(2 * 1.3em);
+}
+
+.feed-card--no-media .feed-card__extras {
+  min-height: 2.35rem;
 }
 
 .feed-card__top {

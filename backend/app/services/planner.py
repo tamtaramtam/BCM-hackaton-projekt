@@ -64,6 +64,8 @@ class Mobility:
     walk_speed: str = "normal"
     max_walk_m: int = 800
     wheelchair: bool = False
+    # transit = ZTM+pieszo; walk/bike/car = wyłącznie ten środek (ORS)
+    mode: str = "transit"
 
 
 @dataclass
@@ -288,21 +290,32 @@ def _route(transit: TransitDay | None, a: tuple[float, float], b: tuple[float, f
            applied: Applied, req: PlanRequest, a_name: str, b_name: str) -> dict[str, Any] | None:
     opts = RouteOptions(max_transfers=applied.max_transfers, walk_speed=applied.walk_speed,
                         max_walk_m=applied.max_walk_m, wheelchair=req.mobility.wheelchair)
-    if transit is not None:
+    travel_mode = (req.mobility.mode or "transit").strip().lower()
+    if travel_mode not in ("transit", "walk", "bike", "car"):
+        travel_mode = "transit"
+
+    if travel_mode == "transit" and transit is not None:
         routed = plan_route(transit, a, b, depart_s, opts, a_name, b_name)
         if routed is not None:
             return routed
-    # Bez ZTM / poza zasięgiem rozkładu: pieszo po drogach (ORS) albo linia prosta
-    from app.services.ors_routing import resolve_foot_route
 
-    geometry = resolve_foot_route(a[0], a[1], b[0], b[1], walk_mps=opts.walk_mps)
+    # Bez ZTM albo wybrany pieszo/rower/auto: ORS (albo linia prosta)
+    from app.services.ors_routing import resolve_route
+
+    direct_mode = travel_mode if travel_mode in ("walk", "bike", "car") else "walk"
+    geometry = resolve_route(
+        a[0], a[1], b[0], b[1],
+        mode=direct_mode,  # type: ignore[arg-type]
+        walk_mps=opts.walk_mps if direct_mode == "walk" else None,
+    )
     meters = int(geometry["meters"])
     minutes = int(geometry["minutes"])
-    if meters > 4000:
+    max_m = {"walk": 4000, "bike": 20000, "car": 80000}.get(direct_mode, 4000)
+    if meters > max_m:
         return None
     arrive_s = depart_s + minutes * 60
     leg = {
-        "type": "walk",
+        "type": direct_mode,
         "from": {"name": a_name, "lat": a[0], "lon": a[1]},
         "to": {"name": b_name, "lat": b[0], "lon": b[1]},
         "meters": meters,
@@ -319,10 +332,11 @@ def _route(transit: TransitDay | None, a: tuple[float, float], b: tuple[float, f
         "arrive_s": arrive_s,
         "duration_min": minutes,
         "transfers": 0,
-        "walk_meters": meters,
+        "walk_meters": meters if direct_mode == "walk" else 0,
         "lines": [],
         "modes": [],
         "legs": [leg],
+        "travel_mode": direct_mode,
     }
 
 
@@ -614,7 +628,11 @@ def _summary(req: PlanRequest, placed: list[Placed]) -> str:
             word = vehicle[modes.pop()] if len(modes) == 1 and next(iter(modes)) in vehicle else "linią"
             how = f"{word} {', '.join(route['lines'])}"
         else:
-            how = "pieszo"
+            travel = (route.get("travel_mode") or "").strip().lower()
+            how = {"bike": "rowerem", "car": "samochodem", "walk": "pieszo"}.get(travel, "pieszo")
+            sole = (route.get("legs") or [{}])[0]
+            if travel not in ("bike", "car", "walk") and sole.get("type") in ("bike", "car", "walk"):
+                how = {"bike": "rowerem", "car": "samochodem", "walk": "pieszo"}[sole["type"]]
         parts.append(f"o {hhmm(p.start_s)} „{p.candidate.event.title}” ({how})")
     return f"Plan na {req.day:%d.%m}: " + "; ".join(parts) + "."
 

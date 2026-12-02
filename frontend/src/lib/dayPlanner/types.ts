@@ -16,9 +16,13 @@ export type StartPoint = {
   source: 'default' | 'geo' | 'search' | 'map'
 }
 
+/** Środek transportu na dojazdach w planie (sesja). */
+export type TravelMode = 'transit' | 'walk' | 'bike' | 'car'
+
 /** Ustawienia dojazdu wybrane jawnie przez użytkownika (nie z profilu). */
 export type MobilityOverrides = {
   max_transfers?: number
+  mode?: TravelMode
 }
 
 /** „Twój wolny czas” — jedno źródło prawdy dla listy propozycji i planu. */

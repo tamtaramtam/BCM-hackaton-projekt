@@ -9,7 +9,9 @@ import { formatDistance } from '../../lib/geo'
 import { planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
 import { stopKeyFromItem } from '../../lib/dayPlanner/planResponse'
 import { countLabel, dateLong, dayLabel, formatZl } from '../../lib/text'
-import type { PlanTravelItem } from '../../types/dayPlan'
+import { buildGoogleMapsLegUrl } from '../../lib/googleMapsDirections'
+import { tr } from '../../i18n/runtime'
+import type { PlanTravelItem, RouteLeg } from '../../types/dayPlan'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { asReservationInfo } from '../../types/reservation'
 import { BarrierSummary } from '../accessibility/BarrierInfo'
@@ -20,6 +22,7 @@ import {
 } from '../reservation/ReservationBox'
 import { useAgentSurface } from '../assistant/agentSurface'
 import { StartPointPicker } from '../context/StartPointPicker'
+import { TransportModeField } from '../context/ContextFields'
 import { WeatherPill } from '../context/WeatherPill'
 import { AttractionDetailSheet } from '../feed/AttractionDetailSheet'
 import { EventDetailSheet } from '../feed/EventDetailSheet'
@@ -70,11 +73,39 @@ function plainTravelText(item: PlanTravelItem): string {
   const parts = legs.map((leg) => {
     if (leg.type === 'ride') {
       const mode = leg.mode === 'bus' ? 'autobus' : leg.mode === 'tram' ? 'tramwaj' : 'linia'
-      return `${mode} ${leg.line ?? ''}`.trim()
+      const label = `${mode} ${leg.line ?? ''}`.trim()
+      return `${label} · ${leg.minutes ?? 0} min`
     }
+    if (leg.type === 'bike') return `rowerem ${leg.minutes ?? 0} min`
+    if (leg.type === 'car') return `samochodem ${leg.minutes ?? 0} min`
     return `pieszo ${leg.minutes ?? 0} min`
   })
-  return `Dojazd ${item.depart}–${item.arrive} (${item.duration_min} min): ${parts.join(', potem ')}`
+  const sole = legs.length === 1 ? legs[0] : null
+  const head =
+    sole?.type === 'bike'
+      ? 'Rowerem'
+      : sole?.type === 'car'
+        ? 'Samochodem'
+        : sole?.type === 'walk'
+          ? 'Pieszo'
+          : 'Dojazd'
+  return `${head} ${item.depart}–${item.arrive} (${item.duration_min} min): ${parts.join(', potem ')}`
+}
+
+function longWalkGoogleUrl(legs: RouteLeg[] | undefined): string | null {
+  const leg = (legs ?? []).find(
+    (row) =>
+      row.type === 'walk' &&
+      (row.minutes ?? 0) > 10 &&
+      row.from?.lat != null &&
+      row.to?.lat != null,
+  )
+  if (!leg?.from || !leg.to) return null
+  return buildGoogleMapsLegUrl({
+    from: { lat: leg.from.lat, lon: leg.from.lon },
+    to: { lat: leg.to.lat, lon: leg.to.lon },
+    travelMode: 'transit',
+  })
 }
 
 function attractionPriceText(place: Attraction): string {
@@ -310,6 +341,10 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
           </div>
 
           <div className="simple-block">
+            <TransportModeField layout="stacked" />
+          </div>
+
+          <div className="simple-block">
             <span className="simple-block__label">Skąd ruszasz (obecnie: {freeTime.start.name})</span>
             <div className="simple-btn-row" role="group" aria-label="Wybierz dzielnicę startu">
               {DISTRICTS.map((district) => (
@@ -484,9 +519,28 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
               <ol className="simple-list">
                 {plan.items.map((item, idx) => {
                   if (item.kind === 'travel') {
+                    const googleUrl = longWalkGoogleUrl(item.legs)
                     return (
                       <li key={`t-${idx}`} className="simple-plan-travel">
-                        {plainTravelText(item)}
+                        <div>{plainTravelText(item)}</div>
+                        {googleUrl && (
+                          <a
+                            className="dayplan__google-link"
+                            href={googleUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span className="dayplan__google-icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
+                                <path
+                                  fill="currentColor"
+                                  d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"
+                                />
+                              </svg>
+                            </span>
+                            {tr('checkGoogleRoute')}
+                          </a>
+                        )}
                       </li>
                     )
                   }

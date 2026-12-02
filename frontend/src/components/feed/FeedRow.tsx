@@ -57,10 +57,12 @@ export function FeedRow({
   const showImage = Boolean(imageUrl) && failedUrl !== imageUrl
   const metaLines = meta.filter(Boolean) as string[]
   return (
-    <li className={`feed-card feed-card--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
+    <li
+      className={`feed-card feed-card--${variant}${showImage ? '' : ' feed-card--no-media'} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}
+    >
       <button type="button" className="feed-card__open" onClick={onOpen} aria-expanded={active}>
-        <span className={`feed-card__media${showImage ? '' : ' is-empty'}`}>
-          {showImage && (
+        {showImage && (
+          <span className="feed-card__media">
             <img
               src={imageUrl ?? undefined}
               alt=""
@@ -69,8 +71,8 @@ export function FeedRow({
               referrerPolicy="no-referrer"
               onError={() => setFailedUrl(imageUrl ?? null)}
             />
-          )}
-        </span>
+          </span>
+        )}
         <span className="feed-card__content">
           <span className="feed-card__top">
             <span className="feed-card__kind">{kind}</span>

@@ -732,7 +732,15 @@
   text-align: center;
 }
 
+.plan--band .dayplan__travel-row {
+  justify-content: center;
+}
+
 .plan--band .dayplan__travel .dayplan__legs {
+  justify-content: center;
+}
+
+.plan--band .dayplan__google-link {
   justify-content: center;
 }
 

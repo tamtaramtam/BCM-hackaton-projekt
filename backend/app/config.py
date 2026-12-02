@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     groq_api_key: str = ""
     elevenlabs_api_key: str = ""
+    # Głos touru / TTS — domyślnie ten sam co agent „Pomocnik-aplikacji”.
+    elevenlabs_voice_id: str = "cjVigY5qzO86Huf0OWal"
+    elevenlabs_tts_model: str = "eleven_multilingual_v2"
 
     # C1 — komunikacja (GTFS ZTM Gdańsk)
     mobility_db_refresh_token: str = ""  # opcjonalnie; bez niego GTFS z linku producenta

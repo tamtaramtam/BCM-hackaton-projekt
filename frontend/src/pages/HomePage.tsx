@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { AccessibilitySheet } from '../components/context/AccessibilitySheet'
@@ -7,10 +7,13 @@ import { MobileShell } from '../components/layout/MobileShell'
 import { SimplifiedHome } from '../components/layout/SimplifiedHome'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { AgentChrome } from '../components/assistant/AssistantDrawer'
+import { AppTour } from '../components/tour/AppTour'
+import { useAuth } from '../context/AuthContext'
 import { useAccessibilityDisplay } from '../context/accessibilityDisplay'
 import { useLanguage } from '../context/language'
 import { LanguageToggle } from '../components/accessibility/LanguageToggle'
 import { Icon } from '../components/ui/Icon'
+import { clearTourSeen, hasSeenTour, tourSubjectId } from '../lib/appTour'
 import { DayPlannerProvider } from '../lib/dayPlanner/DayPlannerProvider'
 import { useDayPlanner } from '../lib/dayPlanner/useDayPlanner'
 import { loadOnboarding, resetOnboarding } from '../lib/onboarding'
@@ -31,6 +34,7 @@ type PlanEntryState = {
 function Home() {
   const location = useLocation()
   const fromLanding = Boolean((location.state as PlanEntryState | null)?.survey)
+  const { user } = useAuth()
   const { profile, freeTime, reloadProfile } = useDayPlanner()
   const { settings, activeCount } = useAccessibilityDisplay()
   const { t } = useLanguage()
@@ -43,6 +47,22 @@ function Home() {
   )
   const [onboardingKey, setOnboardingKey] = useState(0)
   const [accessibilityOpen, setAccessibilityOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
+  const subjectId = tourSubjectId(user?.id)
+
+  // Po ankiecie (ukończonej lub pominiętej) — też dla gościa bez konta / cookies.
+  useEffect(() => {
+    if (showOnboarding || !isDesktop || settings.simplified) return
+    if (hasSeenTour(subjectId)) return
+    const timer = window.setTimeout(() => setTourOpen(true), 450)
+    return () => window.clearTimeout(timer)
+  }, [showOnboarding, isDesktop, settings.simplified, subjectId])
+
+  function startTour() {
+    clearTourSeen(subjectId)
+    setAccessibilityOpen(false)
+    window.setTimeout(() => setTourOpen(true), 200)
+  }
 
   const planA11yCount =
     (profile.profile_skipped ? 0 : profile.accessibility_needs.length) +
@@ -76,6 +96,7 @@ function Home() {
           type="button"
           className={`btn btn--ghost btn--compact header-a11y-btn ${totalA11yCount > 0 ? 'is-active' : ''}`}
           onClick={() => setAccessibilityOpen(true)}
+          data-tour="settings"
         >
           <Icon name="settings" />
           {t('settings')}
@@ -105,7 +126,12 @@ function Home() {
       ) : (
         <MobileShell onOpenAccessibility={() => setAccessibilityOpen(true)} />
       )}
-      <AccessibilitySheet open={accessibilityOpen} onClose={() => setAccessibilityOpen(false)} />
+      <AccessibilitySheet
+        open={accessibilityOpen}
+        onClose={() => setAccessibilityOpen(false)}
+        onRequestTour={isDesktop && !settings.simplified ? startTour : undefined}
+      />
+      <AppTour userId={subjectId} open={tourOpen} onClose={() => setTourOpen(false)} />
       </AgentChrome>
     </Layout>
   )

@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../context/language'
 import { tr } from '../../i18n/runtime'
+import { effectiveTravelMode } from '../../lib/dayPlanner/travelMode'
+import type { TravelMode } from '../../lib/dayPlanner/types'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { dayLabel } from '../../lib/text'
 import { Sheet } from '../ui/Sheet'
 import { ContextFields } from './ContextFields'
 import { WeatherPill } from './WeatherPill'
+
+const MODE_LABEL_KEY: Record<TravelMode, 'transit' | 'onFoot' | 'byBike' | 'byCar'> = {
+  transit: 'transit',
+  walk: 'onFoot',
+  bike: 'byBike',
+  car: 'byCar',
+}
 
 function budgetText(budget: number | null): string | null {
   if (budget == null) return null
@@ -30,7 +39,7 @@ export function ContextBar() {
   }, [])
 
   return (
-    <section className="ctx-bar" aria-label={t('freeTime')} ref={barRef}>
+    <section className="ctx-bar" aria-label={t('freeTime')} ref={barRef} data-tour="freeTime">
       <div className="ctx-bar__inner">
         <ContextFields layout="inline" />
         <WeatherPill weather={weather} freeTime={freeTime} />
@@ -41,11 +50,12 @@ export function ContextBar() {
 
 /** Na telefonie: krótkie podsumowanie, które otwiera arkusz z polami. */
 export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: () => void }) {
-  const { freeTime, weather } = useDayPlanner()
+  const { freeTime, weather, profile } = useDayPlanner()
   const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const day = dayLabel(freeTime.date)
   const budget = budgetText(freeTime.budget)
+  const modeLabel = t(MODE_LABEL_KEY[effectiveTravelMode(freeTime, profile)])
 
   return (
     <section className="ctx-summary" aria-label={t('freeTime')}>
@@ -56,6 +66,7 @@ export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: 
         </span>
         <span className="ctx-summary__sub">
           {t('fromPlace', { name: freeTime.start.name })}
+          {`, ${modeLabel}`}
           {budget ? `, ${budget}` : ''}
         </span>
         <span className="ctx-summary__edit">{t('change')}</span>

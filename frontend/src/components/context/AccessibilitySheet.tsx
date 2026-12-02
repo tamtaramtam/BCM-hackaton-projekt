@@ -24,9 +24,13 @@ const TEXT_SCALES: Array<{ value: TextScale; label: string; sample: string }> = 
   { value: 'xlarge', label: 'Bardzo duży', sample: 'A++' },
 ]
 
-type AccessibilitySheetProps = { open: boolean; onClose: () => void }
+type AccessibilitySheetProps = {
+  open: boolean
+  onClose: () => void
+  onRequestTour?: () => void
+}
 
-export function AccessibilitySheet({ open, onClose }: AccessibilitySheetProps) {
+export function AccessibilitySheet({ open, onClose, onRequestTour }: AccessibilitySheetProps) {
   const { profile, freeTime, saveAccessibility } = useDayPlanner()
   const { t } = useLanguage()
   return (
@@ -35,6 +39,7 @@ export function AccessibilitySheet({ open, onClose }: AccessibilitySheetProps) {
         <AccessibilityForm
           initialNeeds={profile.profile_skipped ? [] : profile.accessibility_needs}
           initialNoTransfers={freeTime.mobility.max_transfers === 0}
+          onRequestTour={onRequestTour}
           onSave={(needs, noTransfers) => {
             saveAccessibility(needs, noTransfers)
             onClose()
@@ -49,10 +54,12 @@ function AccessibilityForm({
   initialNeeds,
   initialNoTransfers,
   onSave,
+  onRequestTour,
 }: {
   initialNeeds: AccessibilityNeed[]
   initialNoTransfers: boolean
   onSave: (needs: AccessibilityNeed[], noTransfers: boolean) => void
+  onRequestTour?: () => void
 }) {
   const {
     settings,
@@ -190,6 +197,15 @@ function AccessibilityForm({
           <button type="button" className="link-button" onClick={resetDisplay}>
             Przywróć standardowy wygląd
           </button>
+        )}
+
+        {onRequestTour && (
+          <div className="a11y-tour-replay">
+            <button type="button" className="btn btn--ghost" onClick={onRequestTour}>
+              {t('tourReplay')}
+            </button>
+            <p className="a11y-option__hint">{t('tourReplayHint')}</p>
+          </div>
         )}
       </fieldset>
 

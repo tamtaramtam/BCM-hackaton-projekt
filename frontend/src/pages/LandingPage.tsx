@@ -63,7 +63,8 @@ export function LandingPage() {
               <img src="/logo.png" alt={t('logoAlt')} />
             </div>
             <p className="landing__brand-name">
-              Gdańsk <span>{t('brandToday')}</span>
+              <span>{t('brandAccent')}</span>
+              {t('brandCity')}
             </p>
           </div>
 

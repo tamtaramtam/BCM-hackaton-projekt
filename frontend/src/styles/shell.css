@@ -63,13 +63,13 @@
 
 .brand__logo {
   display: block;
-  height: 2.6rem;
+  height: 2.9rem;
   width: auto;
   flex: 0 0 auto;
 }
 
 .brand__text {
-  font-size: 1.15rem;
+  font-size: 1.7rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -77,6 +77,10 @@
 
 .brand__product {
   color: var(--brick);
+}
+
+.brand__city {
+  color: var(--ink);
 }
 
 .auth-actions {
@@ -166,11 +170,11 @@
   }
 
   .brand__text {
-    font-size: 1.02rem;
+    font-size: 1.4rem;
   }
 
   .brand__logo {
-    height: 2.15rem;
+    height: 2.35rem;
   }
 
   .auth-actions {

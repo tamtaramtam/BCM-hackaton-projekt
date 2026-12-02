@@ -1,13 +1,45 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { tr } from '../../i18n/runtime'
 import { stopKeyFromItem } from '../../lib/dayPlanner/planResponse'
+import { legModeLabel } from '../../lib/dayPlanner/travelMode'
+import { buildGoogleMapsLegUrl } from '../../lib/googleMapsDirections'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import type { PlanItem } from '../../types/dayPlan'
+import type { PlanItem, RouteLeg } from '../../types/dayPlan'
 import { StopCard } from './StopCard'
+
+const LONG_WALK_MIN = 10
 
 function travelTitle(item: Extract<PlanItem, { kind: 'travel' }>): string {
   const lines = item.lines?.filter(Boolean).join(', ')
-  return lines ? `Dojazd liniami ${lines}` : 'Dojazd'
+  if (lines) return `Dojazd liniami ${lines}`
+  const sole = item.legs?.length === 1 ? item.legs[0] : null
+  if (sole?.type === 'bike') return 'Dojazd rowerem'
+  if (sole?.type === 'car') return 'Dojazd samochodem'
+  if (sole?.type === 'walk') return 'Dojście pieszo'
+  return 'Dojazd'
+}
+
+function directChipClass(type: string | undefined): string {
+  if (type === 'bike') return 'walk-chip walk-chip--bike'
+  if (type === 'car') return 'walk-chip walk-chip--car'
+  return 'walk-chip'
+}
+
+/** Daleki odcinek pieszy → link do Google Maps (transit), żeby zobaczyć komunikację. */
+function longWalkGoogleUrl(legs: RouteLeg[]): string | null {
+  const leg = legs.find(
+    (row) =>
+      row.type === 'walk' &&
+      (row.minutes ?? 0) > LONG_WALK_MIN &&
+      row.from?.lat != null &&
+      row.to?.lat != null,
+  )
+  if (!leg?.from || !leg.to) return null
+  return buildGoogleMapsLegUrl({
+    from: { lat: leg.from.lat, lon: leg.from.lon },
+    to: { lat: leg.to.lat, lon: leg.to.lon },
+    travelMode: 'transit',
+  })
 }
 
 const HOLD_MS = 260
@@ -137,48 +169,70 @@ export function PlanTimeline() {
 
           if (item.kind === 'travel') {
             const legs = item.legs ?? []
+            const googleUrl = longWalkGoogleUrl(legs)
             return (
               <li key={`travel-${index}-${item.depart}`} className="dayplan__item dayplan__item--travel">
                 <div className="dayplan__rail" aria-hidden="true" />
                 <div className="dayplan__travel" aria-label={travelTitle(item)}>
-                  <span className="dayplan__travel-time">
-                    {item.depart}–{item.arrive}
-                  </span>
-                  <span className="dayplan__legs">
-                    {legs.length > 0
-                      ? legs.map((leg, legIndex) =>
-                          leg.type === 'ride' ? (
-                            <span
-                              key={legIndex}
-                              className={`line-badge line-badge--${leg.mode === 'bus' ? 'bus' : 'tram'}`}
-                              title={leg.headsign ? `Kierunek: ${leg.headsign}` : undefined}
-                            >
-                              <span className="sr-only">
-                                {leg.mode === 'bus' ? 'Autobus' : leg.mode === 'tram' ? 'Tramwaj' : 'Linia'}
+                  <div className="dayplan__travel-row">
+                    <span className="dayplan__travel-time">
+                      {item.depart}–{item.arrive}
+                    </span>
+                    <span className="dayplan__legs">
+                      {legs.length > 0
+                        ? legs.map((leg, legIndex) =>
+                            leg.type === 'ride' ? (
+                              <span
+                                key={legIndex}
+                                className={`line-badge line-badge--timed line-badge--${leg.mode === 'bus' ? 'bus' : 'tram'}`}
+                                title={leg.headsign ? `Kierunek: ${leg.headsign}` : undefined}
+                              >
+                                <span className="sr-only">
+                                  {leg.mode === 'bus' ? 'Autobus' : leg.mode === 'tram' ? 'Tramwaj' : 'Linia'}
+                                </span>
+                                <span className="line-badge__num">{leg.line}</span>
+                                <span className="line-badge__min">{leg.minutes ?? 0} min</span>
                               </span>
-                              {leg.line}
+                            ) : (
+                              <span key={legIndex} className={directChipClass(leg.type)}>
+                                {legModeLabel(leg.type, leg.minutes)}
+                              </span>
+                            ),
+                          )
+                        : (item.lines ?? []).map((line) => (
+                            <span key={line} className="line-badge line-badge--tram">
+                              {line}
                             </span>
-                          ) : (
-                            <span key={legIndex} className="walk-chip">
-                              pieszo {leg.minutes ?? 0} min
-                            </span>
-                          ),
-                        )
-                      : (item.lines ?? []).map((line) => (
-                          <span key={line} className="line-badge line-badge--tram">
-                            {line}
-                          </span>
-                        ))}
-                    {legs.length === 0 && (item.lines ?? []).length === 0 && (
-                      <span className="walk-chip">pieszo {item.duration_min} min</span>
+                          ))}
+                      {legs.length === 0 && (item.lines ?? []).length === 0 && (
+                        <span className="walk-chip">pieszo {item.duration_min} min</span>
+                      )}
+                    </span>
+                    {/* łączny czas tylko gdy odcinków jest kilka — przy samym spacerze byłby powtórzeniem */}
+                    {legs.length > 1 && (
+                      <span className="dayplan__travel-dur">razem {item.duration_min} min</span>
                     )}
-                  </span>
-                  {/* łączny czas tylko gdy odcinków jest kilka — przy samym spacerze byłby powtórzeniem */}
-                  {legs.length > 1 && (
-                    <span className="dayplan__travel-dur">razem {item.duration_min} min</span>
-                  )}
-                  {legs.length === 0 && (item.lines ?? []).length > 0 && (
-                    <span className="dayplan__travel-dur">{item.duration_min} min</span>
+                    {legs.length === 0 && (item.lines ?? []).length > 0 && (
+                      <span className="dayplan__travel-dur">{item.duration_min} min</span>
+                    )}
+                  </div>
+                  {googleUrl && (
+                    <a
+                      className="dayplan__google-link"
+                      href={googleUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="dayplan__google-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
+                          <path
+                            fill="currentColor"
+                            d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"
+                          />
+                        </svg>
+                      </span>
+                      {tr('checkGoogleRoute')}
+                    </a>
                   )}
                 </div>
               </li>

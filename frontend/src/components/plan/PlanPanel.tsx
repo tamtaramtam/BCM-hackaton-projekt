@@ -97,6 +97,7 @@ export function PlanPanel({
       aria-labelledby={inSheet ? undefined : 'plan-title'}
       aria-label={inSheet ? t('yourPlan') : undefined}
       aria-busy={busy}
+      data-tour={inSheet ? undefined : 'plan'}
     >
       <header className="plan__head">
         <div className="plan__identity">
@@ -141,7 +142,12 @@ export function PlanPanel({
             </button>
           )}
           {onOpenAssistant && (
-            <button type="button" className="plan__assistant" onClick={onOpenAssistant}>
+            <button
+              type="button"
+              className="plan__assistant"
+              onClick={onOpenAssistant}
+              data-tour="assistant"
+            >
               <span className="plan__assistant-orb">
                 <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
               </span>

@@ -84,6 +84,7 @@ class ProfileEffects:
     max_walk_m: int | None = None
     max_transfers: int | None = None
     walk_only: bool = False
+    travel_mode: str | None = None  # walk | bike | car | None (= transit / ZTM)
     accessible_places_only: bool = False
     avoid_stairs: bool = False
     max_items: int | None = None
@@ -98,7 +99,7 @@ class ProfileEffects:
 
     def applied(self) -> dict[str, Any]:
         result: dict[str, Any] = {}
-        for key in ("wheelchair", "walk_speed", "max_walk_m", "max_transfers", "walk_only",
+        for key in ("wheelchair", "walk_speed", "max_walk_m", "max_transfers", "walk_only", "travel_mode",
                     "accessible_places_only", "avoid_stairs", "max_items", "simple_language", "quiet", "preferred_mode"):
             value = getattr(self, key)
             if value not in (None, False):
@@ -160,13 +161,17 @@ def effects_from_profile(profile: ProfilePreferences | None) -> ProfileEffects:
     transport = profile.preferred_transport
     if transport == TransportPreference.PIESZO:
         effects.walk_only = True
+        effects.travel_mode = "walk"
+    elif transport == TransportPreference.ROWER:
+        effects.travel_mode = "bike"
+        effects.notes.append("Profil: dojazd rowerem — trasy liczone rowerem (bez ZTM)")
+    elif transport == TransportPreference.SAMOCHOD:
+        effects.travel_mode = "car"
+        effects.notes.append("Profil: dojazd samochodem — trasy liczone autem (bez ZTM)")
     elif transport == TransportPreference.TRAMWAJ:
         effects.preferred_mode = "tram"
     elif transport == TransportPreference.AUTOBUS:
         effects.preferred_mode = "bus"
-    elif transport in (TransportPreference.ROWER, TransportPreference.SAMOCHOD):
-        name = "rowerem" if transport == TransportPreference.ROWER else "samochodem"
-        effects.notes.append(f"Profil: dojazd {name} nie jest obsługiwany — pokazano komunikację miejską i dojście pieszo")
 
     effects.discounts = list(profile.discounts)
     return effects

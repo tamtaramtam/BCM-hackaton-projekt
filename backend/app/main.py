@@ -7,6 +7,7 @@ from app.routers.events import router as events_router
 from app.routers.profile import router as profile_router
 from app.routers.plan import router as plan_router
 from app.routers.transit import router as transit_router
+from app.routers.tts import router as tts_router
 from app.routers.weather import router as weather_router
 from app.services.elevenlabs_client import get_elevenlabs_status
 from app.services.groq_client import get_groq_status
@@ -34,6 +35,7 @@ app.include_router(transit_router)
 app.include_router(weather_router)
 app.include_router(plan_router)
 app.include_router(attractions_router)
+app.include_router(tts_router)
 
 
 @app.get("/")

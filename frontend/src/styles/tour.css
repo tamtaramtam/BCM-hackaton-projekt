@@ -1,0 +1,80 @@
+/* Spotlight przewodnika po pierwszym logowaniu */
+
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  pointer-events: none;
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 12001;
+  pointer-events: none;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--brick),
+    0 0 0 9999px rgba(18, 35, 56, 0.58);
+  transition:
+    top 220ms ease,
+    left 220ms ease,
+    width 220ms ease,
+    height 220ms ease;
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 12002;
+  display: grid;
+  gap: 0.65rem;
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem 1rem;
+  border: 1.5px solid var(--line);
+  border-top: 4px solid var(--stripe);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  pointer-events: auto;
+}
+
+.tour-card__meta {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-card__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.tour-card__body {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.tour-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.tour-card__actions .btn {
+  min-height: 2.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight {
+    transition: none;
+  }
+}

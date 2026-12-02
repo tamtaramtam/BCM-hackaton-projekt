@@ -300,6 +300,8 @@ export type TransitRouteQuery = {
   walk_speed?: 'normal' | 'slow'
   max_walk_m?: number
   wheelchair?: boolean
+  /** transit = ZTM+pieszo; walk/bike/car = wyłącznie ten środek (ORS). */
+  mode?: 'transit' | 'walk' | 'bike' | 'car'
 }
 
 export async function fetchTransitRoute(query: TransitRouteQuery): Promise<TransitRoute> {

@@ -27,6 +27,21 @@ function collectStops(stops: PlanStop[], items: PlanItem[]): Point[] {
   return fromItems
 }
 
+/** Jedna para punktów → Google Maps Directions (np. daleki odcinek pieszy → komunikacja). */
+export function buildGoogleMapsLegUrl(options: {
+  from: Point
+  to: Point
+  travelMode?: 'transit' | 'walking' | 'driving' | 'bicycling'
+}): string {
+  const params = new URLSearchParams({
+    api: '1',
+    origin: `${options.from.lat},${options.from.lon}`,
+    destination: `${options.to.lat},${options.to.lon}`,
+    travelmode: options.travelMode ?? 'transit',
+  })
+  return `https://www.google.com/maps/dir/?${params.toString()}`
+}
+
 /** Buduje URL Google Maps Directions (transit) ze startem i punktami planu. */
 export function buildGoogleMapsDirectionsUrl(options: {
   start: Point

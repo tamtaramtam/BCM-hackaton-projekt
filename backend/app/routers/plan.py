@@ -49,6 +49,10 @@ class MobilityIn(BaseModel):
     walk_speed: Literal["normal", "slow"] = "normal"
     max_walk_m: int = Field(default=800, ge=100, le=2000)
     wheelchair: bool = False
+    mode: Literal["transit", "walk", "bike", "car"] = Field(
+        default="transit",
+        description="Środek transportu: ZTM, pieszo, rower albo samochód",
+    )
 
 
 class PlanIn(BaseModel):
@@ -127,14 +131,21 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
 
     origin, origin_name = await resolve_start(body.start, day)
     effects = effects_from_profile(body.profile)
+    explicit = body.mobility.model_fields_set
+    travel_mode = (
+        body.mobility.mode
+        if "mode" in explicit
+        else (effects.travel_mode or ("walk" if effects.walk_only else "transit"))
+    )
+    if travel_mode not in ("transit", "walk", "bike", "car"):
+        travel_mode = "transit"
     try:
-        transit = None if effects.walk_only else get_day(day)
+        transit = None if travel_mode != "transit" else get_day(day)
         transit_note = None
     except TransitDataMissing as exc:
         transit, transit_note = None, str(exc)
 
     # Mobilność: jawne pola z zapytania > profil > domyślne
-    explicit = body.mobility.model_fields_set
     mobility = Mobility(
         max_transfers=body.mobility.max_transfers if "max_transfers" in explicit or effects.max_transfers is None
         else effects.max_transfers,
@@ -143,6 +154,7 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         max_walk_m=body.mobility.max_walk_m if "max_walk_m" in explicit or effects.max_walk_m is None
         else effects.max_walk_m,
         wheelchair=body.mobility.wheelchair if "wheelchair" in explicit else (body.mobility.wheelchair or effects.wheelchair),
+        mode=travel_mode,
     )
     max_items = body.max_items or effects.max_items or DEFAULT_MAX_ITEMS
 
@@ -178,8 +190,12 @@ async def build_plan(body: PlanIn, repo: EventRepository) -> dict[str, object]:
         result["warnings"].append(f"Bez miejsc stałych: {attractions_note}")
     if transit_note:
         result["warnings"].append(f"Brak rozkładu ZTM — dojazd liczony tylko pieszo. {transit_note}")
-    if effects.walk_only:
-        result["warnings"].append("Profil: pieszo — trasy tylko pieszo, bez komunikacji miejskiej")
+    if travel_mode == "walk":
+        result["warnings"].append("Trasy tylko pieszo — bez komunikacji miejskiej")
+    elif travel_mode == "bike":
+        result["warnings"].append("Trasy rowerem — bez komunikacji miejskiej")
+    elif travel_mode == "car":
+        result["warnings"].append("Trasy samochodem — bez komunikacji miejskiej")
     # Do odesłania z modyfikatorem. exclude_unset: domyślna mobilność nie nadpisze potem profilu.
     result["request"] = body.model_dump(mode="json", exclude_unset=True)
     return result

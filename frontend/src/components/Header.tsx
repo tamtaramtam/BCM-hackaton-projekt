@@ -24,7 +24,8 @@ export function Header({ simplified = false, actions, besideLogout }: HeaderProp
         <Link to="/" className="brand" aria-label={t('brandHome')}>
           <img className="brand__logo" src="/logo.png" alt="" />
           <span className="brand__text">
-            Gdańsk <span className="brand__product">{t('brandToday')}</span>
+            <span className="brand__product">{t('brandAccent')}</span>
+            <span className="brand__city">{t('brandCity')}</span>
           </span>
         </Link>
 

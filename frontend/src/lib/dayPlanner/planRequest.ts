@@ -66,9 +66,17 @@ export function mobilityForRoutes(profile: ProfilePreferences, freeTime: FreeTim
       result.max_walk_m = 500
       result.max_transfers = 1
     }
+    if (!freeTime.mobility.mode) {
+      if (profile.preferred_transport === 'pieszo') result.mode = 'walk'
+      else if (profile.preferred_transport === 'rower') result.mode = 'bike'
+      else if (profile.preferred_transport === 'samochod') result.mode = 'car'
+    }
   }
   if (freeTime.mobility.max_transfers != null) {
     result.max_transfers = freeTime.mobility.max_transfers
+  }
+  if (freeTime.mobility.mode) {
+    result.mode = freeTime.mobility.mode
   }
   return result
 }
@@ -92,8 +100,11 @@ export function buildPlanRequest(
   if (freeTime.budget != null) body.budget = freeTime.budget
   if (freeTime.withKids) body.audience = ['dzieci', 'rodziny']
   // tylko pola ustawione jawnie — inaczej nadpisałyby ustawienia wynikające z profilu
-  if (freeTime.mobility.max_transfers != null) {
-    body.mobility = { max_transfers: freeTime.mobility.max_transfers }
+  if (freeTime.mobility.max_transfers != null || freeTime.mobility.mode) {
+    body.mobility = {
+      ...(freeTime.mobility.max_transfers != null ? { max_transfers: freeTime.mobility.max_transfers } : {}),
+      ...(freeTime.mobility.mode ? { mode: freeTime.mobility.mode } : {}),
+    }
   }
   // zachowane punkty muszą się zmieścić (domyślnie planer bierze 3, przy 60+ dwa)
   if (options.keep.length >= 2) body.max_items = Math.min(6, options.keep.length + 1)

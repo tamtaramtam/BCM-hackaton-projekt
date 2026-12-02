@@ -3,10 +3,19 @@ import { shiftIsoDate, toLocalIsoDate } from '../../api'
 import { useTimeRangeDraft } from '../../lib/useTimeRangeDraft'
 import { dayLabel } from '../../lib/text'
 import { useLanguage } from '../../context/language'
+import { effectiveTravelMode, TRAVEL_MODES } from '../../lib/dayPlanner/travelMode'
+import type { TravelMode } from '../../lib/dayPlanner/types'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { DatePicker } from './DatePicker'
 import { MyPlansButton } from './MyPlansButton'
 import { StartPointPicker } from './StartPointPicker'
+
+const MODE_LABEL_KEY: Record<TravelMode, 'transit' | 'onFoot' | 'byBike' | 'byCar'> = {
+  transit: 'transit',
+  walk: 'onFoot',
+  bike: 'byBike',
+  car: 'byCar',
+}
 
 type ContextFieldsProps = {
   /** inline = jedno zdanie w pasku (komputer); stacked = formularz w arkuszu (telefon) */
@@ -63,6 +72,7 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
       </div>
 
       {showStart && <StartField layout={layout} />}
+      <TransportModeField layout={layout} />
 
       {time.error && (
         <p className="ctx-error" role="alert">
@@ -70,6 +80,44 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
         </p>
       )}
       {!time.error && time.note && <p className="ctx-note">{time.note}</p>}
+    </div>
+  )
+}
+
+/** Lista środka transportu: ZTM / pieszo / rower / samochód. */
+export function TransportModeField({ layout }: { layout: 'inline' | 'stacked' }) {
+  const { freeTime, setFreeTime, profile } = useDayPlanner()
+  const { t } = useLanguage()
+  const selectId = useId()
+  const mode = effectiveTravelMode(freeTime, profile)
+
+  function setMode(next: TravelMode) {
+    setFreeTime({
+      mobility: {
+        ...freeTime.mobility,
+        mode: next,
+      },
+    })
+  }
+
+  return (
+    <div className={`ctx-field ctx-field--transport ctx-field--transport-${layout}`}>
+      <label htmlFor={selectId} className="ctx-field__label" title={t('transportModeHint')}>
+        {t('transportMode')}
+      </label>
+      <select
+        id={selectId}
+        className="ctx-transport__select"
+        value={mode}
+        title={t('transportModeHint')}
+        onChange={(event) => setMode(event.target.value as TravelMode)}
+      >
+        {TRAVEL_MODES.map((option) => (
+          <option key={option} value={option}>
+            {t(MODE_LABEL_KEY[option])}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

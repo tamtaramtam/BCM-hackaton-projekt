@@ -36,8 +36,17 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
+type RouteLineKind = 'walk' | 'ride' | 'bike' | 'car'
+
+function lineKind(type: string | undefined): RouteLineKind {
+  if (type === 'ride') return 'ride'
+  if (type === 'bike') return 'bike'
+  if (type === 'car') return 'car'
+  return 'walk'
+}
+
 function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) {
-  const polylines: Array<{ points: L.LatLngExpression[]; kind: 'walk' | 'ride' }> = []
+  const polylines: Array<{ points: L.LatLngExpression[]; kind: RouteLineKind }> = []
   const markers: MarkerPoint[] = []
   let index = 0
 
@@ -58,10 +67,11 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
   for (const item of items) {
     if (item.kind === 'travel' && item.legs) {
       for (const leg of item.legs) {
+        const kind = lineKind(leg.type)
         if (leg.path && leg.path.length >= 2) {
           polylines.push({
             points: leg.path.map(([lat, lon]) => [lat, lon] as L.LatLngExpression),
-            kind: leg.type === 'ride' ? 'ride' : 'walk',
+            kind,
           })
         } else if (leg.from?.lat != null && leg.to?.lat != null) {
           polylines.push({
@@ -69,7 +79,7 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
               [leg.from.lat, leg.from.lon],
               [leg.to.lat, leg.to.lon],
             ],
-            kind: leg.type === 'ride' ? 'ride' : 'walk',
+            kind,
           })
         }
       }
@@ -178,11 +188,18 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
     const bounds: L.LatLngExpression[] = []
 
     for (const line of geometry.polylines) {
-      const color = line.kind === 'ride' ? '#c8102e' : '#122338'
+      const style =
+        line.kind === 'ride'
+          ? { color: '#c8102e', weight: 4, dashArray: undefined as string | undefined }
+          : line.kind === 'bike'
+            ? { color: '#0b6e4f', weight: 3, dashArray: '8 6' }
+            : line.kind === 'car'
+              ? { color: '#1f4e79', weight: 4, dashArray: undefined as string | undefined }
+              : { color: '#122338', weight: 3, dashArray: '6 8' }
       const poly = L.polyline(line.points, {
-        color,
-        weight: line.kind === 'ride' ? 4 : 3,
-        dashArray: line.kind === 'walk' ? '6 8' : undefined,
+        color: style.color,
+        weight: style.weight,
+        dashArray: style.dashArray,
         opacity: 0.9,
       })
       poly.addTo(layer)
@@ -229,6 +246,8 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
         <span><i className="route-pin__swatch" /> Punkt na trasie</span>
         <span><i className="route-pin__swatch route-pin__swatch--selected" /> Wybrany punkt</span>
         <span><i className="route-pin__swatch route-pin__swatch--walk" /> Pieszo</span>
+        <span><i className="route-pin__swatch route-pin__swatch--bike" /> Rower</span>
+        <span><i className="route-pin__swatch route-pin__swatch--car" /> Samochód</span>
         <span><i className="route-pin__swatch route-pin__swatch--ride" /> Komunikacja</span>
       </div>
       {selected && (
