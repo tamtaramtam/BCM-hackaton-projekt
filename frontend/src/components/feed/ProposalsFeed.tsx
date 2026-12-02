@@ -4,6 +4,8 @@ import { formatDistance } from '../../lib/geo'
 import { isFlexibleEvent, planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
 import { countLabel, dateLong, dateShort, plural } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
+import { useMediaQuery } from '../../lib/useMediaQuery'
+import { StartField } from '../context/ContextFields'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { FEED_CATEGORIES } from '../../types/feedCategories'
 import { asReservationInfo } from '../../types/reservation'
@@ -86,6 +88,8 @@ function FeedSection({ id, title, hint, variant = 'event', total, limit, expande
 }
 
 export function ProposalsFeed() {
+  // Na komputerze „ruszam z” stoi przy odległości (na telefonie jest w arkuszu „Twój wolny czas”).
+  const isDesktop = useMediaQuery('(min-width: 1100px)')
   const { freeTime, setFreeTime, planStopKeys, actions } = useDayPlanner()
   const [filters, setFilters] = useState<FeedFilters>({
     query: '',
@@ -288,7 +292,7 @@ export function ProposalsFeed() {
                 : `${countLabel(total, 'propozycja', 'propozycje', 'propozycji')} na ${freeTime.timeFrom}–${freeTime.timeTo}`}
           </p>
         </div>
-        <div className="seg seg--small" role="group" aria-label="Widok">
+        <div className="seg seg--view" role="group" aria-label="Widok">
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
             Lista
           </button>
@@ -353,27 +357,34 @@ export function ProposalsFeed() {
             />
             Pod dachem
           </label>
-          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone jako bez schodów / dla wózków">
+          <label className="check-chip" title="Tylko miejsca i wydarzenia z potwierdzonymi udogodnieniami: bez schodów / dla wózków">
             <input
               type="checkbox"
               checked={Boolean(filters.stepFreeOnly)}
               onChange={(event) => patchFilters({ stepFreeOnly: event.target.checked })}
             />
-            Bez barier
+            Z udogodnieniami
           </label>
-          <label className="feed__radius">
-            <span>Odległość</span>
-            <select
-              value={freeTime.radiusKm}
-              onChange={(event) => setFreeTime({ radiusKm: Number(event.target.value) })}
-            >
-              {RADIUS_OPTIONS.map((km) => (
-                <option key={km} value={km}>
-                  do {km} km
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="feed__where">
+            {isDesktop && (
+              <div className="ctx-fields ctx-fields--inline feed__start">
+                <StartField layout="inline" />
+              </div>
+            )}
+            <label className="feed__radius">
+              <span>Odległość</span>
+              <select
+                value={freeTime.radiusKm}
+                onChange={(event) => setFreeTime({ radiusKm: Number(event.target.value) })}
+              >
+                {RADIUS_OPTIONS.map((km) => (
+                  <option key={km} value={km}>
+                    do {km} km
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
         <div className="feed-panels">

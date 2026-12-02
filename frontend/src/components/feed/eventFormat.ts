@@ -119,3 +119,23 @@ export function formatPlaceParts(event: Event): { name: string | null; address: 
   )
   return { name, address, area: areaParts.length > 0 ? areaParts.join(', ') : null }
 }
+
+/**
+ * Czy dopisek do ceny wnosi coś ponad wiersz „Cena”? Odrzucamy powtórzenia typu
+ * „Wstęp wolny” / „bezpłatny” / „bilety 10 zł”, gdy cena mówi już to samo.
+ */
+export function priceNoteAddsInfo(note: string | null | undefined, priceText: string): boolean {
+  if (!note?.trim()) return false
+  const filler =
+    /\b(wstęp|wstep|wolny|bezpłatn\w*|bezplatn\w*|darmow\w*|za\s+darmo|free|cena|ceny|bilet\w*|zł|zl|pln|od|do|normaln\w*|ulgow\w*)\b/giu
+  const strip = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(filler, ' ')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+  const rest = strip(note)
+  if (!rest) return false
+  const priceWords = new Set(strip(priceText).split(' ').filter(Boolean))
+  return rest.split(' ').some((word) => !priceWords.has(word))
+}

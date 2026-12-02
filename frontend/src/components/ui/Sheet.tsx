@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useBackdropClose } from '../../lib/useBackdropClose'
 
 type SheetProps = {
   open: boolean
@@ -33,6 +34,7 @@ export function Sheet({
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const onCloseRef = useRef(onClose)
   const [visible, setVisible] = useState(false)
+  const backdrop = useBackdropClose(onClose)
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -85,9 +87,7 @@ export function Sheet({
   return createPortal(
     <div
       className={`sheet sheet--${variant} sheet--${size} ${visible ? 'is-open' : ''} ${className}`}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
+      {...backdrop}
     >
       <div
         ref={panelRef}

@@ -16,6 +16,8 @@ import {
   type ProfilePreferences,
   type TransportPreference,
 } from '../types/user'
+import { isValidResidence } from '../data/gdanskDistricts'
+import { isValidName, isValidPhone, normalizePhone } from './formValidation'
 
 export const PROFILE_UPDATED_EVENT = 'gdansk-profile-updated'
 
@@ -92,6 +94,41 @@ function mergePrefs(saved: ProfilePreferences, guest: ProfilePreferences): Profi
   }
 }
 
+/**
+ * Zainteresowania, które przyjmuje każda wersja bazy (enum z 001_user_profiles). Nowsze
+ * (parki, baseny, zoo…) zapisujemy zawsze w danych konta (auth metadata), więc wybór działa
+ * nawet wtedy, gdy w bazie nie ma jeszcze migracji 008.
+ */
+const BASE_INTERESTS = new Set<Interest>([
+  'muzyka',
+  'sport',
+  'kultura',
+  'rodzina',
+  'rekodzielo',
+  'natura',
+  'jedzenie',
+  'edukacja',
+  'spotkania',
+  'spacery',
+])
+
+/** Pełna lista z danych konta ma pierwszeństwo nad przyciętą kolumną w tabeli profiles. */
+function withMetaInterests(prefs: ProfilePreferences, meta: Record<string, unknown>): ProfilePreferences {
+  const fromMeta = pickList<Interest>(meta.interests, INTEREST_LABELS)
+  return fromMeta.length > 0 ? { ...prefs, interests: fromMeta } : prefs
+}
+
+/** Wersja listy, którą przyjmie także starsza baza: tylko podstawowe wartości, 0 albo 3–5 pozycji. */
+function legacyInterests(interests: Interest[]): Interest[] {
+  const base = interests.filter((item) => BASE_INTERESTS.has(item)).slice(0, 5)
+  return base.length >= 3 ? base : []
+}
+
+function isSchemaMismatch(message: string): boolean {
+  const lower = message.toLowerCase()
+  return lower.includes('invalid input value for enum') || lower.includes('profiles_interests_count')
+}
+
 function text(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
@@ -116,7 +153,7 @@ export async function loadAccountDraft(
     last_name: text(row?.last_name) || text(meta.last_name),
     phone: text(row?.phone) || text(meta.phone),
     residence: text(row?.residence) || text(meta.residence) || text(guest.residence),
-    preferences: mergePrefs(prefsFromRow(row), guest.preferences),
+    preferences: withMetaInterests(mergePrefs(prefsFromRow(row), guest.preferences), meta),
   }
 }
 
@@ -124,6 +161,15 @@ export function validateAccountDraft(draft: AccountDraft): string | null {
   const nick = draft.nick.trim()
   if (nick.length < 2 || nick.length > 40) {
     return 'Nick musi mieć od 2 do 40 znaków.'
+  }
+  if (!isValidName(draft.first_name) || !isValidName(draft.last_name)) {
+    return 'Imię i nazwisko mogą zawierać tylko litery, spację i myślnik.'
+  }
+  if (!isValidPhone(draft.phone)) {
+    return 'Podaj polski numer telefonu: 9 cyfr, np. 501 234 567.'
+  }
+  if (!isValidResidence(draft.residence.trim())) {
+    return 'Wybierz dzielnicę z listy.'
   }
   const count = draft.preferences.interests.length
   if (count > 0 && count < 3) {
@@ -178,29 +224,34 @@ export async function saveAccountDraft(
   const email = draft.email.trim()
   const first_name = draft.first_name.trim() || null
   const last_name = draft.last_name.trim() || null
-  const phone = draft.phone.trim() || null
+  const phone = normalizePhone(draft.phone) || null
   const residence = draft.residence.trim() || null
   const preferences = completedPrefs(draft.preferences)
 
-  const { error } = await supabase.from('profiles').upsert(
-    {
-      id: userId,
-      nick,
-      email,
-      first_name,
-      last_name,
-      phone,
-      residence,
-      age_range: preferences.age_range,
-      interests: preferences.interests,
-      discounts: preferences.discounts,
-      preferred_transport: preferences.preferred_transport,
-      accessibility_needs: preferences.accessibility_needs,
-      profile_skipped: preferences.profile_skipped,
-      profile_completed: preferences.profile_completed,
-    },
-    { onConflict: 'id' },
-  )
+  const row = {
+    id: userId,
+    nick,
+    email,
+    first_name,
+    last_name,
+    phone,
+    residence,
+    age_range: preferences.age_range,
+    interests: preferences.interests,
+    discounts: preferences.discounts,
+    preferred_transport: preferences.preferred_transport,
+    accessibility_needs: preferences.accessibility_needs,
+    profile_skipped: preferences.profile_skipped,
+    profile_completed: preferences.profile_completed,
+  }
+  let { error } = await supabase.from('profiles').upsert(row, { onConflict: 'id' })
+  if (error && isSchemaMismatch(error.message)) {
+    // Starsza baza nie zna części zainteresowań — w tabeli zapisujemy wersję zgodną,
+    // a pełna lista trafia niżej do danych konta.
+    ;({ error } = await supabase
+      .from('profiles')
+      .upsert({ ...row, interests: legacyInterests(preferences.interests) }, { onConflict: 'id' }))
+  }
   if (error) throw new Error(friendlySaveError(error.message))
 
   const { error: authError } = await supabase.auth.updateUser({
@@ -211,6 +262,7 @@ export async function saveAccountDraft(
       last_name,
       phone,
       residence,
+      interests: preferences.interests,
     },
   })
   if (authError) {

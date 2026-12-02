@@ -319,7 +319,7 @@
   justify-self: start;
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   background: var(--fog);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -455,4 +455,183 @@
 
 .ctx-fields--stacked .ctx-field--day > label {
   grid-column: 1 / -1;
+}
+
+/* ---------- własny wybór dnia (zamiast systemowego kalendarza) ---------- */
+.date-picker {
+  position: relative;
+}
+
+.date-picker__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.65rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.date-picker__btn:hover,
+.date-picker__btn[aria-expanded='true'] {
+  border-color: var(--sea);
+  background: var(--sea-soft);
+}
+
+.date-picker__icon {
+  position: relative;
+  width: 1rem;
+  height: 0.95rem;
+  border: 2px solid var(--sea);
+  border-top-width: 4px;
+  border-radius: 3px;
+}
+
+.date-picker__pop {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1200;
+  width: 19rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+  box-shadow: var(--shadow-float);
+}
+
+.date-picker__head {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr 2.25rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.date-picker__title {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.date-picker__nav {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.date-picker__nav:hover:not(:disabled) {
+  border-color: var(--sea);
+  background: var(--sea-soft);
+}
+
+.date-picker__nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.date-picker__wd {
+  padding-bottom: 0.25rem;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.date-picker__day {
+  height: 2.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.date-picker__day:hover:not(:disabled) {
+  background: var(--sea-soft);
+  border-color: var(--sea-line, var(--sea));
+}
+
+.date-picker__day.is-today {
+  border-color: var(--sea);
+  color: var(--sea);
+}
+
+.date-picker__day.is-selected {
+  background: var(--brick);
+  border-color: var(--brick);
+  color: #fff;
+}
+
+.date-picker__day:disabled {
+  color: var(--line-strong);
+  cursor: default;
+}
+
+.date-picker__day:focus-visible,
+.date-picker__nav:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 1px;
+}
+
+.date-picker__quick {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+.date-picker__quick button {
+  flex: 1;
+  min-height: 2.2rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.date-picker__quick button:hover {
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.ctx-fields--stacked .date-picker,
+.ctx-fields--stacked .date-picker__btn {
+  width: 100%;
+}
+
+/* „ruszam z” w wierszu filtrów propozycji (komputer) */
+.feed__start .ctx-field__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.feed__start .ctx-start-btn {
+  min-height: 2.35rem;
 }

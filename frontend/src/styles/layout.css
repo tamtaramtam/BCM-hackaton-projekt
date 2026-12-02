@@ -108,6 +108,12 @@
   color: #fff;
 }
 
+.seg--view button {
+  min-height: 2.6rem;
+  padding: 0.35rem 1.25rem;
+  font-size: var(--fs-md, 1rem);
+}
+
 .seg--small button {
   min-height: 2.1rem;
   padding: 0.2rem 0.7rem;
@@ -165,7 +171,7 @@
   min-height: 2.35rem;
   padding: 0 0.8rem 0 0.6rem;
   border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   background: var(--paper);
   font-weight: 600;
   cursor: pointer;

@@ -3,39 +3,22 @@ import { shiftIsoDate, toLocalIsoDate } from '../../api'
 import { parseHm } from '../../lib/rebuildPlanTimeline'
 import { dayLabel } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
+import { DatePicker } from './DatePicker'
 import { StartPointPicker } from './StartPointPicker'
 
 type ContextFieldsProps = {
   /** inline = jedno zdanie w pasku (komputer); stacked = formularz w arkuszu (telefon) */
   layout: 'inline' | 'stacked'
+  /** Na komputerze punkt startu jest w wierszu filtrów propozycji (StartField). */
+  showStart?: boolean
 }
 
 /** Pola „Twojego wolnego czasu”: dzień, godziny i start. Budżet jest w filtrach propozycji. */
-export function ContextFields({ layout }: ContextFieldsProps) {
+export function ContextFields({ layout, showStart = true }: ContextFieldsProps) {
   const { freeTime, setFreeTime } = useDayPlanner()
   const ids = { day: useId(), from: useId(), to: useId() }
   const today = toLocalIsoDate()
   const [timeError, setTimeError] = useState<string | null>(null)
-  const [startOpen, setStartOpen] = useState(false)
-  const startRef = useRef<HTMLDivElement | null>(null)
-
-  // Popover startu: zamknij po kliknięciu obok albo Esc (tylko w pasku na komputerze)
-  useEffect(() => {
-    if (!startOpen || layout !== 'inline') return
-    function onDown(event: MouseEvent) {
-      if (startRef.current && !startRef.current.contains(event.target as Node)) setStartOpen(false)
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setStartOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [startOpen, layout])
-
   function changeTime(field: 'timeFrom' | 'timeTo', value: string) {
     if (!value) return
     const from = parseHm(field === 'timeFrom' ? value : freeTime.timeFrom)
@@ -52,26 +35,12 @@ export function ContextFields({ layout }: ContextFieldsProps) {
     <div className={`ctx-fields ctx-fields--${layout}`}>
       <div className="ctx-field ctx-field--day">
         <label htmlFor={ids.day}>{layout === 'inline' ? 'Mam wolne' : 'Dzień'}</label>
-        <input
+        <DatePicker
           id={ids.day}
-          type="date"
-          className="ctx-date"
+          value={freeTime.date}
           min={today}
           max={shiftIsoDate(today, 90)}
-          value={freeTime.date}
-          onClick={(event) => {
-            // cały przycisk otwiera kalendarz, nie tylko mała ikonka
-            try {
-              event.currentTarget.showPicker?.()
-            } catch {
-              // starsze przeglądarki: zostaje zwykłe pole daty
-            }
-          }}
-          onChange={(event) => {
-            const value = event.target.value
-            if (!value) return
-            setFreeTime({ date: value < today ? today : value })
-          }}
+          onChange={(value) => setFreeTime({ date: value < today ? today : value })}
         />
         <span className="ctx-day-name">{dayLabel(freeTime.date, today)}</span>
       </div>
@@ -95,34 +64,63 @@ export function ContextFields({ layout }: ContextFieldsProps) {
         />
       </div>
 
-      <div className="ctx-field ctx-field--start" ref={startRef}>
-        <span className="ctx-field__label" id={`${ids.day}-start`}>
-          {layout === 'inline' ? 'ruszam z' : 'Skąd ruszasz'}
-        </span>
-        <button
-          type="button"
-          className="ctx-start-btn"
-          aria-expanded={startOpen}
-          aria-describedby={`${ids.day}-start`}
-          onClick={() => setStartOpen((open) => !open)}
-        >
-          {freeTime.start.name}
-        </button>
-        {startOpen && (
-          <div className={layout === 'inline' ? 'ctx-popover' : 'ctx-inline-picker'}>
-            <StartPointPicker
-              value={freeTime.start}
-              onChange={(start) => setFreeTime({ start })}
-              onDone={() => setStartOpen(false)}
-            />
-          </div>
-        )}
-      </div>
+      {showStart && <StartField layout={layout} />}
 
       {timeError && (
         <p className="ctx-error" role="alert">
           {timeError}
         </p>
+      )}
+    </div>
+  )
+}
+
+/** Punkt startu („ruszam z”) z wyskakującym wyborem. */
+export function StartField({ layout }: { layout: 'inline' | 'stacked' }) {
+  const { freeTime, setFreeTime } = useDayPlanner()
+  const labelId = useId()
+  const [startOpen, setStartOpen] = useState(false)
+  const startRef = useRef<HTMLDivElement | null>(null)
+
+  // Popover startu: zamknij po kliknięciu obok albo Esc (tylko w pasku na komputerze)
+  useEffect(() => {
+    if (!startOpen || layout !== 'inline') return
+    function onDown(event: MouseEvent) {
+      if (startRef.current && !startRef.current.contains(event.target as Node)) setStartOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setStartOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [startOpen, layout])
+
+  return (
+    <div className="ctx-field ctx-field--start" ref={startRef}>
+      <span className="ctx-field__label" id={labelId}>
+        {layout === 'inline' ? 'ruszam z' : 'Skąd ruszasz'}
+      </span>
+      <button
+        type="button"
+        className="ctx-start-btn"
+        aria-expanded={startOpen}
+        aria-describedby={labelId}
+        onClick={() => setStartOpen((open) => !open)}
+      >
+        {freeTime.start.name}
+      </button>
+      {startOpen && (
+        <div className={layout === 'inline' ? 'ctx-popover' : 'ctx-inline-picker'}>
+          <StartPointPicker
+            value={freeTime.start}
+            onChange={(start) => setFreeTime({ start })}
+            onDone={() => setStartOpen(false)}
+          />
+        </div>
       )}
     </div>
   )

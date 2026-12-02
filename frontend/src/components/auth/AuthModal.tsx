@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { isValidResidence } from '../../data/gdanskDistricts'
 import { DistrictSelect } from './DistrictSelect'
+import { useBackdropClose } from '../../lib/useBackdropClose'
+import { translateAuthError } from '../../lib/authErrors'
+import { isValidEmail, isValidName, isValidPhone, normalizePhone } from '../../lib/formValidation'
 
 const emptyRegister = {
   nick: '',
@@ -20,6 +23,13 @@ export function AuthModal() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const backdrop = useBackdropClose(closeModal)
+
+  // Zmiana trybu (logowanie ↔ rejestracja) lub zamknięcie okna czyści stare komunikaty.
+  useEffect(() => {
+    setError(null)
+    setInfo(null)
+  }, [modal])
 
   if (!modal) return null
 
@@ -43,8 +53,17 @@ export function AuthModal() {
         if (registerForm.nick.trim().length < 2) {
           throw new Error('Nick musi mieć co najmniej 2 znaki.')
         }
+        if (!isValidEmail(registerForm.email)) {
+          throw new Error('Podaj poprawny adres e-mail, np. ania@poczta.pl.')
+        }
         if (registerForm.password.length < 8) {
           throw new Error('Hasło musi mieć co najmniej 8 znaków.')
+        }
+        if (!isValidName(registerForm.first_name) || !isValidName(registerForm.last_name)) {
+          throw new Error('Imię i nazwisko mogą zawierać tylko litery, spację i myślnik.')
+        }
+        if (!isValidPhone(registerForm.phone)) {
+          throw new Error('Podaj polski numer telefonu: 9 cyfr, np. 501 234 567.')
         }
         if (!isValidResidence(registerForm.residence)) {
           throw new Error('Wybierz dzielnicę z listy.')
@@ -56,7 +75,7 @@ export function AuthModal() {
           password: registerForm.password,
           first_name: registerForm.first_name.trim() || null,
           last_name: registerForm.last_name.trim() || null,
-          phone: registerForm.phone.trim() || null,
+          phone: normalizePhone(registerForm.phone) || null,
           residence: registerForm.residence.trim() || null,
         })
         setInfo('Konto utworzone. Jeśli wymagane jest potwierdzenie e-mail — sprawdź skrzynkę.')
@@ -65,7 +84,7 @@ export function AuthModal() {
         closeModal()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Nie udało się wykonać operacji.')
+      setError(translateAuthError(err))
     } finally {
       setBusy(false)
     }
@@ -77,9 +96,7 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) closeModal()
-      }}
+      {...backdrop}
     >
       <div className="auth-modal__panel">
         <div className="auth-modal__head">
@@ -156,6 +173,9 @@ export function AuthModal() {
                   <input
                     value={registerForm.phone}
                     onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="np. 501 234 567"
                     autoComplete="tel"
                   />
                 </label>
