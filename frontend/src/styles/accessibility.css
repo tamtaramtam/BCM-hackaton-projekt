@@ -1005,3 +1005,27 @@
   border-color: var(--ink);
   color: #fff;
 }
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.language-toggle select {
+  min-width: 5.4rem;
+  height: 2.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 0 1.8rem 0 0.55rem;
+  cursor: pointer;
+}
+
+.language-toggle select:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
