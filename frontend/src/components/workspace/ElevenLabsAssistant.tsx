@@ -88,6 +88,12 @@ function categoryList(raw: unknown): string[] {
     .filter(Boolean)
 }
 
+function coordinate(raw: unknown): number | undefined {
+  if (raw == null || raw === '') return undefined
+  const value = Number(raw)
+  return Number.isFinite(value) ? value : undefined
+}
+
 const AGENT_ID = (import.meta.env.VITE_ELEVENLABS_AGENT_ID as string | undefined)?.trim() || ''
 
 export function isElevenLabsConfigured(): boolean {
@@ -141,7 +147,7 @@ function ElevenLabsSession() {
       setFreeTimeRef.current({
         start: { lat, lon, name, source: 'search' },
       })
-      return `Punkt ustawiony: ${name}. Promień ${radiusKm} km bez zmian. Kolejne search_ideas szuka wokół tego miejsca.`
+      return `Punkt ustawiony: ${name}. lat ${lat}, lon ${lon}. Promień ${radiusKm} km bez zmian. Kolejne search_ideas podaj z tymi lat i lon.`
     }
     if (query.length < 2) return 'Podaj ulicę lub miejsce, np. ulica Długa albo Wrzeszcz.'
     try {
@@ -158,7 +164,7 @@ function ElevenLabsSession() {
         },
       })
       const where = pick.description || pick.name
-      return `Punkt ustawiony: ${where}. Promień ${radiusKm} km bez zmian. Kolejne search_ideas szuka wokół tego miejsca.`
+      return `Punkt ustawiony: ${where}. lat ${pick.lat}, lon ${pick.lon}. Promień ${radiusKm} km bez zmian. Kolejne search_ideas podaj z tymi lat i lon.`
     } catch (err) {
       return `Błąd lokalizacji: ${err instanceof Error ? err.message : 'nieznany'}`
     }
@@ -179,14 +185,16 @@ function ElevenLabsSession() {
   useConversationClientTool('search_ideas', async (params: Record<string, unknown>) => {
     try {
       const radiusRaw = params.radius_km
-      const latRaw = params.lat
-      const lonRaw = params.lon
+      const lat = coordinate(params.lat)
+      const lon = coordinate(params.lon)
       const currentPlan = planRef.current
       const here = freeTimeRef.current
       const lastStop = currentPlan.stops[currentPlan.stops.length - 1]
       const origin = lastStop
         ? { lat: lastStop.lat, lon: lastStop.lon, label: `ostatniego punktu (${lastStop.title})` }
-        : { lat: here.start.lat, lon: here.start.lon, label: here.start.name || 'punktu na mapie' }
+        : lat != null && lon != null
+          ? { lat, lon, label: 'podanego miejsca' }
+          : { lat: here.start.lat, lon: here.start.lon, label: here.start.name || 'punktu na mapie' }
       const result = await searchIdeas({
         mapRange: { lat: here.start.lat, lon: here.start.lon, radiusKm: here.radiusKm, label: here.start.name },
         planDate: here.date,
@@ -194,8 +202,8 @@ function ElevenLabsSession() {
         time_to: typeof params.time_to === 'string' ? params.time_to : undefined,
         categories: categoryList(params.categories),
         area_query: typeof params.area_query === 'string' ? params.area_query : undefined,
-        lat: latRaw != null && latRaw !== '' ? Number(latRaw) : undefined,
-        lon: lonRaw != null && lonRaw !== '' ? Number(lonRaw) : undefined,
+        lat,
+        lon,
         radius_km: radiusRaw != null && radiusRaw !== '' ? Number(radiusRaw) : undefined,
         origin,
       })

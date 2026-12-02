@@ -20,7 +20,8 @@ const SOURCE_OPTIONS: Array<{ value: SourceFilter; label: string }> = [
   { value: 'attractions', label: 'Miejsca' },
 ]
 
-const RADIUS_OPTIONS = [1, 2, 5, 10, 25]
+const RADIUS_OPTIONS = [1, 2, 5, 10, 25, 50]
+const MAX_RADIUS_KM = RADIUS_OPTIONS[RADIUS_OPTIONS.length - 1]
 
 const BUDGETS: Array<{ value: string; label: string }> = [
   { value: 'none', label: 'bez limitu' },
@@ -579,14 +580,19 @@ export function ProposalsFeed() {
           {!data.loading && data.hiddenByDistance > 0 && (
             <p className="feed__note">
               {countLabel(data.hiddenByDistance, 'wydarzenie jest', 'wydarzenia są', 'wydarzeń jest')}{' '}
-              dalej niż {freeTime.radiusKm} km.{' '}
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setFreeTime({ radiusKm: 25 })}
-              >
-                Pokaż do 25 km
-              </button>
+              dalej niż {freeTime.radiusKm} km.
+              {freeTime.radiusKm < MAX_RADIUS_KM && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => setFreeTime({ radiusKm: MAX_RADIUS_KM })}
+                  >
+                    Pokaż do {MAX_RADIUS_KM} km
+                  </button>
+                </>
+              )}
             </p>
           )}
         </div>
