@@ -736,3 +736,187 @@
     flex: 1 1 100%;
   }
 }
+
+/* ---------- rezerwacja i zapisy (komunikaty, panel i przypomnienia) ---------- */
+
+.reservation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.14rem 0.52rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.reservation-pill--required {
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.reservation-pill--tickets {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.reservation-pill--recommended {
+  border-color: var(--sea-line);
+  background: var(--sea-soft);
+  color: var(--sea-deep);
+}
+
+.reservation-pill--not_required,
+.reservation-pill--done {
+  border-color: #6bb886;
+  background: #e8f5ec;
+  color: #0e5227;
+}
+
+.reservation-pill--unknown {
+  border-color: var(--line);
+  background: var(--fog);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.reservation-card {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.9rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-left: 5px solid var(--sea);
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.reservation-card--required {
+  border-color: var(--brick-line);
+  border-left-color: var(--brick);
+  background: var(--brick-soft);
+}
+
+.reservation-card--tickets {
+  border-color: var(--amber);
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.reservation-card--recommended {
+  border-color: var(--sea-line);
+  border-left-color: var(--sea);
+  background: var(--sea-soft);
+}
+
+.reservation-card--not_required,
+.reservation-card--done {
+  border-color: #6bb886;
+  border-left-color: #16793b;
+  background: #f2faf4;
+}
+
+.reservation-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.reservation-card__title {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.reservation-card__basis {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.reservation-card__message {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.reservation-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.reservation-reminder {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 1rem 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--amber);
+  border-left: 5px solid var(--brick);
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.simple-step .reservation-reminder {
+  margin: 0;
+}
+
+.reservation-reminder__title {
+  font-weight: 800;
+  color: var(--brick-deep);
+}
+
+.reservation-reminder__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.reservation-reminder__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.reservation-reminder__btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-weight: 700;
+}
+
+/* ---------- szybkie punkty i etykiety dzielnic/punktów w StartPointPicker ---------- */
+
+.start-picker__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.start-picker__kind--district {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.start-picker__kind--landmark {
+  background: #e8f5ec;
+  color: #0e5227;
+}
+
+:root[data-a11y-contrast='high'] .reservation-pill,
+:root[data-a11y-contrast='high'] .reservation-card,
+:root[data-a11y-contrast='high'] .reservation-reminder {
+  border-width: 2px;
+  color: #000000;
+}

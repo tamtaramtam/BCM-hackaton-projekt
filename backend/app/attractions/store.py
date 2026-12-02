@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.models.attraction import Attraction
 from app.scrapers.common import USER_AGENT
 from app.services.accessibility import analyze_osm_tags
+from app.services.reservation import analyze_attraction_reservation
 from app.transit.router import walk_meters
 
 _cache: list[Attraction] | None = None
@@ -85,6 +86,7 @@ def attraction_payload(attraction: Attraction, info: OpenInfo, distance_m: int |
             notes=attraction.accessibility_notes,
             source_name=attraction.source_name,
         ),
+        "reservation": analyze_attraction_reservation(attraction),
         "open_status": info.status,
         "open_today": format_ranges(info.ranges) if info.ranges is not None else None,
         "date_label": info.label,

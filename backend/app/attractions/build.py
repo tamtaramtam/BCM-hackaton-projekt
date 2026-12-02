@@ -167,6 +167,8 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     if description := clean_text(tags.get("wheelchair:description:pl") or tags.get("wheelchair:description")):
         notes.append(description)
     fee = tags.get("fee")
+    reservation_raw = (clean_text(tags.get("reservation")) or "").lower()
+    reservation = reservation_raw if reservation_raw in {"yes", "recommended", "required", "no"} else None
     indoor, basis = _indoor(tags, indoor_default, label)
     return Attraction(
         id=str(uuid.uuid5(uuid.NAMESPACE_URL, source_url)),
@@ -183,6 +185,7 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
         accessibility_notes=" ".join(notes) or None,
         osm_accessibility_tags=osm_a11y,
         is_free=True if fee == "no" else False if fee == "yes" else None,
+        reservation=reservation,
         website=normalize_url(tags.get("website") or tags.get("contact:website")),
         phone=tags.get("phone") or tags.get("contact:phone"),
         indoor=indoor,

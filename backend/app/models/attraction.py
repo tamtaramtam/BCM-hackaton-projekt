@@ -25,6 +25,7 @@ class Attraction(BaseModel):
         description="Jawne tagi dostępności z OSM (toilets:wheelchair, step_count, ramp, elevator, hearing_loop…)",
     )
     is_free: bool | None = Field(default=None, description="fee=no -> True, fee=yes -> False, brak -> None")
+    reservation: str | None = Field(default=None, description="yes / recommended / required / no z OSM")
     website: str | None = None
     phone: str | None = None
     indoor: bool | None = None

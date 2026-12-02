@@ -1,0 +1,765 @@
+{
+  "attribution": "Współrzędne: © OpenStreetMap contributors (ODbL) oraz ZTM Gdańsk (GTFS, CC0)",
+  "places": [
+    {
+      "id": "port-lotniczy",
+      "name": "Port Lotniczy Gdańsk im. Lecha Wałęsy",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.382632,
+      "lon": 18.467623,
+      "aliases": ["lotnisko", "lotnisko gdansk", "rebiechowo", "gdn", "airport", "terminal"],
+      "description": "Terminal pasażerski lotniska w Gdańsku (Rębiechowo)"
+    },
+    {
+      "id": "dworzec-glowny",
+      "name": "Dworzec Gdańsk Główny",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.356434,
+      "lon": 18.644195,
+      "aliases": ["dworzec glowny", "pkp glowny", "dworzec", "gdansk glowny", "skm glowny", "stacja glowna"],
+      "description": "Główny dworzec kolejowy (PKP / SKM / Polregio)"
+    },
+    {
+      "id": "dworzec-pks",
+      "name": "Dworzec PKS Gdańsk",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.356659,
+      "lon": 18.643304,
+      "aliases": ["pks", "dworzec autobusowy", "autobusowy"],
+      "description": "Główny dworzec autobusowy przy ul. 3 Maja"
+    },
+    {
+      "id": "dworzec-wrzeszcz",
+      "name": "Dworzec Gdańsk Wrzeszcz",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.38177,
+      "lon": 18.605511,
+      "aliases": ["wrzeszcz pkp", "pkp wrzeszcz", "skm wrzeszcz", "gdansk wrzeszcz"],
+      "description": "Dworzec kolejowy i węzeł przesiadkowy we Wrzeszczu"
+    },
+    {
+      "id": "dworzec-oliwa",
+      "name": "Dworzec Gdańsk Oliwa",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.410948,
+      "lon": 18.572993,
+      "aliases": ["oliwa pkp", "pkp oliwa", "skm oliwa", "gdansk oliwa"],
+      "description": "Dworzec kolejowy i węzeł przesiadkowy w Oliwie"
+    },
+    {
+      "id": "brama-wyzynna",
+      "name": "Brama Wyżynna",
+      "kind": "landmark",
+      "category": "transport",
+      "lat": 54.350305,
+      "lon": 18.645715,
+      "aliases": ["centrum", "centrum gdanska", "targ weglowy"],
+      "description": "Węzeł komunikacyjny i wejście na Trakt Królewski"
+    },
+    {
+      "id": "dlugi-targ-neptun",
+      "name": "Długi Targ / Fontanna Neptuna",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.348547,
+      "lon": 18.653229,
+      "aliases": ["neptun", "dlugi targ", "ulica dluga", "dluga", "starowka", "ratusz glownego miasta"],
+      "description": "Historyczne serce Głównego Miasta w Gdańsku"
+    },
+    {
+      "id": "zuraw-motlawa",
+      "name": "Żuraw nad Motławą (Długie Pobrzeże)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.350567,
+      "lon": 18.657455,
+      "aliases": ["zuraw", "brama zuraw", "dlugie pobrzeze", "motlawa"],
+      "description": "Zabytkowy dźwig portowy nad Motławą"
+    },
+    {
+      "id": "ecs",
+      "name": "Europejskie Centrum Solidarności (ECS)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.361346,
+      "lon": 18.649403,
+      "aliases": ["ecs", "plac solidarnosci", "solidarnosc", "stocznia", "brama stoczni"],
+      "description": "Muzeum i centrum kultury przy Placu Solidarności 1"
+    },
+    {
+      "id": "muzeum-ii-wojny",
+      "name": "Muzeum II Wojny Światowej",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.356,
+      "lon": 18.660873,
+      "aliases": ["miiws", "muzeum 2 wojny", "plac bartoszewskiego"],
+      "description": "Muzeum przy pl. Władysława Bartoszewskiego 1"
+    },
+    {
+      "id": "teatr-szekspirowski",
+      "name": "Gdański Teatr Szekspirowski",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.347857,
+      "lon": 18.648143,
+      "aliases": ["szekspirowski", "gts", "teatr szekspirowski"],
+      "description": "Teatr przy ul. Wojciecha Bogusławskiego 1"
+    },
+    {
+      "id": "filharmonia-olowianka",
+      "name": "Polska Filharmonia Bałtycka (Ołowianka)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.352476,
+      "lon": 18.659709,
+      "aliases": ["filharmonia", "pfb", "olowianka"],
+      "description": "Filharmonia na wyspie Ołowianka"
+    },
+    {
+      "id": "ikm-kunszt-wodny",
+      "name": "Instytut Kultury Miejskiej (Kunszt Wodny)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.350726,
+      "lon": 18.644561,
+      "aliases": ["ikm", "kunszt wodny", "targ rakowy"],
+      "description": "Siedziba IKM przy Targu Rakowym 11"
+    },
+    {
+      "id": "nck-ratusz",
+      "name": "Nadbałtyckie Centrum Kultury (Ratusz Staromiejski)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.353964,
+      "lon": 18.648018,
+      "aliases": ["nck", "ratusz staromiejski", "korzenna"],
+      "description": "Ratusz Staromiejski przy ul. Korzennej 33/35"
+    },
+    {
+      "id": "hevelianum",
+      "name": "Hevelianum (Góra Gradowa)",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.356411,
+      "lon": 18.638848,
+      "aliases": ["gora gradowa", "gradowa", "centrum hevelianum"],
+      "description": "Centrum nauki i punkt widokowy na Górze Gradowej"
+    },
+    {
+      "id": "100cznia-elektrykow",
+      "name": "Ulica Elektryków i 100cznia",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.364561,
+      "lon": 18.648474,
+      "aliases": ["100cznia", "elektrykow", "ulica elektrykow", "stocznia gdanska"],
+      "description": "Strefa kulturalno-gastronomiczna na terenach postoczniowych"
+    },
+    {
+      "id": "politechnika-gdanska",
+      "name": "Politechnika Gdańska",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.371419,
+      "lon": 18.619276,
+      "aliases": ["pg", "politechnika", "kampus pg", "narutowicza"],
+      "description": "Gmach Główny Politechniki Gdańskiej, ul. Narutowicza 11/12"
+    },
+    {
+      "id": "uniwersytet-gdanski",
+      "name": "Uniwersytet Gdański (Kampus Oliwa)",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.396656,
+      "lon": 18.573426,
+      "aliases": ["ug", "uniwersytet", "kampus ug", "bazynskiego"],
+      "description": "Kampus Uniwersytetu Gdańskiego przy ul. Bażyńskiego"
+    },
+    {
+      "id": "gumed",
+      "name": "Gdański Uniwersytet Medyczny (GUMed / UCK)",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.363094,
+      "lon": 18.627445,
+      "aliases": ["gumed", "uck", "uniwersytet medyczny", "debniki"],
+      "description": "Kampus GUMed i szpital UCK w dzielnicy Aniołki"
+    },
+    {
+      "id": "asp-gdansk",
+      "name": "Akademia Sztuk Pięknych (Wielka Zbrojownia)",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.350567,
+      "lon": 18.649045,
+      "aliases": ["asp", "zbrojownia", "wielka zbrojownia"],
+      "description": "Główny budynek ASP przy Targu Węglowym 6"
+    },
+    {
+      "id": "akademia-muzyczna",
+      "name": "Akademia Muzyczna w Gdańsku",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.345695,
+      "lon": 18.662581,
+      "aliases": ["amuz", "akademia muzyczna", "lakowa"],
+      "description": "Akademia Muzyczna przy ul. Łąkowej 1-2"
+    },
+    {
+      "id": "awfis",
+      "name": "Akademia Wychowania Fizycznego i Sportu (AWFiS)",
+      "kind": "landmark",
+      "category": "uczelnia",
+      "lat": 54.418593,
+      "lon": 18.561367,
+      "aliases": ["awfis", "awf"],
+      "description": "Kampus AWFiS w Oliwie przy ul. Górskiego"
+    },
+    {
+      "id": "polsat-plus-arena",
+      "name": "Polsat Plus Arena Gdańsk",
+      "kind": "landmark",
+      "category": "sport",
+      "lat": 54.389971,
+      "lon": 18.640307,
+      "aliases": ["stadion", "stadion gdansk", "arena gdansk", "stadion letnica", "pge arena"],
+      "description": "Stadion w Letnicy przy ul. Pokoleń Lechii Gdańsk 1"
+    },
+    {
+      "id": "ergo-arena",
+      "name": "Ergo Arena",
+      "kind": "landmark",
+      "category": "sport",
+      "lat": 54.426528,
+      "lon": 18.580525,
+      "aliases": ["hala ergo", "plac dwoch miast"],
+      "description": "Hala widowiskowo-sportowa na granicy Gdańska i Sopotu"
+    },
+    {
+      "id": "amberexpo",
+      "name": "AmberExpo",
+      "kind": "landmark",
+      "category": "biznes",
+      "lat": 54.386657,
+      "lon": 18.636348,
+      "aliases": ["mtg", "targi gdansk", "centrum wystawiennicze"],
+      "description": "Centrum wystawienniczo-kongresowe przy ul. Żaglowej 11"
+    },
+    {
+      "id": "olivia-centre",
+      "name": "Olivia Centre / Olivia Star",
+      "kind": "landmark",
+      "category": "biznes",
+      "lat": 54.40342,
+      "lon": 18.570619,
+      "aliases": ["olivia star", "obc", "olivia business centre", "hala olivia"],
+      "description": "Centrum biznesowe i taras widokowy w Oliwie"
+    },
+    {
+      "id": "forum-gdansk",
+      "name": "Forum Gdańsk",
+      "kind": "landmark",
+      "category": "zakupy",
+      "lat": 54.348874,
+      "lon": 18.643381,
+      "aliases": ["forum", "targ sienny"],
+      "description": "Centrum handlowe przy Targu Siennym 7 w Śródmieściu"
+    },
+    {
+      "id": "galeria-baltycka",
+      "name": "Galeria Bałtycka",
+      "kind": "landmark",
+      "category": "zakupy",
+      "lat": 54.382192,
+      "lon": 18.5969,
+      "aliases": ["baltycka", "galeria wrzeszcz"],
+      "description": "Centrum handlowe we Wrzeszczu przy al. Grunwaldzkiej"
+    },
+    {
+      "id": "garnizon-stary-manez",
+      "name": "Garnizon / Stary Maneż",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.380915,
+      "lon": 18.588603,
+      "aliases": ["garnizon", "stary manez", "wrzeszcz garnizon"],
+      "description": "Kwartał kulturalno-gastronomiczny we Wrzeszczu"
+    },
+    {
+      "id": "park-oliwski",
+      "name": "Park Oliwski im. Adama Mickiewicza",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.41113,
+      "lon": 18.562433,
+      "aliases": ["katedra oliwska", "palmiarnia oliwska", "park w oliwie"],
+      "description": "Zabytkowy park i palmiarnia w Oliwie"
+    },
+    {
+      "id": "zoo-oliwa",
+      "name": "Gdański Ogród Zoologiczny (ZOO Oliwa)",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.414454,
+      "lon": 18.533058,
+      "aliases": ["zoo", "zoo gdansk", "zoo oliwa", "ogrod zoologiczny"],
+      "description": "Ogród zoologiczny przy ul. Karwieńskiej 3"
+    },
+    {
+      "id": "molo-brzezno",
+      "name": "Molo i Plaża w Brzeźnie",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.414135,
+      "lon": 18.624925,
+      "aliases": ["molo", "molo brzezno", "plaza brzezno", "morze"],
+      "description": "Molo spacerowe i kąpielisko w Brzeźnie"
+    },
+    {
+      "id": "park-reagana",
+      "name": "Park im. Ronalda Reagana",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.413604,
+      "lon": 18.608496,
+      "aliases": ["park reagana", "reagana", "przymorze park"],
+      "description": "Nadmorski park między Przymorzem a Jelitkowem"
+    },
+    {
+      "id": "park-orunski",
+      "name": "Park Oruński im. Emilii Hoene",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.321809,
+      "lon": 18.625954,
+      "aliases": ["park na oruni", "orunia park"],
+      "description": "Zabytkowy park na Oruni"
+    },
+    {
+      "id": "westerplatte",
+      "name": "Westerplatte",
+      "kind": "landmark",
+      "category": "kultura",
+      "lat": 54.406343,
+      "lon": 18.67702,
+      "aliases": ["pomnik westerplatte", "polwysep westerplatte"],
+      "description": "Półwysep i Pomnik Obrońców Wybrzeża"
+    },
+    {
+      "id": "plaza-stogi",
+      "name": "Plaża Stogi",
+      "kind": "landmark",
+      "category": "rekreacja",
+      "lat": 54.372446,
+      "lon": 18.728656,
+      "aliases": ["stogi plaza", "kapielisko stogi"],
+      "description": "Kąpielisko i pętla tramwajowa na Stogach"
+    },
+    {
+      "id": "srodmiescie",
+      "name": "Śródmieście",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.350204,
+      "lon": 18.654309,
+      "aliases": ["centrum", "centrum gdanska", "gdansk srodmiescie"],
+      "description": "Dzielnica Gdańska (Główne Miasto, Stare Miasto, Dolne Miasto)"
+    },
+    {
+      "id": "stare-miasto",
+      "name": "Stare Miasto",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.354407,
+      "lon": 18.650066,
+      "aliases": ["starowka", "stare miasto gdansk"],
+      "description": "Historyczna część Śródmieścia (Ratusz Staromiejski, Kanał Raduni)"
+    },
+    {
+      "id": "glowne-miasto",
+      "name": "Główne Miasto",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.348478,
+      "lon": 18.653482,
+      "aliases": ["dluga", "dlugi targ", "glowne miasto"],
+      "description": "Historyczne centrum Gdańska (ul. Długa, Mariacka, Motława)"
+    },
+    {
+      "id": "dolne-miasto",
+      "name": "Dolne Miasto",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.342171,
+      "lon": 18.660892,
+      "aliases": ["lakowa", "bastiony"],
+      "description": "Historyczna część Śródmieścia za Nową Motławą"
+    },
+    {
+      "id": "wyspa-spichrzow",
+      "name": "Wyspa Spichrzów",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.34684,
+      "lon": 18.657812,
+      "aliases": ["spichrze", "stagiewna"],
+      "description": "Wyspa na Motławie w Śródmieściu"
+    },
+    {
+      "id": "mlode-miasto",
+      "name": "Młode Miasto",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.361923,
+      "lon": 18.65168,
+      "aliases": ["tereny postoczniowe", "stocznia"],
+      "description": "Rejon postoczniowy między Śródmieściem a Martwą Wisłą"
+    },
+    {
+      "id": "wrzeszcz-gorny",
+      "name": "Wrzeszcz (Wrzeszcz Górny)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.37777,
+      "lon": 18.607344,
+      "aliases": ["wrzeszcz", "wrzeszcz gorny", "grunwaldzka"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "wrzeszcz-dolny",
+      "name": "Wrzeszcz Dolny",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.383019,
+      "lon": 18.61511,
+      "aliases": ["wajdeloty", "dolny wrzeszcz"],
+      "description": "Dzielnica Gdańska (rejon ul. Wajdeloty i Hallera)"
+    },
+    {
+      "id": "oliwa",
+      "name": "Oliwa",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.408789,
+      "lon": 18.556846,
+      "aliases": ["gdansk oliwa"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "zaspa-mlyniec",
+      "name": "Zaspa (Zaspa-Młyniec)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.391994,
+      "lon": 18.597409,
+      "aliases": ["zaspa", "mlyniec", "pilotow"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "zaspa-rozstaje",
+      "name": "Zaspa-Rozstaje",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.398861,
+      "lon": 18.60745,
+      "aliases": ["rozstaje"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "przymorze-wielkie",
+      "name": "Przymorze (Przymorze Wielkie)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.409525,
+      "lon": 18.598261,
+      "aliases": ["przymorze", "falowiec", "obroncow wybrzeza"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "przymorze-male",
+      "name": "Przymorze Małe",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.409177,
+      "lon": 18.583213,
+      "aliases": ["male przymorze"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "zabianka-jelitkowo",
+      "name": "Żabianka i Jelitkowo",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.420412,
+      "lon": 18.583115,
+      "aliases": ["zabianka", "jelitkowo", "wejhera", "tysiaclecia", "plaza jelitkowo"],
+      "description": "Dzielnica Żabianka-Wejhera-Jelitkowo-Tysiąclecia"
+    },
+    {
+      "id": "brzezno",
+      "name": "Brzeźno",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.407302,
+      "lon": 18.637305,
+      "aliases": ["gdansk brzezno"],
+      "description": "Nadmorska dzielnica Gdańska"
+    },
+    {
+      "id": "piecki-migowo",
+      "name": "Morena (Piecki-Migowo)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.357844,
+      "lon": 18.580268,
+      "aliases": ["morena", "piecki", "migowo", "piecki-migowo"],
+      "description": "Dzielnica Gdańska (potocznie Morena)"
+    },
+    {
+      "id": "orunia",
+      "name": "Orunia (Orunia-Św. Wojciech-Lipce)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.323903,
+      "lon": 18.632939,
+      "aliases": ["orunia", "swiety wojciech", "lipce"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "orunia-gorna",
+      "name": "Orunia Górna - Gdańsk Południe",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.312943,
+      "lon": 18.608265,
+      "aliases": ["orunia gorna", "gdansk poludnie", "mackowy"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "chelm",
+      "name": "Chełm",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.337991,
+      "lon": 18.618669,
+      "aliases": ["gdansk chelm"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "ujescisko-lostowice",
+      "name": "Ujeścisko-Łostowice",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.331029,
+      "lon": 18.58445,
+      "aliases": ["ujescisko", "lostowice", "zakoniczyn"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "jasien",
+      "name": "Jasień",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.340089,
+      "lon": 18.560014,
+      "aliases": ["gdansk jasien", "szadolki"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "siedlce",
+      "name": "Siedlce",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.348688,
+      "lon": 18.616092,
+      "aliases": ["gdansk siedlce", "kartuska"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "suchanino",
+      "name": "Suchanino",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.355805,
+      "lon": 18.607162,
+      "aliases": ["gdansk suchanino"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "aniolki",
+      "name": "Aniołki",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.366544,
+      "lon": 18.629119,
+      "aliases": ["gdansk aniolki"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "strzyza",
+      "name": "Strzyża",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.386945,
+      "lon": 18.58291,
+      "aliases": ["gdansk strzyza"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "vii-dwor",
+      "name": "VII Dwór",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.38806,
+      "lon": 18.571195,
+      "aliases": ["siodmy dwor", "7 dwor"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "bretowo",
+      "name": "Brętowo",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.374142,
+      "lon": 18.567658,
+      "aliases": ["niedzwiednik", "matemblewo"],
+      "description": "Dzielnica Gdańska (w tym Niedźwiednik i Matemblewo)"
+    },
+    {
+      "id": "matarnia",
+      "name": "Matarnia",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.376347,
+      "lon": 18.508395,
+      "aliases": ["zlota karczma", "klukowo", "firoga"],
+      "description": "Dzielnica Gdańska w pobliżu lotniska"
+    },
+    {
+      "id": "kokoszki",
+      "name": "Kokoszki",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.354766,
+      "lon": 18.491171,
+      "aliases": ["karczemki", "kielpinek", "bysewo"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "osowa",
+      "name": "Osowa",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.430132,
+      "lon": 18.469866,
+      "aliases": ["gdansk osowa", "barniewice"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "letnica",
+      "name": "Letnica",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.389572,
+      "lon": 18.648411,
+      "aliases": ["gdansk letnica"],
+      "description": "Dzielnica Gdańska (rejon Stadionu i GAK Gama)"
+    },
+    {
+      "id": "nowy-port",
+      "name": "Nowy Port",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.399923,
+      "lon": 18.668784,
+      "aliases": ["latarnia morska", "laznia nowy port"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "stogi",
+      "name": "Stogi",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.361101,
+      "lon": 18.712824,
+      "aliases": ["gdansk stogi"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "przerobka",
+      "name": "Przeróbka",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.357649,
+      "lon": 18.683593,
+      "aliases": ["sienna grobla"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "wyspa-sobieszewska",
+      "name": "Wyspa Sobieszewska (Sobieszewo)",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.344312,
+      "lon": 18.825662,
+      "aliases": ["sobieszewo", "wyspa sobieszewska", "swibno", "gorki wschodnie"],
+      "description": "Nadmorska dzielnica wyspowa Gdańska"
+    },
+    {
+      "id": "mlyniska",
+      "name": "Młyniska",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.378279,
+      "lon": 18.633132,
+      "aliases": ["zielony trojkat"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "olszynka",
+      "name": "Olszynka",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.33662,
+      "lon": 18.670905,
+      "aliases": ["wielka olszynka", "mala olszynka"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "rudniki",
+      "name": "Rudniki",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.350043,
+      "lon": 18.698252,
+      "aliases": ["plonia"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "krakowiec-gorki-zachodnie",
+      "name": "Krakowiec - Górki Zachodnie",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.357964,
+      "lon": 18.754067,
+      "aliases": ["krakowiec", "gorki zachodnie"],
+      "description": "Dzielnica Gdańska"
+    },
+    {
+      "id": "wzgorze-mickiewicza",
+      "name": "Wzgórze Mickiewicza",
+      "kind": "district",
+      "category": "dzielnica",
+      "lat": 54.343387,
+      "lon": 18.608308,
+      "aliases": ["mickiewicza"],
+      "description": "Dzielnica Gdańska"
+    }
+  ]
+}

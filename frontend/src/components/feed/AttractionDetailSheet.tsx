@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Attraction } from '../../api'
+import { asReservationInfo } from '../../types/reservation'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
+import { ReservationPanel } from '../reservation/ReservationBox'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -128,6 +130,13 @@ export function AttractionDetailSheet({
           <p>{attraction.address ?? 'Gdańsk'}</p>
           <p className="event-sheet__price">{formatAttractionPrice(attraction)}</p>
         </div>
+
+        <ReservationPanel
+          itemKey={`attraction:${attraction.id}`}
+          reservation={asReservationInfo(attraction.reservation)}
+          sourceUrl={link}
+          phone={attraction.phone}
+        />
 
         <BarrierDetails
           accessibility={attraction.accessibility}

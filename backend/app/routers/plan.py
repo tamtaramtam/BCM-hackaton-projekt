@@ -23,7 +23,7 @@ from app.services.geocoding import Geocoder, nominatim_client
 from app.services.planner import DEFAULT_MAX_ITEMS, MODIFIERS, Mobility, PlanRequest, default_day_window, plan_day
 from app.services.profile_mapping import effects_from_profile
 from app.services.weather import get_forecast
-from app.transit.places import search_stops
+from app.transit.places import search_gdansk_places, search_stops
 from app.transit.store import TransitDataMissing, get_day
 
 router = APIRouter(prefix="/api/plan", tags=["plan"])
@@ -98,6 +98,9 @@ async def resolve_start(start: StartPoint, day: date) -> tuple[tuple[float, floa
     if start.lat is not None and start.lon is not None:
         return (start.lat, start.lon), start.name or "Start"
     query = start.query or ""
+    # Najpierw zweryfikowane dzielnice i ważne punkty Gdańska (lotnisko, Stare Miasto, Morena…)
+    if landmarks := search_gdansk_places(query, limit=1):
+        return (landmarks[0]["lat"], landmarks[0]["lon"]), landmarks[0]["name"]
     try:
         stops = search_stops(get_day(day), query, limit=1)
     except TransitDataMissing:

@@ -9,7 +9,13 @@ import { stopKeyFromItem } from '../../lib/dayPlanner/planResponse'
 import { countLabel, dateLong, dayLabel, formatZl } from '../../lib/text'
 import type { PlanTravelItem } from '../../types/dayPlan'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
+import { asReservationInfo } from '../../types/reservation'
 import { BarrierSummary } from '../accessibility/BarrierInfo'
+import {
+  PlanReservationReminder,
+  ReservationBadge,
+  type PlanReservationAlertItem,
+} from '../reservation/ReservationBox'
 import { StartPointPicker } from '../context/StartPointPicker'
 import { WeatherPill } from '../context/WeatherPill'
 import { AttractionDetailSheet } from '../feed/AttractionDetailSheet'
@@ -18,13 +24,15 @@ import { formatPlace, formatPrice } from '../feed/eventFormat'
 import { useFeedData, type FeedEvent, type FeedFilters, type SourceFilter } from '../feed/useFeedData'
 
 const DISTRICTS: StartPoint[] = [
-  { name: 'Centrum Gdańska', lat: 54.352, lon: 18.6466, source: 'search' },
-  { name: 'Orunia', lat: 54.3249, lon: 18.6347, source: 'search' },
-  { name: 'Wrzeszcz', lat: 54.3806, lon: 18.6064, source: 'search' },
-  { name: 'Zaspa', lat: 54.3917, lon: 18.6003, source: 'search' },
-  { name: 'Przymorze', lat: 54.4079, lon: 18.5919, source: 'search' },
-  { name: 'Oliwa', lat: 54.4083, lon: 18.5678, source: 'search' },
-  { name: 'Morena', lat: 54.3586, lon: 18.5877, source: 'search' },
+  { name: 'Stare Miasto', lat: 54.354407, lon: 18.650066, source: 'search' },
+  { name: 'Dworzec Gdańsk Główny', lat: 54.356434, lon: 18.644195, source: 'search' },
+  { name: 'Port Lotniczy Gdańsk', lat: 54.382632, lon: 18.467623, source: 'search' },
+  { name: 'Orunia', lat: 54.323903, lon: 18.632939, source: 'search' },
+  { name: 'Wrzeszcz', lat: 54.37777, lon: 18.607344, source: 'search' },
+  { name: 'Zaspa', lat: 54.391994, lon: 18.597409, source: 'search' },
+  { name: 'Przymorze', lat: 54.409525, lon: 18.598261, source: 'search' },
+  { name: 'Oliwa', lat: 54.408789, lon: 18.556846, source: 'search' },
+  { name: 'Morena', lat: 54.357844, lon: 18.580268, source: 'search' },
 ]
 
 const TIME_PRESETS = [
@@ -142,6 +150,29 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
   const shownEvents = combined.events.slice(0, visibleCount)
   const remainingSlots = Math.max(0, visibleCount - shownEvents.length)
   const shownPlaces = combined.places.slice(0, remainingSlots)
+
+  const reservationAlerts = useMemo<PlanReservationAlertItem[]>(() => {
+    const rows: PlanReservationAlertItem[] = []
+    for (const item of plan.items) {
+      if (item.kind === 'event' && item.event.reservation) {
+        rows.push({
+          key: `event:${item.event.id}`,
+          title: item.event.title,
+          reservation: item.event.reservation,
+        })
+      } else if (item.kind === 'attraction') {
+        const res = asReservationInfo(item.attraction.reservation)
+        if (res) {
+          rows.push({
+            key: `attraction:${item.attraction.id}`,
+            title: item.attraction.name,
+            reservation: res,
+          })
+        }
+      }
+    }
+    return rows
+  }, [plan.items])
 
   return (
     <>
@@ -406,6 +437,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
 
           {plan.stops.length > 0 && (
             <>
+              <PlanReservationReminder items={reservationAlerts} />
               {plan.totals && (
                 <p className="plan__totals">
                   {countLabel(plan.totals.events, 'punkt', 'punkty', 'punktów')} • dojazdy razem{' '}
@@ -522,6 +554,17 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                         maxPills={4}
                         verbose
                       />
+                      {key && (
+                        <ReservationBadge
+                          itemKey={key}
+                          reservation={
+                            item.kind === 'event'
+                              ? item.event.reservation
+                              : asReservationInfo(item.attraction.reservation)
+                          }
+                          showUnknown
+                        />
+                      )}
                       <div className="simple-card__actions">
                         <button
                           type="button"
@@ -699,6 +742,11 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                     maxPills={4}
                     verbose
                   />
+                  <ReservationBadge
+                    itemKey={`event:${event.id}`}
+                    reservation={event.reservation}
+                    showUnknown
+                  />
                   <div className="simple-card__actions">
                     {planned ? (
                       <button
@@ -765,6 +813,11 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                     sourceName={place.source_name || 'OpenStreetMap'}
                     maxPills={4}
                     verbose
+                  />
+                  <ReservationBadge
+                    itemKey={`attraction:${place.id}`}
+                    reservation={asReservationInfo(place.reservation)}
+                    showUnknown
                   />
                   <div className="simple-card__actions">
                     {planned ? (

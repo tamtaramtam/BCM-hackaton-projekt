@@ -27,6 +27,7 @@ from app.services.accessibility import analyze_notes, analyze_osm_tags, has_mobi
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
 from app.services.profile_mapping import ProfileEffects, discount_note, route_mode_bonus, score_and_reasons
+from app.services.reservation import analyze_attraction_reservation, analyze_event_reservation
 from app.services.weather import DayForecast
 from app.transit.router import RouteOptions, hhmm, plan_route, walk_meters
 from app.transit.store import TransitDay
@@ -507,16 +508,24 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
         }
         if p.candidate.attraction:
             a = p.candidate.attraction
+            reservation = analyze_attraction_reservation(a)
             entry["attraction"] = {**a.model_dump(mode="json"),
                                    "accessibility": p.candidate.accessibility,
+                                   "reservation": reservation,
                                    "open_today": format_ranges(hours_on(a.opening_hours_raw, req.day) or [])}
             warnings.append(f"„{a.name}”: czas wizyty szacowany ({a.visit_minutes} min); godziny otwarcia "
                             f"z OpenStreetMap — sprawdź na stronie miejsca")
             if a.is_free is None:
                 warnings.append(f"„{a.name}”: OpenStreetMap nie podaje, czy wstęp jest płatny")
+            if reservation["status"] in ("required", "recommended"):
+                warnings.append(f"„{a.name}”: {reservation['message']}")
         else:
+            reservation = analyze_event_reservation(p.candidate.event)
             entry["event"] = {**p.candidate.event.model_dump(mode="json"),
-                              "accessibility": p.candidate.accessibility}
+                              "accessibility": p.candidate.accessibility,
+                              "reservation": reservation}
+            if reservation["status"] in ("required", "tickets", "recommended"):
+                warnings.append(f"„{p.candidate.event.title}”: {reservation['message']}")
         items.append(entry)
         if p.candidate.attraction:
             pass  # ostrzeżenia dla miejsc dodane wyżej

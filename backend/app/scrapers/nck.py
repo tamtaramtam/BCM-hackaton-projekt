@@ -17,6 +17,7 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from app.models.event import (
+    EventContact,
     EventLocation,
     EventPrice,
     EventSpecification,
@@ -215,13 +216,28 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         tags.append("Wydarzenie zewnętrzne")
     tags = list(dict.fromkeys(tags))  # bez duplikatów, kolejność zachowana
 
-    price_kwargs = parse_price_text(fields.get("Wstęp"))
+    price_raw = fields.get("Wstęp")
+    price_kwargs = parse_price_text(price_raw)
     if "amount_min" not in price_kwargs and "is_free" not in price_kwargs:
         lowered = [t.lower() for t in tags]
         if "wydarzenia bezpłatne" in lowered:
             price_kwargs["is_free"] = True
         elif "wydarzenia płatne" in lowered:
             price_kwargs["is_free"] = False
+
+    contact_email = None
+    ticket_url = None
+    registration_url = None
+    if price_raw:
+        if email_match := re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", price_raw):
+            contact_email = email_match.group(0)
+        if url_match := re.search(r"\b(?:https?://|www\.)[^\s,;)]+", price_raw, re.I):
+            found_url = url_match.group(0).rstrip(".,;:")
+            found_url = found_url if found_url.lower().startswith(("http://", "https://")) else f"https://{found_url}"
+            if "zapis" in price_raw.lower():
+                registration_url = found_url
+            else:
+                ticket_url = found_url
 
     start_time, end_time, occurrences = _schedule(fields.get("Termin"), start_date, end_date)
 
@@ -247,10 +263,13 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         price=EventPrice(**price_kwargs),
         specification=EventSpecification(event_type=event_type, tags=tags),
         organizer=fields.get("Organizator projektu") or SOURCE_NAME,
+        contact=EventContact(email=contact_email),
         source_name=SOURCE_NAME,
         source_url=card["url"],
         external_id=match.group(1) if match else card["url"],
         category=next((t for t in tags if not t.lower().startswith("wydarzenia ")), None),
+        ticket_url=ticket_url,
+        registration_url=registration_url,
         image_url=_detail_image(soup, card["url"], card.get("image_url")),
         accessibility_notes=" ".join(accessibility_parts) or None,
         raw={

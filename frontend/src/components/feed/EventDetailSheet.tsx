@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { Event } from '../../types/event'
 import { AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
+import { ReservationPanel } from '../reservation/ReservationBox'
 import { formatPlaceFull, formatPrice, formatWhenDetailed } from './eventFormat'
 
 const FOCUSABLE =
@@ -146,6 +147,13 @@ export function EventDetailSheet({
         {event.description && (
           <p className="event-sheet__desc">{event.description}</p>
         )}
+
+        <ReservationPanel
+          itemKey={`event:${event.id}`}
+          reservation={event.reservation}
+          sourceUrl={event.source_url}
+          phone={event.contact.phone}
+        />
 
         <BarrierDetails
           accessibility={event.accessibility}

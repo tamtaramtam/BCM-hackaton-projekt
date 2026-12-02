@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 import { buildGoogleMapsDirectionsUrl } from '../../lib/googleMapsDirections'
 import { countLabel, dateLong, formatZl } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
+import { asReservationInfo } from '../../types/reservation'
 import { Orb } from '../agent/Orb'
+import {
+  PlanReservationReminder,
+  type PlanReservationAlertItem,
+} from '../reservation/ReservationBox'
 import { ModifierChips } from './ModifierChips'
 import { PlanRouteMap } from './PlanRouteMap'
 import { PlanTimeline } from './PlanTimeline'
@@ -43,6 +48,29 @@ export function PlanPanel({
       }),
     [freeTime.start, plan.stops, plan.items],
   )
+
+  const reservationAlerts = useMemo<PlanReservationAlertItem[]>(() => {
+    const rows: PlanReservationAlertItem[] = []
+    for (const item of plan.items) {
+      if (item.kind === 'event' && item.event.reservation) {
+        rows.push({
+          key: `event:${item.event.id}`,
+          title: item.event.title,
+          reservation: item.event.reservation,
+        })
+      } else if (item.kind === 'attraction') {
+        const res = asReservationInfo(item.attraction.reservation)
+        if (res) {
+          rows.push({
+            key: `attraction:${item.attraction.id}`,
+            title: item.attraction.name,
+            reservation: res,
+          })
+        }
+      }
+    }
+    return rows
+  }, [plan.items])
 
   return (
     <section
@@ -133,6 +161,7 @@ export function PlanPanel({
               {busy && <span className="plan__busy">przeliczam…</span>}
             </p>
           )}
+          <PlanReservationReminder items={reservationAlerts} />
           <ModifierChips />
           <PlanTimeline />
           {plan.warnings.length > 0 && (
