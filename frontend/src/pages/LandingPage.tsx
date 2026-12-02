@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../styles/landing.css'
 import { LanguageToggle } from '../components/accessibility/LanguageToggle'
@@ -12,11 +12,25 @@ import { useAccessibilityDisplay } from '../context/accessibilityDisplay'
  * pod nazwami poniżej. Puste pole zostaje kolorowym miejscem na zdjęcie.
  */
 const LANDING_PHOTOS = [
-  { src: '/landing/motlawa.jpg', label: 'Motława', slot: 'dlugi' },
+  {
+    src: '/landing/dlugi-targ.jpg',
+    label: 'Długi Targ',
+    slot: 'dlugi',
+    credit: (
+      <>
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Gda%C5%84sk_D%C5%82ugi_Targ_20180102_2054_ubt.jpg"
+          target="_blank"
+          rel="noreferrer"
+        >
+        </a>
+      </>
+    ),
+  },
+  { src: '/landing/motlawa.jpg', label: 'Motława', slot: 'motlawa' },
   { src: '/landing/zuraw.jpg', label: 'Długie Pobrzeże', slot: 'zuraw' },
-  { src: '/landing/oliwa.jpg', label: 'Oliwa', slot: 'motlawa' },
+  { src: '/landing/oliwa.jpg', label: 'Oliwa', slot: 'oliwa' },
   { src: '/landing/plaza.jpg', labelKey: 'photoBeach' as const, slot: 'plaza' },
-  { src: '/landing/dlugi-targ.jpg', label: 'Długi Targ', slot: 'oliwa' },
   { src: '/landing/neptun.jpg', label: 'Neptun', slot: 'neptun' },
 ] as const
 
@@ -24,17 +38,22 @@ function LandingPhoto({
   src,
   label,
   slot,
+  credit,
 }: {
   src: string
   label: string
   slot: string
+  credit?: ReactNode
 }) {
   const [missing, setMissing] = useState(false)
 
   return (
     <figure className={`landing-photo landing-photo--${slot}${missing ? ' is-empty' : ''}`}>
       {!missing && <img src={src} alt="" onError={() => setMissing(true)} />}
-      <figcaption>{label}</figcaption>
+      <figcaption>
+        {label}
+        {credit && <small className="landing-photo__credit">{credit}</small>}
+      </figcaption>
     </figure>
   )
 }
@@ -115,7 +134,7 @@ export function LandingPage() {
         </div>
       </main>
 
-      <div className="landing__stage" aria-hidden="true">
+      <div className="landing__stage">
         <div className="landing__mosaic">
           {LANDING_PHOTOS.map((photo) => (
             <LandingPhoto
@@ -123,6 +142,7 @@ export function LandingPage() {
               src={photo.src}
               slot={photo.slot}
               label={'labelKey' in photo ? t(photo.labelKey) : photo.label}
+              credit={'credit' in photo ? photo.credit : undefined}
             />
           ))}
         </div>
