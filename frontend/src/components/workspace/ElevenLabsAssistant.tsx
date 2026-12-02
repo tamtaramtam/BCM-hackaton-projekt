@@ -132,14 +132,23 @@ function ElevenLabsSession() {
 
   useConversationClientTool('set_my_location', async (params: Record<string, unknown>) => {
     const query = String(params.query || '').trim()
+    const lat = Number(params.lat)
+    const lon = Number(params.lon)
+    const here = freeTimeRef.current
+    const radiusKm = here.radiusKm
+    if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+      const name = query || 'wybrane miejsce'
+      setFreeTimeRef.current({
+        start: { lat, lon, name, source: 'search' },
+      })
+      return `Punkt ustawiony: ${name}. Promień ${radiusKm} km bez zmian. Kolejne search_ideas szuka wokół tego miejsca.`
+    }
     if (query.length < 2) return 'Podaj ulicę lub miejsce, np. ulica Długa albo Wrzeszcz.'
     try {
       const data = await fetchPlaces(query)
       const places = data.results.filter((hit) => hit.kind === 'place' && hit.lat != null && hit.lon != null)
       const pick = places[0] ?? data.results.find((hit) => hit.lat != null && hit.lon != null)
       if (!pick) return `Nie znalazłem „${query}” w Gdańsku (OpenStreetMap).`
-      const here = freeTimeRef.current
-      const radiusKm = here.radiusKm
       setFreeTimeRef.current({
         start: {
           lat: pick.lat,

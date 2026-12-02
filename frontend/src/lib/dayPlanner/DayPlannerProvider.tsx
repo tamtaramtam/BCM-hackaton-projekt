@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { fetchPlan, fetchWeather, replacePlanEvent } from '../../api'
 import type { DayPlanResponse, ModifierId, PlanAlternative, PlanItem, PlanStop } from '../../types/dayPlan'
 import type { AccessibilityNeed } from '../../types/user'
+import { PROFILE_UPDATED_EVENT } from '../accountProfile'
 import { loadGuestProfile, saveGuestProfile } from '../profileCookie'
 import { parseHm, rebuildPlanTimeline } from '../rebuildPlanTimeline'
 import { dateLong, describeError } from '../text'
@@ -321,6 +322,12 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
   const reloadProfile = useCallback(() => {
     setProfile(loadGuestProfile().preferences)
   }, [])
+
+  useEffect(() => {
+    const onProfileUpdated = () => reloadProfile()
+    window.addEventListener(PROFILE_UPDATED_EVENT, onProfileUpdated)
+    return () => window.removeEventListener(PROFILE_UPDATED_EVENT, onProfileUpdated)
+  }, [reloadProfile])
 
   const saveAccessibility = useCallback((needs: AccessibilityNeed[], noTransfers: boolean) => {
     const stored = loadGuestProfile()

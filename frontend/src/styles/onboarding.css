@@ -33,6 +33,29 @@
   width: min(520px, 100%);
 }
 
+.account-settings__panel {
+  width: min(760px, 100%);
+}
+
+.account-settings__section {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.account-settings__section h3 {
+  margin-top: 0.35rem;
+  font-size: var(--fs-lg);
+}
+
+.account-settings__hint {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.account-settings .choice-grid {
+  margin-top: 0.35rem;
+}
+
 .onboarding__panel h2 {
   margin-bottom: 0.6rem;
   font-size: var(--fs-2xl);

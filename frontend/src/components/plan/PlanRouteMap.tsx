@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { addLightTiles } from '../../lib/mapTiles'
@@ -9,14 +9,50 @@ type PlanRouteMapProps = {
   start?: { lat: number; lon: number; name?: string } | null
 }
 
-type MarkerPoint = { lat: number; lon: number; label: string; kind: string }
+type MarkerPoint = {
+  id: string
+  lat: number
+  lon: number
+  label: string
+  kind: 'start' | 'event' | 'attraction'
+  index: number | null
+  time: string | null
+  image: string | null
+  blurb: string | null
+}
+
+function plainText(value: string | null | undefined, max = 140): string | null {
+  if (!value) return null
+  const text = value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!text) return null
+  return text.length > max ? `${text.slice(0, max - 1).trim()}…` : text
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
 
 function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) {
   const polylines: Array<{ points: L.LatLngExpression[]; kind: 'walk' | 'ride' }> = []
   const markers: MarkerPoint[] = []
+  let index = 0
 
   if (start) {
-    markers.push({ lat: start.lat, lon: start.lon, label: start.name || 'Start', kind: 'start' })
+    markers.push({
+      id: 'start',
+      lat: start.lat,
+      lon: start.lon,
+      label: start.name || 'Start',
+      kind: 'start',
+      index: null,
+      time: null,
+      image: null,
+      blurb: 'Tu zaczyna się dzień.',
+    })
   }
 
   for (const item of items) {
@@ -43,15 +79,33 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
       const lat = item.event.location.latitude
       const lon = item.event.location.longitude
       if (lat != null && lon != null) {
-        markers.push({ lat, lon, label: item.event.title, kind: 'event' })
+        index += 1
+        markers.push({
+          id: `event:${item.event.id}`,
+          lat,
+          lon,
+          label: item.event.title,
+          kind: 'event',
+          index,
+          time: item.start,
+          image: item.event.image_url ?? null,
+          blurb: plainText(item.event.description) ?? item.event.location.name ?? item.event.location.address ?? null,
+        })
       }
     }
     if (item.kind === 'attraction') {
+      index += 1
+      const place = [item.attraction.kind_label, item.attraction.address].filter(Boolean).join(', ')
       markers.push({
+        id: `attraction:${item.attraction.id}`,
         lat: item.attraction.latitude,
         lon: item.attraction.longitude,
         label: item.attraction.name,
         kind: 'attraction',
+        index,
+        time: item.start,
+        image: null,
+        blurb: place || null,
       })
     }
   }
@@ -59,16 +113,31 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
   return { polylines, markers }
 }
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+function stopIcon(marker: MarkerPoint) {
+  const numbered = marker.index != null
+  return L.divIcon({
+    className: numbered ? 'route-pin' : 'route-pin route-pin--start',
+    html:
+      `<span class="route-pin__dot">${numbered ? marker.index : ''}</span>` +
+      `<span class="route-pin__label">${escapeHtml(marker.label)}</span>`,
+    iconSize: [210, 32],
+    iconAnchor: [16, 16],
+  })
 }
 
 export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const layerRef = useRef<L.LayerGroup | null>(null)
+  const pinMarkers = useRef<Map<string, L.Marker>>(new Map())
+  const [selection, setSelection] = useState<string | null | undefined>(undefined)
+  const [imageFailed, setImageFailed] = useState(false)
 
   const geometry = useMemo(() => collectGeometry(items, start), [items, start])
+  const selected =
+    selection === undefined
+      ? (geometry.markers.find((marker) => marker.index != null) ?? null)
+      : (geometry.markers.find((marker) => marker.id === selection) ?? null)
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -77,8 +146,9 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
       center: [54.352, 18.6466],
       zoom: 12,
       scrollWheelZoom: false,
-      zoomControl: true,
+      zoomControl: false,
     })
+    L.control.zoom({ position: 'topright' }).addTo(map)
 
     addLightTiles(map)
 
@@ -104,33 +174,34 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
     if (!map || !layer) return
 
     layer.clearLayers()
+    pinMarkers.current.clear()
     const bounds: L.LatLngExpression[] = []
 
     for (const line of geometry.polylines) {
       const color = line.kind === 'ride' ? '#c8102e' : '#122338'
       const poly = L.polyline(line.points, {
         color,
-        weight: line.kind === 'ride' ? 5 : 3,
-        dashArray: line.kind === 'walk' ? '2 7' : undefined,
-        lineCap: 'round',
-        opacity: 0.95,
+        weight: line.kind === 'ride' ? 4 : 3,
+        dashArray: line.kind === 'walk' ? '6 8' : undefined,
+        opacity: 0.9,
       })
       poly.addTo(layer)
       for (const point of line.points) bounds.push(point)
     }
 
-    let stopNumber = 0
     for (const marker of geometry.markers) {
-      const isStart = marker.kind === 'start'
-      if (!isStart) stopNumber += 1
-      const label = isStart ? 'Start' : marker.label
-      const icon = L.divIcon({
-        className: `route-pin route-pin--${marker.kind}`,
-        html: `<span class="route-pin__dot">${isStart ? '' : stopNumber}</span><span class="route-pin__label">${escapeHtml(label)}</span>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
+      const pin = L.marker([marker.lat, marker.lon], {
+        icon: stopIcon(marker),
+        keyboard: true,
+        title: marker.label,
+        zIndexOffset: marker.index == null ? 0 : 100,
       })
-      L.marker([marker.lat, marker.lon], { icon, title: label, keyboard: false }).addTo(layer)
+      pin.on('click', () => {
+        setImageFailed(false)
+        setSelection(marker.id)
+      })
+      pin.addTo(layer)
+      pinMarkers.current.set(marker.id, pin)
       bounds.push([marker.lat, marker.lon])
     }
 
@@ -140,18 +211,52 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
     map.invalidateSize()
   }, [geometry])
 
+  useEffect(() => {
+    for (const [id, pin] of pinMarkers.current) {
+      const active = id === selected?.id
+      pin.setZIndexOffset(active ? 100000 : 100)
+      pin.getElement()?.classList.toggle('is-selected', active)
+    }
+  }, [geometry, selected])
+
   const empty = geometry.markers.length === 0 && geometry.polylines.length === 0
+  const showImage = Boolean(selected?.image) && !imageFailed
 
   return (
     <div className="plan-route-map">
       {empty && <p className="plan-route-map__empty">Dodaj punkty, żeby zobaczyć trasę.</p>}
-      {!empty && (
-        <ul className="plan-route-map__legend" aria-label="Legenda mapy">
-          <li><span className="legend-dot legend-dot--event" aria-hidden="true" />Wydarzenie</li>
-          <li><span className="legend-dot legend-dot--attraction" aria-hidden="true" />Miejsce</li>
-          <li><span className="legend-line legend-line--ride" aria-hidden="true" />Tramwaj / autobus</li>
-          <li><span className="legend-line legend-line--walk" aria-hidden="true" />Pieszo</li>
-        </ul>
+      <div className="plan-route-map__legend" aria-hidden="true">
+        <span><i className="route-pin__swatch" /> Punkt na trasie</span>
+        <span><i className="route-pin__swatch route-pin__swatch--selected" /> Wybrany punkt</span>
+        <span><i className="route-pin__swatch route-pin__swatch--walk" /> Pieszo</span>
+        <span><i className="route-pin__swatch route-pin__swatch--ride" /> Komunikacja</span>
+      </div>
+      {selected && (
+        <article className="route-card">
+          {showImage && (
+            <img
+              src={selected.image ?? undefined}
+              alt=""
+              onError={() => setImageFailed(true)}
+            />
+          )}
+          <div className="route-card__body">
+            <p className="route-card__kicker">
+              {selected.index == null ? 'Start' : `Punkt ${selected.index}`}
+              {selected.time ? ` · ${selected.time}` : ''}
+            </p>
+            <h3>{selected.label}</h3>
+            {selected.blurb && <p>{selected.blurb}</p>}
+          </div>
+          <button
+            type="button"
+            className="route-card__close"
+            onClick={() => setSelection(null)}
+            aria-label="Zamknij opis punktu"
+          >
+            ×
+          </button>
+        </article>
       )}
       <div className="plan-route-map__canvas" ref={containerRef} />
     </div>
