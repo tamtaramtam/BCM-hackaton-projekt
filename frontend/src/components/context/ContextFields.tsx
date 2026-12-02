@@ -5,23 +5,15 @@ import { dateLong, dayLabel } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { StartPointPicker } from './StartPointPicker'
 
-const BUDGETS: Array<{ value: string; label: string }> = [
-  { value: 'none', label: 'bez limitu' },
-  { value: '0', label: 'tylko za darmo' },
-  { value: '20', label: 'do 20 zł' },
-  { value: '50', label: 'do 50 zł' },
-  { value: '100', label: 'do 100 zł' },
-]
-
 type ContextFieldsProps = {
   /** inline = jedno zdanie w pasku (komputer); stacked = formularz w arkuszu (telefon) */
   layout: 'inline' | 'stacked'
 }
 
-/** Pola „Twojego wolnego czasu”: dzień, godziny, start, budżet. */
+/** Pola „Twojego wolnego czasu”: dzień, godziny i start. Budżet jest w filtrach propozycji. */
 export function ContextFields({ layout }: ContextFieldsProps) {
   const { freeTime, setFreeTime } = useDayPlanner()
-  const ids = { day: useId(), from: useId(), to: useId(), budget: useId(), other: useId() }
+  const ids = { day: useId(), from: useId(), to: useId(), other: useId() }
   const today = toLocalIsoDate()
   const quickDays = Array.from({ length: 7 }, (_, index) => shiftIsoDate(today, index))
   const isQuickDay = quickDays.includes(freeTime.date)
@@ -59,11 +51,6 @@ export function ContextFields({ layout }: ContextFieldsProps) {
     setTimeError(null)
     setFreeTime({ [field]: value })
   }
-
-  const budgetValue = freeTime.budget == null ? 'none' : String(freeTime.budget)
-  const budgetOptions = BUDGETS.some((option) => option.value === budgetValue)
-    ? BUDGETS
-    : [...BUDGETS, { value: budgetValue, label: `do ${budgetValue} zł` }]
 
   return (
     <div className={`ctx-fields ctx-fields--${layout}`}>
@@ -146,23 +133,6 @@ export function ContextFields({ layout }: ContextFieldsProps) {
             />
           </div>
         )}
-      </div>
-
-      <div className="ctx-field ctx-field--budget">
-        <label htmlFor={ids.budget}>{layout === 'inline' ? 'budżet' : 'Budżet na cały plan'}</label>
-        <select
-          id={ids.budget}
-          value={budgetValue}
-          onChange={(event) =>
-            setFreeTime({ budget: event.target.value === 'none' ? null : Number(event.target.value) })
-          }
-        >
-          {budgetOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       {timeError && (

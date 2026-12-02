@@ -1,38 +1,39 @@
 /* Układ strony głównej: komputer (pytanie u góry, propozycje + plan) i telefon (lista + dok) */
 
 .home--desktop {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(350px, 30vw, 420px);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   gap: 1.1rem;
   width: min(1680px, 100%);
   margin: 0 auto;
   padding: 1rem var(--gutter) 2.5rem;
-  transition: grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.home--desktop.is-plan-collapsed {
-  grid-template-columns: minmax(0, 1fr) 3rem;
 }
 
 .home__plan {
-  position: sticky;
-  top: calc(var(--ctx-h, 4rem) + 0.75rem);
-  max-height: calc(100dvh - var(--ctx-h, 4rem) - 1.5rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  position: relative;
+  flex: 0 0 auto;
+  max-height: 40rem;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-top: 4px solid var(--brick);
   border-radius: var(--r-panel);
   background: var(--paper);
+  transition: max-height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home__plan-slide {
+  overflow: hidden;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home__plan.is-collapsed {
-  height: calc(100dvh - var(--ctx-h, 4rem) - 1.5rem);
+  max-height: 3.25rem;
+}
+
+.home__plan.is-collapsed .home__plan-slide {
   overflow: hidden;
-  border: 0;
-  border-radius: var(--r-panel);
-  background: transparent;
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 
 .home--mobile {
@@ -43,13 +44,10 @@
   padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 1100px) and (max-width: 1280px) {
-  .home--desktop {
-    grid-template-columns: minmax(0, 1fr) 350px;
-  }
-
-  .home--desktop.is-plan-collapsed {
-    grid-template-columns: minmax(0, 1fr) 3rem;
+@media (prefers-reduced-motion: reduce) {
+  .home__plan,
+  .home__plan-slide {
+    transition: none;
   }
 }
 

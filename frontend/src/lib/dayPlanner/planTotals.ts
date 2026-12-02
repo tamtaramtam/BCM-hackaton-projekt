@@ -65,12 +65,15 @@ export function localWarnings(
     }
   }
 
-  if (forecast?.available && forecast.bad_weather_periods.length > 0) {
+  const weatherPeriods =
+    forecast?.bad_weather_periods ??
+    [...(forecast?.rain_periods ?? []), ...(forecast?.snow_periods ?? [])]
+  if (forecast?.available && weatherPeriods.length > 0) {
     for (const item of stops) {
       if ((item.kind !== 'event' && item.kind !== 'attraction') || item.indoor !== false) continue
       const start = parseHm(item.start) ?? 0
       const end = parseHm(item.end) ?? start
-      const overlap = forecast.bad_weather_periods.find((period) => {
+      const overlap = weatherPeriods.find((period) => {
         const from = parseHm(period.from) ?? 0
         const to = parseHm(period.to) ?? 24 * 60
         return from < end && to > start

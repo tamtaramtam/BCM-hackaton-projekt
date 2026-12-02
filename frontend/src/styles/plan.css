@@ -7,10 +7,33 @@
 
 .plan__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 1rem 1rem 0.4rem;
+  padding: 0.85rem 1rem 0.45rem;
+}
+
+.plan--band .plan__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.plan__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.plan--sheet .plan__head {
+  flex-wrap: wrap;
+}
+
+.plan--sheet .plan__toolbar {
+  flex: 1 0 100%;
+  order: 3;
 }
 
 .plan__head h2 {
@@ -52,7 +75,7 @@
   border-color: var(--brick);
   background: var(--brick-soft);
   color: var(--brick-deep);
-  transform: translateX(2px);
+  transform: translateY(-2px);
 }
 
 .plan__collapse svg {
@@ -166,18 +189,6 @@
   opacity: 0.55;
 }
 
-.plan-mods {
-  padding: 0.1rem 1rem 0.8rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.plan-mods__label {
-  margin-bottom: 0.35rem;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .plan__empty {
   display: grid;
   justify-items: start;
@@ -227,6 +238,143 @@
   margin: 0.3rem 0 0;
   font-size: var(--fs-sm);
   color: var(--ink);
+}
+
+/* pasek planu na komputerze: oś w poziomie, reszta bez pionowego scrolla */
+.plan--band .plan__main {
+  min-width: 0;
+}
+
+.plan--band .dayplan__timeline {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0.35rem 0.75rem 0.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+.plan--band .dayplan__item {
+  display: grid;
+  grid-template-columns: unset;
+  grid-template-rows: 1.7rem minmax(auto, 1fr);
+  flex: 0 0 16.5rem;
+  min-width: 14.5rem;
+}
+
+.plan--band .dayplan__item--travel,
+.plan--band .dayplan__item--break {
+  flex-basis: 9.5rem;
+  min-width: 8.5rem;
+}
+
+.plan--band .dayplan__rail {
+  height: 1.7rem;
+}
+
+.plan--band .dayplan__rail::before {
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 6px;
+  transform: translateY(-50%);
+}
+
+.plan--band .dayplan__item:first-child .dayplan__rail::before {
+  top: 50%;
+  left: 50%;
+  border-radius: 3px 0 0 3px;
+}
+
+.plan--band .dayplan__item:last-child .dayplan__rail::before {
+  top: 50%;
+  right: 50%;
+  bottom: auto;
+  border-radius: 0 3px 3px 0;
+}
+
+.plan--band .dayplan__item:only-child .dayplan__rail::before {
+  display: none;
+}
+
+.plan--band .dayplan__item--travel:first-child .dayplan__rail::before {
+  top: 50%;
+  left: 0.4rem;
+}
+
+.plan--band .dayplan__item--break .dayplan__rail::before {
+  width: auto;
+  height: 4px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--line-strong) 0 6px,
+    transparent 6px 11px
+  );
+}
+
+.plan--band .dayplan__stop-dot {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.plan--band .dayplan__travel,
+.plan--band .dayplan__break {
+  align-content: flex-start;
+  padding: 0.35rem 0.45rem 0;
+}
+
+.plan--band .plan__empty {
+  margin: 0.2rem 1rem 1rem;
+}
+
+.plan-band__handle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--brick);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home__plan.is-collapsed .plan-band__handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.plan-band__handle:hover {
+  background: rgba(200, 16, 46, 0.06);
+  color: var(--brick-deep);
+}
+
+.plan-band__handle:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: -3px;
+}
+
+.plan-band__arrow {
+  width: 1.35rem;
+  height: 1.35rem;
+  transition: transform 160ms ease;
+}
+
+.plan-band__handle:hover .plan-band__arrow {
+  transform: translateY(3px);
 }
 
 .plan__map {

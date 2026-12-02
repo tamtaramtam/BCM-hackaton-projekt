@@ -204,7 +204,12 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
         })
         if (seq !== seqRef.current) return null
         const forecast = weatherRef.current.forecast?.date === ft.date ? weatherRef.current.forecast : null
-        const warnings = [...result.warnings, ...localWarnings(result.items, ft, forecast)]
+        let warnings = result.warnings
+        try {
+          warnings = [...result.warnings, ...localWarnings(result.items, ft, forecast)]
+        } catch {
+          warnings = result.warnings
+        }
         setPlan((prev) => {
           const alternatives: PlanState['alternatives'] = {}
           for (const stop of stops) {

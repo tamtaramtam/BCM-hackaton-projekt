@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { stopKeyFromItem } from '../../lib/dayPlanner/planResponse'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import type { PlanItem } from '../../types/dayPlan'
@@ -13,11 +13,25 @@ function travelTitle(item: Extract<PlanItem, { kind: 'travel' }>): string {
 export function PlanTimeline() {
   const { plan, actions } = useDayPlanner()
   const [dragKey, setDragKey] = useState<string | null>(null)
+  const listRef = useRef<HTMLOListElement>(null)
   const busy = plan.status === 'loading'
   const { stops, items } = plan
 
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 1) return
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      el.scrollLeft += event.deltaY
+      event.preventDefault()
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
   return (
-    <ol className="dayplan__timeline">
+    <ol className="dayplan__timeline" ref={listRef}>
       {items.map((item, index) => {
         const key = stopKeyFromItem(item)
         const stop = key ? stops.find((row) => row.key === key) : undefined

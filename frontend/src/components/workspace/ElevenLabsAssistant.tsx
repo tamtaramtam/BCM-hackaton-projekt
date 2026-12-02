@@ -69,6 +69,18 @@ function idList(raw: unknown): string[] {
     .filter(Boolean)
 }
 
+/** Równoległe search_ideas (koncert + park) nie mogą się nawzajem wymazywać. */
+function mergeCatalog<T>(previous: T[], incoming: T[], key: (item: T) => string, limit: number): T[] {
+  const map = new Map<string, T>()
+  for (const item of previous) map.set(key(item), item)
+  for (const item of incoming) {
+    map.delete(key(item))
+    map.set(key(item), item)
+  }
+  const merged = [...map.values()]
+  return merged.length > limit ? merged.slice(-limit) : merged
+}
+
 function categoryList(raw: unknown): string[] {
   return String(raw || '')
     .split(/[,;|/]/)
@@ -178,10 +190,11 @@ function ElevenLabsSession() {
         radius_km: radiusRaw != null && radiusRaw !== '' ? Number(radiusRaw) : undefined,
         origin,
       })
+      const prev = catalogRef.current
       catalogRef.current = {
-        candidates: result.candidates,
-        events: result.events,
-        attractions: result.attractions,
+        candidates: mergeCatalog(prev.candidates, result.candidates, (item) => item.id, 400),
+        events: mergeCatalog(prev.events, result.events, (item) => item.id, 400),
+        attractions: mergeCatalog(prev.attractions, result.attractions, (item) => item.id, 400),
       }
       const lines = result.candidates.map((item, index) => {
         const bits = [

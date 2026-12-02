@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { buildGoogleMapsDirectionsUrl } from '../../lib/googleMapsDirections'
 import { countLabel, dateLong, formatZl } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
@@ -8,7 +8,7 @@ import {
   PlanReservationReminder,
   type PlanReservationAlertItem,
 } from '../reservation/ReservationBox'
-import { ModifierChips } from './ModifierChips'
+import { Sheet } from '../ui/Sheet'
 import { PlanRouteMap } from './PlanRouteMap'
 import { PlanTimeline } from './PlanTimeline'
 
@@ -35,6 +35,7 @@ export function PlanPanel({
   onCollapse?: () => void
 }) {
   const { plan, freeTime, actions } = useDayPlanner()
+  const [routeOpen, setRouteOpen] = useState(false)
   const busy = plan.status === 'loading'
   const hasStops = plan.stops.length > 0
 
@@ -74,17 +75,46 @@ export function PlanPanel({
 
   return (
     <section
-      className={`plan ${inSheet ? 'plan--sheet' : ''} ${busy ? 'is-busy' : ''}`}
+      className={`plan ${inSheet ? 'plan--sheet' : 'plan--band'} ${busy ? 'is-busy' : ''}`}
       aria-labelledby={inSheet ? undefined : 'plan-title'}
       aria-label={inSheet ? 'Twój plan' : undefined}
       aria-busy={busy}
     >
       <header className="plan__head">
-        <div>
+        <div className="plan__identity">
           {!inSheet && <h2 id="plan-title">Twój plan</h2>}
           <p className="plan__when">
             {dateLong(freeTime.date)}, {freeTime.timeFrom}–{freeTime.timeTo}, start: {freeTime.start.name}
           </p>
+        </div>
+        <div className="plan__toolbar">
+          {hasStops && (
+            <>
+              <button
+                type="button"
+                className="btn btn--ghost btn--compact"
+                onClick={() => setRouteOpen(true)}
+              >
+                Zobacz podgląd trasy
+              </button>
+              {googleMapsUrl && (
+                <a className="btn btn--ghost btn--compact" href={googleMapsUrl} target="_blank" rel="noreferrer">
+                  Trasa w Google Maps
+                </a>
+              )}
+              <button
+                type="button"
+                className="btn btn--ghost btn--compact"
+                disabled={busy}
+                onClick={() => void actions.autoPlan()}
+              >
+                Ułóż od nowa
+              </button>
+              <button type="button" className="link-button" disabled={busy} onClick={actions.clear}>
+                Wyczyść plan
+              </button>
+            </>
+          )}
         </div>
         <div className="plan__head-actions">
           {plan.undo && !busy && (
@@ -118,8 +148,7 @@ export function PlanPanel({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path d="M5 6l6 6-6 6" />
-                <path d="M11 6l6 6-6 6" />
+                <path d="M6 14l6-6 6 6" />
               </svg>
             </button>
           )}
@@ -137,78 +166,67 @@ export function PlanPanel({
         </p>
       )}
 
-      {!hasStops ? (
-        <div className="plan__empty">
-          <p className="plan__empty-title">Twój plan jest pusty</p>
-          <p>
-            Ułożymy dzień z Twoich godzin i miejsca startu, z dojazdem tramwajem i autobusem. Możesz też
-            dodawać propozycje przyciskiem +.
-          </p>
-          <button
-            type="button"
-            className="btn btn--primary plan__cta"
-            disabled={busy}
-            onClick={() => void actions.autoPlan()}
-          >
-            {busy ? 'Układam plan…' : 'Ułóż plan za mnie'}
-          </button>
+      <div className="plan__band">
+        <div className="plan__main">
+          {!hasStops ? (
+            <div className="plan__empty">
+              <p className="plan__empty-title">Twój plan jest pusty</p>
+              <p>
+                Ułożymy dzień z Twoich godzin i miejsca startu, z dojazdem tramwajem i autobusem. Możesz też
+                dodawać propozycje przyciskiem +.
+              </p>
+              <button
+                type="button"
+                className="btn btn--primary plan__cta"
+                disabled={busy}
+                onClick={() => void actions.autoPlan()}
+              >
+                {busy ? 'Układam plan…' : 'Ułóż plan za mnie'}
+              </button>
+            </div>
+          ) : (
+            <>
+              {plan.totals && (
+                <p className="plan__totals">
+                  {summaryParts(plan.totals).join(', ')}
+                  {busy && <span className="plan__busy">przeliczam…</span>}
+                </p>
+              )}
+              <PlanReservationReminder items={reservationAlerts} />
+              <PlanTimeline />
+              {plan.warnings.length > 0 && (
+                <details className="plan__warnings">
+                  <summary>Warto wiedzieć ({plan.warnings.length})</summary>
+                  <ul>
+                    {plan.warnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {plan.summary && (
+                <details className="plan__text">
+                  <summary>Plan w kilku zdaniach</summary>
+                  <p>{plan.summary}</p>
+                </details>
+              )}
+            </>
+          )}
         </div>
-      ) : (
-        <>
-          {plan.totals && (
-            <p className="plan__totals">
-              {summaryParts(plan.totals).join(', ')}
-              {busy && <span className="plan__busy">przeliczam…</span>}
-            </p>
-          )}
-          <PlanReservationReminder items={reservationAlerts} />
-          <ModifierChips />
-          <PlanTimeline />
-          {plan.warnings.length > 0 && (
-            <details className="plan__warnings">
-              <summary>Warto wiedzieć ({plan.warnings.length})</summary>
-              <ul>
-                {plan.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {plan.summary && (
-            <details className="plan__text">
-              <summary>Plan w kilku zdaniach</summary>
-              <p>{plan.summary}</p>
-            </details>
-          )}
-        </>
-      )}
 
-      {hasStops && (
-        <div className="plan__map">
+      </div>
+
+      <Sheet
+        open={routeOpen}
+        onClose={() => setRouteOpen(false)}
+        title="Podgląd trasy"
+        variant="bottom"
+        className="plan-route-sheet"
+      >
+        <div className="plan__map plan__map--dialog">
           <PlanRouteMap items={plan.items} start={freeTime.start} />
         </div>
-      )}
-
-      {hasStops && (
-        <div className="plan__actions">
-          {googleMapsUrl && (
-            <a className="btn btn--ghost btn--compact" href={googleMapsUrl} target="_blank" rel="noreferrer">
-              Trasa w Google Maps
-            </a>
-          )}
-          <button
-            type="button"
-            className="btn btn--ghost btn--compact"
-            disabled={busy}
-            onClick={() => void actions.autoPlan()}
-          >
-            Ułóż od nowa
-          </button>
-          <button type="button" className="link-button" onClick={actions.clear}>
-            Wyczyść plan
-          </button>
-        </div>
-      )}
+      </Sheet>
     </section>
   )
 }

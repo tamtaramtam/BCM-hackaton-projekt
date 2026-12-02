@@ -131,6 +131,33 @@
   width: 100%;
 }
 
+/* okno podglądu trasy, na środku ekranu */
+.sheet.plan-route-sheet {
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet.plan-route-sheet .sheet__panel {
+  width: min(56rem, calc(100vw - 2rem));
+  height: min(36rem, calc(100dvh - 3rem));
+  max-height: none;
+  border-top: 6px solid var(--brick);
+  border-left: 0;
+  border-radius: 16px;
+}
+
+.sheet.plan-route-sheet .sheet__body {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sheet.plan-route-sheet .plan__map--dialog {
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 /* na końcu pliku: stan otwarty wygrywa z przesunięciem startowym każdego wariantu */
 .sheet.is-open .sheet__panel {
   opacity: 1;

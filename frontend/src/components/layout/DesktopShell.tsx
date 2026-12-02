@@ -5,7 +5,7 @@ import { ContextBar } from '../context/ContextBar'
 import { ProposalsFeed } from '../feed/ProposalsFeed'
 import { PlanPanel } from '../plan/PlanPanel'
 
-/** Komputer: pytanie o wolny czas na górze, propozycje po lewej, wysuwany plan po prawej. */
+/** Komputer: plan jako pasek u góry, propozycje pod nim. Pasek chowa się do góry. */
 export function DesktopShell() {
   const { plan } = useDayPlanner()
   const [assistantOpen, setAssistantOpen] = useState(false)
@@ -16,49 +16,48 @@ export function DesktopShell() {
     <>
       <ContextBar />
       <main className={`home home--desktop ${planCollapsed ? 'is-plan-collapsed' : ''}`}>
-        <div className="home__feed">
-          <ProposalsFeed />
-        </div>
         <aside className={`home__plan ${planCollapsed ? 'is-collapsed' : ''}`}>
-          {planCollapsed ? (
-            <button
-              type="button"
-              className="plan-rail__toggle"
-              onClick={() => setPlanCollapsed(false)}
-              title={
-                stopsCount > 0
-                  ? `Wysuń panel Twój plan (${stopsCount})`
-                  : 'Wysuń panel Twój plan'
-              }
-              aria-label="Wysuń panel Twój plan"
-              aria-expanded={false}
-            >
-              <svg
-                className="plan-rail__arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M13 6l-6 6 6 6" />
-                <path d="M19 6l-6 6 6 6" />
-              </svg>
-              {stopsCount > 0 && (
-                <span className="plan-rail__count" aria-label={`Liczba punktów w planie: ${stopsCount}`}>
-                  {stopsCount}
-                </span>
-              )}
-            </button>
-          ) : (
+          <div className="home__plan-slide" inert={planCollapsed} aria-hidden={planCollapsed}>
             <PlanPanel
               onOpenAssistant={() => setAssistantOpen(true)}
               onCollapse={() => setPlanCollapsed(true)}
             />
-          )}
+          </div>
+          <button
+            type="button"
+            className="plan-band__handle"
+            onClick={() => setPlanCollapsed(false)}
+            title={
+              stopsCount > 0 ? `Pokaż panel Twój plan (${stopsCount})` : 'Pokaż panel Twój plan'
+            }
+            aria-label="Pokaż panel Twój plan"
+            aria-expanded={false}
+            aria-hidden={!planCollapsed}
+            tabIndex={planCollapsed ? 0 : -1}
+          >
+            <span>Twój plan</span>
+            {stopsCount > 0 && (
+              <span className="plan-rail__count" aria-label={`Liczba punktów w planie: ${stopsCount}`}>
+                {stopsCount}
+              </span>
+            )}
+            <svg
+              className="plan-band__arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
         </aside>
+        <div className="home__feed">
+          <ProposalsFeed />
+        </div>
       </main>
       <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </>
