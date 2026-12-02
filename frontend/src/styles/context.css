@@ -635,3 +635,45 @@
 .feed__start .ctx-start-btn {
   min-height: 2.35rem;
 }
+
+/* Długie nazwy startu i opisy pogody: ucinamy w okienku („Dworzec Gdańsk Gł…”), pełny tekst w podpowiedzi. */
+.ctx-start-btn {
+  min-width: 0;
+}
+
+.ctx-start-btn__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed__start .ctx-start-btn {
+  max-width: 13rem;
+}
+
+.ctx-bar__inner {
+  flex-wrap: nowrap;
+}
+
+.ctx-bar__inner > .ctx-fields {
+  flex: 0 0 auto;
+}
+
+.ctx-bar__inner > .weather-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.weather-pill__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* telefon: pigułka pogody może zawijać tekst (jest w osobnym wierszu) */
+.ctx-summary .weather-pill__text {
+  white-space: normal;
+}

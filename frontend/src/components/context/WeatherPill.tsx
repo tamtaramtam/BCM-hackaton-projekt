@@ -10,20 +10,31 @@ function overlapping(periods: WeatherPeriod[] | undefined, from: number, to: num
   })
 }
 
-/** Prognoza dla okna wolnego czasu — tylko z WeatherAPI; gdy brak, mówimy to wprost. */
+/** Prognoza dla okna wolnego czasu (WeatherAPI do 3 dni, dalej Open-Meteo do 16); gdy brak, mówimy to wprost. */
 export function WeatherPill({ weather, freeTime }: { weather: WeatherState; freeTime: FreeTime }) {
   const forecast = weather.forecast?.date === freeTime.date ? weather.forecast : null
 
   if (!forecast) {
     if (weather.status === 'loading' || weather.status === 'idle') {
-      return <p className="weather-pill weather-pill--muted">Sprawdzam prognozę…</p>
+      return (
+        <p className="weather-pill weather-pill--muted">
+          <span className="weather-pill__text">Sprawdzam prognozę…</span>
+        </p>
+      )
     }
-    return <p className="weather-pill weather-pill--muted">Prognoza pogody: brak danych</p>
+    return (
+      <p className="weather-pill weather-pill--muted">
+        <span className="weather-pill__text">Brak informacji o pogodzie</span>
+      </p>
+    )
   }
   if (!forecast.available) {
     return (
-      <p className="weather-pill weather-pill--muted" title={forecast.reason ?? undefined}>
-        Prognoza: brak danych na ten dzień (dostępna do 3 dni naprzód)
+      <p
+        className="weather-pill weather-pill--muted"
+        title={forecast.reason ?? 'Prognoza obejmuje najwyżej 16 dni naprzód'}
+      >
+        <span className="weather-pill__text">Brak informacji o pogodzie</span>
       </p>
     )
   }
@@ -44,10 +55,11 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
 
   const bad = overlapping(forecast.bad_weather_periods, from, to)
   if (bad.length === 0) {
+    const text = `Bez opadów w Twoim czasie${tempLabel ? `, ${tempLabel}` : ''}`
     return (
-      <p className="weather-pill weather-pill--fine">
+      <p className="weather-pill weather-pill--fine" title={text}>
         <span className="weather-pill__icon weather-pill__icon--sun" aria-hidden="true" />
-        Bez opadów w Twoim czasie{tempLabel ? `, ${tempLabel}` : ''}
+        <span className="weather-pill__text">{text}</span>
       </p>
     )
   }
@@ -56,11 +68,11 @@ export function WeatherPill({ weather, freeTime }: { weather: WeatherState; free
   const rain = overlapping(forecast.rain_periods, from, to).length > 0
   const word = snow && rain ? 'Deszcz ze śniegiem' : snow ? 'Śnieg' : 'Deszcz'
   const when = bad.map((period) => `${period.from}–${period.to}`).join(', ')
+  const text = `${word} ${when}${tempLabel ? `, ${tempLabel}` : ''}. Plan wybierze miejsca pod dachem.`
   return (
-    <p className="weather-pill weather-pill--wet">
+    <p className="weather-pill weather-pill--wet" title={text}>
       <span className="weather-pill__icon weather-pill__icon--rain" aria-hidden="true" />
-      {word} {when}
-      {tempLabel ? `, ${tempLabel}` : ''}. Plan wybierze miejsca pod dachem.
+      <span className="weather-pill__text">{text}</span>
     </p>
   )
 }

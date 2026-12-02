@@ -6,6 +6,7 @@ import { MobileShell } from '../components/layout/MobileShell'
 import { SimplifiedHome } from '../components/layout/SimplifiedHome'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { useAccessibilityDisplay } from '../context/accessibilityDisplay'
+import { ContrastToggle } from '../components/accessibility/ContrastToggle'
 import { DayPlannerProvider } from '../lib/dayPlanner/DayPlannerProvider'
 import { useDayPlanner } from '../lib/dayPlanner/useDayPlanner'
 import { loadOnboarding, resetOnboarding } from '../lib/onboarding'
@@ -78,6 +79,7 @@ function Home() {
               A+
             </button>
           </div>
+          <ContrastToggle />
           <button
             type="button"
             className={`btn btn--ghost btn--compact header-a11y-btn header-a11y-simple ${settings.simplified ? 'is-active' : ''}`}

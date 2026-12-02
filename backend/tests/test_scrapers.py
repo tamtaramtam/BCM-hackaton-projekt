@@ -228,9 +228,26 @@ def test_trojmiasto_imp_id_formats():
     assert imp_id("https://www.trojmiasto.pl/euroshorts/") is None
 
 
-def test_trojmiasto_saves_only_facts():
+def test_trojmiasto_listing_description_is_marked_as_cut():
+    events = [map_trojmiasto_event(n) for n in extract_jsonld_events(read("trojmiasto_listing.html"))]
+    ralph = events[0]
+    assert ralph.description and ralph.description.startswith("Mniej fajerwerków")
+    # skrót z listingu (150 znaków) jest ucięty w pół słowa — oznaczamy go wielokropkiem
+    assert any(e.description and e.description.endswith("…") for e in events[1:])
+
+
+def test_trojmiasto_full_description_from_event_page():
+    from app.scrapers.trojmiasto import parse_event_description
+
+    text = parse_event_description(read("trojmiasto_event.html"))
+    assert text.startswith("Zapraszamy na pokaz powarsztatowy")
+    assert "Bilety 10PLN" in text
+    assert "\n\n" in text  # akapity zachowane
+    assert "materiałów prasowych" not in text  # dopisek portalu pominięty
+
+
+def test_trojmiasto_raw_without_description_duplicate():
     event = map_trojmiasto_event(extract_jsonld_events(read("trojmiasto_listing.html"))[0])
-    assert event.description is None
     assert str(event.image_url) == "https://s-trojmiasto.pl/zdj/c/n/3/4453/600x0/4453706__kr.webp"
     assert not {"description", "performer"} & set(event.raw)
     assert event.raw["url"] == str(event.source_url)

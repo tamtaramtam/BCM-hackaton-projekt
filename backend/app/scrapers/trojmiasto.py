@@ -6,13 +6,10 @@ Pułapki:
 - ``startDate`` ma zawsze godzinę 00:00 — prawdziwa godzina jest tylko w ``name`` ("godz. 20:00").
 - Portal obejmuje Gdynię i Sopot — zostawiamy tylko Gdańsk.
 
-Zapisujemy TYLKO FAKTY + link (tytuł, data, godzina, miejsce, cena, organizator), bez opisu
-i zdjęć. Podstawa (sprawdzone 2026-12-01, to nie jest opinia prawna):
-- Regulamin Portalu (https://www.trojmiasto.pl/regulaminy/x-reg8.html) nie zakazuje
-  automatycznego pobierania; dotyczy treści dodawanych przez użytkowników,
-- robots.txt pozwala na /imprezy/, meta robots "index, follow", brak zastrzeżenia TDM,
-- opisy i zdjęcia są utworami portalu (© Copyright) — dlatego ich nie kopiujemy;
-  szczegóły użytkownik zobaczy pod linkiem do źródła.
+Opis: JSON-LD z listingu ma tylko 150 znaków, więc pełny opis (lead + treść) bierzemy ze strony
+wydarzenia (``#article-content``). Decyzja zespołu z 2026-12-02: opisy pobieramy mimo zastrzeżeń
+praw autorskich portalu (wcześniej zapisywaliśmy tylko fakty + link). Pobieranie stron wydarzeń
+można wyłączyć parametrem ``details=0``.
 """
 
 from __future__ import annotations
@@ -46,8 +43,9 @@ LISTING_URL = "https://www.trojmiasto.pl/imprezy/"
 SOURCE_NAME = "Trójmiasto.pl"
 DEFAULT_PAGES = 40  # do końca listy (ok. 19 stron, 380 imprez)
 MAX_PAGES = 60
-# Pola JSON-LD pomijane w `raw` (opisy zostają w źródle).
+# Pola JSON-LD pomijane w `raw` (opis trafia do pola description, nie dublujemy go w raw).
 COPYRIGHTED_KEYS = ("description", "performer")
+DESCRIPTION_MAX = 4000
 
 # Kategoria z listingu (slug z URL /imprezy/<slug>/) -> EventType
 CATEGORY_TO_TYPE: dict[str, EventType] = {
@@ -130,6 +128,34 @@ def extract_jsonld_events(html: str) -> list[dict[str, Any]]:
             if isinstance(node, dict) and node.get("@type") == "Event":
                 events.append(node)
     return events
+
+
+def parse_event_description(html: str) -> str | None:
+    """Pełny opis ze strony wydarzenia: lead + treść, akapity oddzielone pustą linią."""
+    soup = BeautifulSoup(html, "html.parser")
+    article = soup.select_one("#article-content")
+    if article is None:
+        return None
+    for junk in article.select(".imp__textInfo, script, style, .tickets-online-article"):
+        junk.decompose()
+    for br in article.find_all("br"):
+        br.replace_with("\n")
+    parts: list[str] = []
+    for block in article.select("p.lead, .text-contents"):
+        for paragraph in re.split(r"\n\s*\n", block.get_text("")):
+            lines = [line for raw in paragraph.split("\n") if (line := clean_text(raw))]
+            if lines:
+                parts.append("\n".join(lines))
+    text = "\n\n".join(parts).strip()
+    return text[:DESCRIPTION_MAX] or None
+
+
+def _listing_description(node: dict[str, Any]) -> str | None:
+    """Skrót z JSON-LD listingu (ucięty przez portal) — tylko gdy strony wydarzenia nie udało się pobrać."""
+    text = clean_text(node.get("description"))
+    if not text:
+        return None
+    return text if text.endswith((".", "!", "?")) else f"{text.rstrip('. ')}…"
 
 
 def _clean_title(name: str, venue: str | None) -> str:
@@ -230,7 +256,7 @@ def map_trojmiasto_event(node: dict[str, Any], info: dict[str, Any] | None = Non
     )
     return ScrapedEvent(
         title=_clean_title(name, venue)[:300],
-        description=None,  # tylko fakty + link (patrz docstring)
+        description=_listing_description(node),  # pełny opis dociąga fetch_events ze strony wydarzenia
         start_date=start_date,
         end_date=end_date if end_date and start_date and end_date >= start_date else None,
         start_time=times[0] if times else None,
@@ -264,8 +290,8 @@ class TrojmiastoScraper(EventScraper):
     name = "Trójmiasto.pl (JSON-LD)"
     source_name = SOURCE_NAME
     description = (
-        "Imprezy z trojmiasto.pl (tylko Gdańsk). Zapisujemy tylko fakty + link (bez opisów i zdjęć "
-        "— regulamin sprawdzony). Params: pages (domyślnie cała lista), limit, save, admin_token."
+        "Imprezy z trojmiasto.pl (tylko Gdańsk) z pełnym opisem ze strony wydarzenia. "
+        "Params: pages (domyślnie cała lista), details (1/0, domyślnie 1), limit, save, admin_token."
     )
 
     async def fetch_events(
@@ -290,4 +316,19 @@ class TrojmiastoScraper(EventScraper):
                 if event := map_trojmiasto_event(node, info):
                     events.append(event)
         logs.append(f"Trójmiasto: stron {fetched}, wydarzeń JSON-LD {len(seen_urls)}, w Gdańsku {len(events)}")
+
+        if str(params.get("details", "1")).lower() not in {"0", "false", "no"}:
+            limit = params.get("limit")
+            targets = events[: int(limit)] if limit else events
+            filled = 0
+            for event in targets:
+                try:
+                    response = await client.get(str(event.source_url))
+                except Exception as exc:  # noqa: BLE001 - brak opisu nie blokuje wydarzenia
+                    logs.append(f"Trójmiasto: opis {event.source_url}: {exc.__class__.__name__}")
+                    continue
+                if description := parse_event_description(response.text):
+                    event.description = description
+                    filled += 1
+            logs.append(f"Trójmiasto: pełny opis ze strony wydarzenia {filled}/{len(targets)}")
         return events
