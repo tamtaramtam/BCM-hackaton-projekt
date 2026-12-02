@@ -28,6 +28,186 @@
   pointer-events: none;
 }
 
+.plan-route-map__legend {
+  position: absolute;
+  z-index: 2;
+  top: 0.65rem;
+  left: 0.65rem;
+  right: 3.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 4px rgba(18, 35, 56, 0.12);
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.plan-route-map__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.route-pin__swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #122338;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #122338;
+}
+
+.route-pin__swatch--selected {
+  background: #c8102e;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c8102e;
+}
+
+.route-pin__swatch--walk,
+.route-pin__swatch--ride {
+  width: 1.1rem;
+  height: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 3px solid #122338;
+}
+
+.route-pin__swatch--walk {
+  border-top-style: dashed;
+}
+
+.route-pin__swatch--ride {
+  border-top-color: #c8102e;
+}
+
+.plan-route-map .route-pin.leaflet-div-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: 0;
+}
+
+.plan-route-map .route-pin__dot {
+  display: grid;
+  flex: 0 0 1.85rem;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #122338;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(18, 35, 56, 0.35);
+}
+
+.plan-route-map .route-pin--start .route-pin__dot {
+  flex-basis: 0.85rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-width: 2px;
+}
+
+.plan-route-map .route-pin__label {
+  max-width: 11rem;
+  overflow: hidden;
+  padding: 0.28rem 0.55rem;
+  border-radius: 8px;
+  background: #fff;
+  color: #122338;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(18, 35, 56, 0.18);
+}
+
+.plan-route-map .leaflet-marker-icon.route-pin.is-selected {
+  z-index: 1000000 !important;
+}
+
+.plan-route-map .route-pin.is-selected .route-pin__dot {
+  background: #c8102e;
+  box-shadow: 0 0 0 6px rgba(200, 16, 46, 0.22);
+}
+
+.plan-route-map .route-pin.is-selected .route-pin__label {
+  background: #122338;
+  color: #fff;
+}
+
+.route-card {
+  position: absolute;
+  z-index: 3;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: min(24rem, calc(100% - 1.5rem));
+  padding: 0.55rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(18, 35, 56, 0.18);
+}
+
+.route-card img {
+  flex: 0 0 4.6rem;
+  width: 4.6rem;
+  height: 4.6rem;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--fog);
+}
+
+.route-card__body {
+  min-width: 0;
+  padding: 0.15rem 1.2rem 0.15rem 0;
+}
+
+.route-card__kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.route-card h3 {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.route-card__body p:last-child {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.route-card__close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .map-pin {
   background: transparent;
   border: 0;
@@ -67,6 +247,12 @@
 .feed-map .leaflet-pane {
   z-index: auto !important;
 }
+
+.plan-route-map .leaflet-tile-pane { z-index: 200 !important; }
+.plan-route-map .leaflet-overlay-pane { z-index: 400 !important; }
+.plan-route-map .leaflet-marker-pane { z-index: 600 !important; }
+.plan-route-map .leaflet-tooltip-pane { z-index: 650 !important; }
+.plan-route-map .leaflet-popup-pane { z-index: 700 !important; }
 
 .plan-route-map .leaflet-top,
 .plan-route-map .leaflet-bottom,

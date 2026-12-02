@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { AccountSettings } from './auth/AccountSettings'
 import { useAuth } from '../context/AuthContext'
 
 type HeaderProps = {
@@ -9,6 +10,7 @@ type HeaderProps = {
 
 export function Header({ simplified = false, actions }: HeaderProps) {
   const { user, loading, openLogin, openRegister, logout } = useAuth()
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   return (
     <header className="site-header">
@@ -48,10 +50,18 @@ export function Header({ simplified = false, actions }: HeaderProps) {
                 <button
                   type="button"
                   className="btn btn--ghost btn--compact"
+                  onClick={() => setSettingsOpen(true)}
+                >
+                  Ustawienia
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--compact"
                   onClick={() => void logout()}
                 >
                   Wyloguj
                 </button>
+                {settingsOpen && <AccountSettings onClose={() => setSettingsOpen(false)} />}
               </>
             )}
           </div>
