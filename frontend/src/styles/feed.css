@@ -56,6 +56,13 @@
   gap: 0.5rem;
 }
 
+.feed__where {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .feed__radius {
   display: inline-flex;
   align-items: center;

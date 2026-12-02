@@ -4,7 +4,8 @@ import type { Event } from '../../types/event'
 import { AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
 import { ReservationPanel } from '../reservation/ReservationBox'
-import { formatPlaceParts, formatPrice, formatWhenDetailed } from './eventFormat'
+import { formatPlaceParts, formatPrice, formatWhenDetailed, priceNoteAddsInfo } from './eventFormat'
+import { useBackdropClose } from '../../lib/useBackdropClose'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -47,6 +48,7 @@ export function EventDetailSheet({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
+  const backdrop = useBackdropClose(onClose)
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const showImage = Boolean(event.image_url) && failedImageUrl !== event.image_url
 
@@ -102,9 +104,7 @@ export function EventDetailSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      onMouseDown={(mouseEvent) => {
-        if (mouseEvent.target === mouseEvent.currentTarget) onClose()
-      }}
+      {...backdrop}
     >
       <div className="event-sheet__panel" ref={panelRef}>
         <header className="event-sheet__head">
@@ -144,7 +144,9 @@ export function EventDetailSheet({
           <DetailRow label="Okolica" value={place.area} />
           {!place.name && !place.address && !place.area && <DetailRow label="Miejsce" value={null} always />}
           <DetailRow label="Cena" value={formatPrice(event)} always />
-          {event.price.note && <DetailRow label="Cena — uwagi" value={event.price.note} />}
+          {priceNoteAddsInfo(event.price.note, formatPrice(event)) && (
+            <DetailRow label="Cena — szczegóły" value={event.price.note} />
+          )}
         </dl>
 
         {event.description && (

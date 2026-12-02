@@ -1,6 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { isValidResidence } from '../../data/gdanskDistricts'
 import { DistrictSelect } from './DistrictSelect'
 import { loadAccountDraft, saveAccountDraft, type AccountDraft } from '../../lib/accountProfile'
 import {
@@ -19,6 +18,7 @@ import {
   type ProfilePreferences,
   type TransportPreference,
 } from '../../types/user'
+import { useBackdropClose } from '../../lib/useBackdropClose'
 
 type AccountSettingsProps = {
   onClose: () => void
@@ -41,6 +41,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
   const [info, setInfo] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const backdrop = useBackdropClose(onClose)
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -50,15 +51,22 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  // Wczytujemy raz na użytkownika. Odświeżenie sesji po powrocie do karty (Alt+Tab) daje nowy
+  // obiekt `user` — nie może to kasować niezapisanych zmian w formularzu.
+  const userRef = useRef(user)
+  userRef.current = user
+  const userId = user?.id ?? null
+
   useEffect(() => {
-    if (!user) return
+    const current = userRef.current
+    if (!userId || !current) return
     let cancelled = false
     setLoading(true)
     setError(null)
-    loadAccountDraft(user.id, {
-      email: user.email ?? '',
-      nick: typeof user.user_metadata?.nick === 'string' ? user.user_metadata.nick : '',
-      meta: (user.user_metadata ?? {}) as Record<string, unknown>,
+    loadAccountDraft(userId, {
+      email: current.email ?? '',
+      nick: typeof current.user_metadata?.nick === 'string' ? current.user_metadata.nick : '',
+      meta: (current.user_metadata ?? {}) as Record<string, unknown>,
     })
       .then((next) => {
         if (!cancelled) setDraft(next)
@@ -74,7 +82,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [userId])
 
   function patchPrefs(patch: Partial<ProfilePreferences>) {
     setDraft((current) =>
@@ -90,10 +98,6 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     if (!user || !draft) return
     setError(null)
     setInfo(null)
-    if (!isValidResidence(draft.residence.trim())) {
-      setError('Wybierz dzielnicę z listy.')
-      return
-    }
     setBusy(true)
     try {
       const preferences = await saveAccountDraft(
@@ -118,9 +122,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-settings-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
+      {...backdrop}
     >
       <div className="auth-modal__panel account-settings__panel">
         <div className="auth-modal__head">
@@ -177,6 +179,9 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                   <input
                     value={draft.phone}
                     onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="np. 501 234 567"
                     autoComplete="tel"
                   />
                 </label>

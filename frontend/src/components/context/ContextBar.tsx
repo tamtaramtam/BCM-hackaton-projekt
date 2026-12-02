@@ -30,7 +30,7 @@ export function ContextBar() {
   return (
     <section className="ctx-bar" aria-label="Twój wolny czas" ref={barRef}>
       <div className="ctx-bar__inner">
-        <ContextFields layout="inline" />
+        <ContextFields layout="inline" showStart={false} />
         <WeatherPill weather={weather} freeTime={freeTime} />
       </div>
     </section>

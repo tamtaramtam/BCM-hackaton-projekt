@@ -4,6 +4,7 @@ import type { Attraction } from '../../api'
 import { asReservationInfo } from '../../types/reservation'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
 import { ReservationPanel } from '../reservation/ReservationBox'
+import { useBackdropClose } from '../../lib/useBackdropClose'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -56,6 +57,7 @@ export function AttractionDetailSheet({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [visible, setVisible] = useState(false)
+  const backdrop = useBackdropClose(onClose)
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
@@ -101,9 +103,7 @@ export function AttractionDetailSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      onMouseDown={(mouseEvent) => {
-        if (mouseEvent.target === mouseEvent.currentTarget) onClose()
-      }}
+      {...backdrop}
     >
       <div className="event-sheet__panel" ref={panelRef}>
         <header className="event-sheet__head">
