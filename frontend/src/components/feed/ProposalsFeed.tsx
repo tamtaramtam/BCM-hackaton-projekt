@@ -6,6 +6,7 @@ import { countLabel, dateLong, dateShort, plural } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { FEED_CATEGORIES } from '../../types/feedCategories'
+import { asReservationInfo } from '../../types/reservation'
 import { AttractionDetailSheet } from './AttractionDetailSheet'
 import { EventDetailSheet } from './EventDetailSheet'
 import { formatPlace, formatPrice } from './eventFormat'
@@ -161,6 +162,7 @@ export function ProposalsFeed() {
     return (
       <FeedRow
         key={event.id}
+        itemKey={`event:${event.id}`}
         variant="event"
         time={timeCell}
         kind={EVENT_TYPE_LABELS[event.specification.event_type] ?? event.specification.event_type}
@@ -175,6 +177,7 @@ export function ProposalsFeed() {
         imageUrl={event.image_url}
         accessibility={event.accessibility}
         accessibilityNotes={event.accessibility_notes}
+        reservation={event.reservation}
         sourceName={event.source_name}
         active={selectedId === event.id}
         planned={planStopKeys.has(`event:${event.id}`)}
@@ -194,6 +197,7 @@ export function ProposalsFeed() {
     return (
       <FeedRow
         key={place.id}
+        itemKey={`attraction:${place.id}`}
         variant="place"
         time={<small>{closes ? `do ${closes}` : 'godz. ?'}</small>}
         kind={place.kind_label}
@@ -203,6 +207,7 @@ export function ProposalsFeed() {
         distance={formatDistance(place.distance_m)}
         accessibility={place.accessibility}
         accessibilityNotes={place.accessibility_notes}
+        reservation={asReservationInfo(place.reservation)}
         sourceName={place.source_name || 'OpenStreetMap'}
         active={selectedId === `attraction:${place.id}`}
         planned={planStopKeys.has(`attraction:${place.id}`)}
@@ -284,7 +289,7 @@ export function ProposalsFeed() {
           <span className="sr-only">Szukaj wydarzeń i miejsc</span>
           <input
             type="search"
-            placeholder="Szukaj: koncert, park, Oliwa…"
+            placeholder="Szukaj: koncert, kawiarnia, park, Oliwa…"
             value={filters.query}
             onChange={(event) => patchFilters({ query: event.target.value })}
           />
@@ -530,7 +535,7 @@ export function ProposalsFeed() {
               <FeedSection
                 id="feed-places"
                 title="Miejsca otwarte w tym czasie"
-                hint={`Muzea, parki, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
+                hint={`Muzea, parki, kawiarnie, restauracje, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
                 variant="place"
                 total={data.places.length}
                 limit={LIMITS.places}

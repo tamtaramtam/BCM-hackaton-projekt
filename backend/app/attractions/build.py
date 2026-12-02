@@ -26,15 +26,15 @@ from app.models.attraction import ATTRIBUTION, Attraction
 from app.scrapers.common import USER_AGENT, clean_text
 
 OVERPASS_SERVERS = [
-    "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
 ]
-QUERY = """[out:json][timeout:120];
+QUERY = """[out:json][timeout:60][bbox:54.274,18.429,54.447,18.953];
 area["name"="Gdańsk"]["boundary"="administrative"]["admin_level"="8"]->.a;
 (
   nwr["tourism"~"^(museum|gallery|zoo|aquarium|viewpoint|attraction)$"]["name"](area.a);
-  nwr["amenity"="library"]["name"](area.a);
+  nwr["amenity"~"^(library|cafe|restaurant|cinema|theatre|arts_centre|community_centre)$"]["name"](area.a);
   nwr["leisure"~"^(park|swimming_pool|ice_rink|sports_centre|escape_game|bowling_alley|trampoline_park)$"]["name"](area.a);
 );
 out center tags;"""
@@ -48,6 +48,12 @@ KINDS: dict[tuple[str, str], tuple[str, str, bool | None, int]] = {
     ("tourism", "viewpoint"): ("punkt_widokowy", "Punkt widokowy", False, 30),
     ("tourism", "attraction"): ("atrakcja", "Atrakcja turystyczna", None, 60),
     ("amenity", "library"): ("biblioteka", "Biblioteka", True, 60),
+    ("amenity", "cafe"): ("kawiarnia", "Kawiarnia", True, 45),
+    ("amenity", "restaurant"): ("restauracja", "Restauracja", True, 60),
+    ("amenity", "cinema"): ("kino", "Kino", True, 120),
+    ("amenity", "theatre"): ("teatr", "Teatr", True, 120),
+    ("amenity", "arts_centre"): ("dom_kultury", "Dom kultury", True, 60),
+    ("amenity", "community_centre"): ("klub_sasiedzki", "Klub sąsiedzki", True, 60),
     ("leisure", "park"): ("park", "Park", False, 60),
     ("leisure", "swimming_pool"): ("basen", "Basen", None, 90),
     ("leisure", "ice_rink"): ("lodowisko", "Lodowisko", None, 90),
@@ -118,9 +124,15 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     if not name or not kind_info:
         return None
     kind, label, indoor_default, visit = kind_info
-    if kind == "atrakcja" and not (tags.get("website") or tags.get("wikidata") or tags.get("contact:website")):
+    has_website = bool(tags.get("website") or tags.get("contact:website"))
+    raw_hours = clean_text(tags.get("opening_hours"))
+    if kind == "atrakcja" and not (has_website or tags.get("wikidata")):
         return None  # pomnik/rzeźba bez strony to raczej nie aktywność
-    if tags.get("access") in ("private", "no", "customers") and kind in ("basen", "obiekt_sportowy"):
+    if kind == "kawiarnia" and not raw_hours:
+        return None  # tylko kawiarnie ze znanymi godzinami otwarcia w OSM
+    if kind == "restauracja" and not (raw_hours and has_website):
+        return None  # restauracji w OSM jest kilkaset — bierzemy dobrze opisane (godziny + strona)
+    if tags.get("access") in ("private", "no", "customers") and kind in ("basen", "obiekt_sportowy", "kawiarnia", "restauracja"):
         return None
     lat = element.get("lat") or (element.get("center") or {}).get("lat")
     lon = element.get("lon") or (element.get("center") or {}).get("lon")
@@ -131,7 +143,6 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     source_url = f"https://www.openstreetmap.org/{osm_id}"
     street = " ".join(filter(None, [tags.get("addr:street") or tags.get("addr:place"), tags.get("addr:housenumber")]))
     address = ", ".join(filter(None, [street or None, tags.get("addr:postcode"), tags.get("addr:city")])) or None
-    raw_hours = clean_text(tags.get("opening_hours"))
     wheelchair = tags.get("wheelchair")
     osm_a11y = {key: clean_text(tags.get(key)) for key in OSM_ACCESSIBILITY_KEYS if clean_text(tags.get(key))}
     notes = [WHEELCHAIR_TEXT[wheelchair]] if wheelchair in WHEELCHAIR_TEXT else []
@@ -156,6 +167,8 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
     if description := clean_text(tags.get("wheelchair:description:pl") or tags.get("wheelchair:description")):
         notes.append(description)
     fee = tags.get("fee")
+    reservation_raw = (clean_text(tags.get("reservation")) or "").lower()
+    reservation = reservation_raw if reservation_raw in {"yes", "recommended", "required", "no"} else None
     indoor, basis = _indoor(tags, indoor_default, label)
     return Attraction(
         id=str(uuid.uuid5(uuid.NAMESPACE_URL, source_url)),
@@ -172,6 +185,7 @@ def map_element(element: dict[str, Any]) -> Attraction | None:
         accessibility_notes=" ".join(notes) or None,
         osm_accessibility_tags=osm_a11y,
         is_free=True if fee == "no" else False if fee == "yes" else None,
+        reservation=reservation,
         website=normalize_url(tags.get("website") or tags.get("contact:website")),
         phone=tags.get("phone") or tags.get("contact:phone"),
         indoor=indoor,
@@ -191,7 +205,7 @@ def fetch_overpass(rounds: int = 5) -> dict[str, Any]:
     Jedno zapytanie trwa zwykle ok. 1 min — cały przebieg w najgorszym razie kilkanaście minut.
     """
     last_error: Exception | None = None
-    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=180) as client:
+    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=90) as client:
         for attempt in range(1, rounds + 1):
             for server in OVERPASS_SERVERS:
                 print(f"[{attempt}/{rounds}] {server} … (zapytanie trwa zwykle ok. 1 min)", flush=True)

@@ -7,6 +7,7 @@ import type {
   WeatherForecast,
 } from './types/dayPlan'
 import type { Event } from './types/event'
+import type { ReservationInfo } from './types/reservation'
 
 export type { DayPlanResponse, PlanRequestBody, TransitRoute, WeatherForecast }
 
@@ -212,6 +213,7 @@ export type Attraction = {
   wheelchair?: string | null
   accessibility_notes?: string | null
   accessibility?: AccessibilitySummary | null
+  reservation?: string | ReservationInfo | null
   is_free?: boolean | null
   website?: string | null
   phone?: string | null
@@ -312,17 +314,28 @@ export async function fetchWeather(
 }
 
 export type PlaceHit = {
-  kind: 'stop' | 'place' | string
+  id?: string
+  kind: 'district' | 'landmark' | 'stop' | 'place' | string
+  category?: string
   name: string
   lat: number
   lon: number
   description?: string | null
   stops?: number
+  aliases?: string[]
 }
 
-/** Punkt startu: przystanki ZTM + adresy / dzielnice (Nominatim). */
+/** Punkt startu: dzielnice i ważne punkty Gdańska + przystanki ZTM + adresy (Nominatim). */
 export async function fetchPlaces(q: string, signal?: AbortSignal): Promise<{ results: PlaceHit[] }> {
   return apiJson<{ results: PlaceHit[] }>(`/api/places${buildQuery({ q })}`, { signal })
+}
+
+/** Katalog zweryfikowanych dzielnic i ważnych punktów Gdańska ze współrzędnymi. */
+export async function fetchLandmarks(
+  query: { kind?: 'district' | 'landmark'; category?: string } = {},
+  signal?: AbortSignal,
+): Promise<{ total: number; categories: string[]; places: PlaceHit[]; attribution: string }> {
+  return apiJson(`/api/places/landmarks${buildQuery(query)}`, { signal })
 }
 
 export type TransitRouteQuery = {
@@ -407,6 +420,7 @@ export function normalizeApiEvent(raw: ApiEvent): Event {
     source_url: String(raw.source_url || ''),
     image_url: (raw.image_url as string | null | undefined) ?? null,
     accessibility: raw.accessibility ?? null,
+    reservation: raw.reservation ?? null,
     matching_dates: Array.isArray(raw.matching_dates) ? raw.matching_dates : [],
     schedule_precision: raw.schedule_precision,
   }

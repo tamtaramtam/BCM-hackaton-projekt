@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import type { AccessibilitySummary } from '../../types/accessibility'
+import type { ReservationInfo } from '../../types/reservation'
 import { BarrierSummary } from '../accessibility/BarrierInfo'
+import { ReservationBadge } from '../reservation/ReservationBox'
 
 export type FeedRowProps = {
+  itemKey: string
   variant: 'event' | 'place'
   /** Kolumna czasu: duża godzina albo krótki opis („do 18:00”, „cały dzień”). */
   time: ReactNode
@@ -14,6 +17,7 @@ export type FeedRowProps = {
   imageUrl?: string | null
   accessibility?: AccessibilitySummary | null
   accessibilityNotes?: string | null
+  reservation?: ReservationInfo | null
   sourceName?: string | null
   active?: boolean
   planned: boolean
@@ -28,6 +32,7 @@ export type FeedRowProps = {
 
 /** Karta propozycji w siatce: opcjonalne zdjęcie, kategoria i godzina, tytuł i miejsce, cena i „+” na dole. */
 export function FeedRow({
+  itemKey,
   variant,
   time,
   kind,
@@ -38,6 +43,7 @@ export function FeedRow({
   imageUrl,
   accessibility,
   accessibilityNotes,
+  reservation,
   sourceName,
   active = false,
   planned,
@@ -87,6 +93,7 @@ export function FeedRow({
             sourceName={sourceName}
             maxPills={2}
           />
+          <ReservationBadge itemKey={itemKey} reservation={reservation} />
         </span>
       </button>
       <div className="feed-card__foot">

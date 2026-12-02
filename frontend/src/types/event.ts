@@ -1,4 +1,5 @@
 import type { AccessibilitySummary } from './accessibility'
+import type { ReservationInfo } from './reservation'
 
 export type EventType =
   | 'koncert'
@@ -141,6 +142,7 @@ export type Event = {
   indoor?: boolean | null
   accessibility_notes?: string | null
   accessibility?: AccessibilitySummary | null
+  reservation?: ReservationInfo | null
   created_at?: string | null
   updated_at?: string | null
   /** Dni z zapytania API, w które wydarzenie faktycznie pasuje. */

@@ -1,0 +1,5121 @@
+{
+  "source_id": "gbt",
+  "source_name": "Gdańsk Bay Tech",
+  "scraped_at": "2026-12-02T01:09:27",
+  "count": 39,
+  "logs": [
+    "GBT: rekordów 56, pominięto 17 (nabory / brak danych)",
+    "GBT: uzupełniono ze stron wydarzeń 27, bez JSON-LD/błąd 10, zablokowane przez robots.txt 2",
+    "Żądań HTTP: 53",
+    "Geokodowanie: znaleziono 21, brak 9, zapytań do Nominatim 0"
+  ],
+  "events": [
+    {
+      "title": "[GDN] 25 Meetup Microsoft Azure User Group Poland w Gdańsku",
+      "description": "Zapraszamy na 25. spotkanie trójmiejskiej społeczności Azure! Tym razem tematem przewodnim jest governance i compliance w Azure: jak zapanować nad subskrypcjami, politykami i uprawnieniami, a także nad autonomicznymi agentami AI. Spotykamy się w Capgemini (Olivia Six), aby wymienić się wiedzą i doświadczeniami. Meetup wspiera Capgemini jako sponsor. ℹ KLUCZOWE INFORMACJE • Data: 2 grudnia 2026 • Godzina: 18:00 •…",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-02",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "21:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Capgemini Polska Sp. z.o.o",
+        "address": "aleja Grunwaldzka 472d, 80-309 Gdańsk, Poland, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.403521,
+        "longitude": 18.571393,
+        "raw": "Capgemini Polska Sp. z.o.o"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "agentic-ai",
+          "ai",
+          "ai-agents",
+          "azure",
+          "cloud",
+          "community",
+          "compliance",
+          "cybersecurity",
+          "food",
+          "governance",
+          "meetup",
+          "microsoft",
+          "ml",
+          "offline",
+          "prerequisites"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Microsoft Azure User Group Poland",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/537272733/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "e820d0f6-505d-4440-a40f-1e71e4c35634",
+      "raw": {
+        "id": "e820d0f6-505d-4440-a40f-1e71e4c35634",
+        "slug": "gdn-25-meetup-microsoft-azure-user-group-poland-w-gdansku-e820d0f6",
+        "title": "[GDN] 25 Meetup Microsoft Azure User Group Poland w Gdańsku",
+        "title_en": null,
+        "starts_at": "2026-12-02T17:00:00+00:00",
+        "ends_at": "2026-12-02T20:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Capgemini Polska Sp. z.o.o",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "agentic-ai",
+          "ai",
+          "ai-agents",
+          "azure",
+          "cloud",
+          "community",
+          "compliance",
+          "cybersecurity",
+          "food",
+          "governance",
+          "meetup",
+          "microsoft",
+          "ml",
+          "offline",
+          "prerequisites"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+        "registration_url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+        "description": "Zapraszamy na 25. spotkanie trójmiejskiej społeczności Azure! Tym razem tematem przewodnim jest governance i compliance w Azure: jak zapanować nad subskrypcjami, politykami i uprawnieniami, a także nad autonomicznymi agentami AI. Spotykamy się w Capgemini (Olivia Six), aby wymienić się wiedzą i doświadczeniami. Meetup wspiera Capgemini jako sponsor.\nℹ KLUCZOWE INFORMACJE\n• Data: 2 grudnia 2026\n• Godzina: 18:00\n•…",
+        "description_en": "Welcome to the 25th meeting of the Tricity Azure community! This time, the main topic is governance and compliance in Azure: how to get control over subscriptions, policies and permissions, as well as autonomous AI agents. We meet at Capgemini (Olivia Six) to share knowledge and experience. Capgemini is supporting the meetup as a sponsor.\nℹ KLUCZOWE INFORMACJE\n• Date: 2 December 2026\n• Time: 18:00\n• Location…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Microsoft Azure User Group Poland",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/microsoft-azure-users-group-poland/events/317366251/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Grunwaldzka 472d, Gdańsk",
+          "match": "Olivia Six, 472D, Aleja Grunwaldzka, Oliwa, Gdańsk, województwo pomorskie, 80-309, Polska"
+        }
+      }
+    },
+    {
+      "title": "[Patronat] BALTIC IMPACT FORUM – 3.12.2026",
+      "description": "Konferencja odbędzie się pod hasłem „Od strategii do działania – jak zbudować Pomorze odporne, innowacyjne, społeczne i gospodarczo konkurencyjne?”. W programie znajdą się dyskusje poświęcone strategicznym inwestycjom i rozwojowi gospodarki niebieskiej, w tym energetyce, portom, logistyce i przemysłowi, a także zagadnieniom local content , czyli zwiększania udziału lokalnych przedsiębiorstw w łańcuchach…",
+      "start_date": "2026-12-03",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Pomorski Park Naukowo-Technologiczny",
+        "address": null,
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Pomorski Park Naukowo-Technologiczny"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "baltic-innovation-sustainability",
+          "blue-economy",
+          "bluetech",
+          "community",
+          "conference",
+          "edukacja",
+          "greentech",
+          "innovation",
+          "investor",
+          "kultura",
+          "networking",
+          "panel",
+          "practical",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pracodawcypomorza.pl/wydarzenia/wydarzenie/patronat-baltic-impact-forum-3-12-2026/",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": "https://app.evenea.pl/event/bif2026",
+      "image_url": "https://pracodawcypomorza.pl/wp-content/uploads/2026/11/helisa-partnerzy-baltic-impact-forum.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ce4796d8-3120-49b1-be3a-f61049cd8546",
+      "raw": {
+        "id": "ce4796d8-3120-49b1-be3a-f61049cd8546",
+        "slug": "patronat-baltic-impact-forum-3-12-2026-ce4796d8",
+        "title": "[Patronat] BALTIC IMPACT FORUM – 3.12.2026",
+        "title_en": null,
+        "starts_at": "2026-12-02T23:00:00+00:00",
+        "ends_at": null,
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "Pomorski Park Naukowo-Technologiczny",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "baltic-innovation-sustainability",
+          "blue-economy",
+          "bluetech",
+          "community",
+          "conference",
+          "edukacja",
+          "greentech",
+          "innovation",
+          "investor",
+          "kultura",
+          "networking",
+          "panel",
+          "practical",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pracodawcypomorza.pl/wydarzenia/wydarzenie/patronat-baltic-impact-forum-3-12-2026/",
+        "registration_url": "https://app.evenea.pl/event/bif2026",
+        "description": "Konferencja odbędzie się pod hasłem\n\n„Od strategii do działania – jak zbudować Pomorze odporne, innowacyjne, społeczne i gospodarczo konkurencyjne?”.\n\nW programie znajdą się dyskusje poświęcone strategicznym inwestycjom i rozwojowi gospodarki niebieskiej, w tym energetyce, portom, logistyce i przemysłowi, a także zagadnieniom\n\nlocal content\n\n, czyli zwiększania udziału lokalnych przedsiębiorstw w łańcuchach…",
+        "description_en": "The conference will be held under the motto “From strategy to action – how to build a resilient, innovative, social and economically competitive Pomerania?”.\n\nThe agenda will include discussions on strategic investments and the development of the blue economy, including energy, ports, logistics and industry, as well as issues of local content, i.e. increasing the participation of local companies in value chains. An…",
+        "organizers": [],
+        "source_name": "ppnt.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pracodawcypomorza.pl/wydarzenia/wydarzenie/patronat-baltic-impact-forum-3-12-2026/",
+          "source": "og",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Baltic Impact Forum 2026 - Synergia Rozwoju - 03.12.2026",
+      "description": "Baltic Impact Forum to pierwsze wydarzenie otwierające działalność BISH - Baltic Innovation Sustainability Hub, rozwijanego w formule regionalnego klastra współpracy. Konferencja koncentruje się na przyszłości Pomorza jako regionu bałtyckiego, którego rozwój jest związany ze strategicznymi inwestycjami, gospodarką morską, energetyką, przemysłem, innowacjami i kompetencjami. Parasolową ideą wydarzenia jest Blue…",
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-03",
+      "duration_days": 1,
+      "start_time": "09:00:00",
+      "end_time": "15:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Pomorski Park Naukowo-Technologiczny",
+        "address": null,
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Pomorski Park Naukowo-Technologiczny"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "baltic-impact-forum",
+          "bish",
+          "blue-economy",
+          "bluetech",
+          "conference",
+          "edukacja",
+          "greentech",
+          "offline",
+          "offshore-wind",
+          "practical"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "FUNDACJA ROZWOJU SPOŁECZNEJ ODPOWIEDZIALNOŚCI HELISA",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://evenea.pl/wydarzenie/baltic-impact-forum-2026-synergia-rozwoju-03122026-370k02f4",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "dc701c48-9b81-4c81-9604-a81b8ac29579",
+      "raw": {
+        "id": "dc701c48-9b81-4c81-9604-a81b8ac29579",
+        "slug": "baltic-impact-forum-2026-synergia-rozwoju-03-12-2026-dc701c48",
+        "title": "Baltic Impact Forum 2026 - Synergia Rozwoju - 03.12.2026",
+        "title_en": null,
+        "starts_at": "2026-12-03T08:00:00+00:00",
+        "ends_at": "2026-12-03T14:00:00+00:00",
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "Pomorski Park Naukowo-Technologiczny",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "baltic-impact-forum",
+          "bish",
+          "blue-economy",
+          "bluetech",
+          "edukacja",
+          "greentech",
+          "offline",
+          "offshore-wind",
+          "practical"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://evenea.pl/wydarzenie/baltic-impact-forum-2026-synergia-rozwoju-03122026-370k02f4",
+        "registration_url": null,
+        "description": "Baltic Impact Forum to pierwsze wydarzenie otwierające działalność BISH - Baltic Innovation Sustainability Hub, rozwijanego w formule regionalnego klastra współpracy. Konferencja koncentruje się na przyszłości Pomorza jako regionu bałtyckiego, którego rozwój jest związany ze strategicznymi inwestycjami, gospodarką morską, energetyką, przemysłem, innowacjami i kompetencjami. Parasolową ideą wydarzenia jest Blue…",
+        "description_en": "The Baltic Impact Forum is the first event opening the activities of BISH - Baltic Innovation Sustainability Hub, developed as a regional cooperation cluster. The conference focuses on the future of Pomerania as a Baltic region, whose development is related to strategic investments, maritime economy, energy, industry, innovations and competences. The umbrella idea of the event is Blue Economy (niebieska gospodarka…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "FUNDACJA ROZWOJU SPOŁECZNEJ ODPOWIEDZIALNOŚCI HELISA",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Evenea",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Baltic Impact Forum",
+      "description": "Forum spotkania różnych perspektyw - biznesu, nauki, samorządu i inicjatyw społecznych. Przestrzeń do rozmowy o rozwoju oraz współpracy, która prowadzi do konkretnych działań. Baltic Impact Forum to pierwsze wydarzenie otwierające działalność BISH – Baltic Innovation Sustainability Hub, rozwijanego w formule regionalnego klastra współpracy. Konferencja koncentruje się na przyszłości Pomorza jako regionu…",
+      "start_date": "2026-12-03",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "09:30:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Przedsiębiorczość",
+        "address": null,
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Przedsiębiorczość"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "bluetech",
+          "conference",
+          "edukacja",
+          "greentech"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.gdynia.pl/mieszkaniec/przedsiebiorczosc,6820/baltic-impact-forum,599782?did=149323",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": "https://balticimpactforum.pl/",
+      "image_url": "https://www.gdynia.pl/cache/images/600x0/b1dd2ebc0b18da9fdb368c7db8873b45.jpg",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "e17b2f07-b0f1-45b7-9197-03db98a2afa7",
+      "raw": {
+        "id": "e17b2f07-b0f1-45b7-9197-03db98a2afa7",
+        "slug": "baltic-impact-forum-e17b2f07",
+        "title": "Baltic Impact Forum",
+        "title_en": "Baltic Impact Forum",
+        "starts_at": "2026-12-03T08:30:00+00:00",
+        "ends_at": null,
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "Przedsiębiorczość",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "bluetech",
+          "edukacja",
+          "greentech"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.gdynia.pl/mieszkaniec/przedsiebiorczosc,6820/baltic-impact-forum,599782?did=149323",
+        "registration_url": "https://balticimpactforum.pl/",
+        "description": "Forum spotkania różnych perspektyw - biznesu, nauki, samorządu i inicjatyw społecznych. Przestrzeń do rozmowy o rozwoju oraz współpracy, która prowadzi do konkretnych działań.\n\nBaltic Impact Forum\n\nto pierwsze wydarzenie otwierające działalność BISH – Baltic Innovation Sustainability Hub, rozwijanego w formule regionalnego klastra współpracy. Konferencja koncentruje się na przyszłości Pomorza jako regionu…",
+        "description_en": "A forum for meeting different perspectives - business, science, local government and social initiatives. A space for conversation about development and cooperation that leads to concrete actions.\n\nThe Baltic Impact Forum is the first event opening the activities of BISH – Baltic Innovation Sustainability Hub, developed as a regional cooperation cluster. The conference focuses on the future of Pomerania as a Baltic…",
+        "organizers": [],
+        "source_name": "gdynia.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.gdynia.pl/mieszkaniec/przedsiebiorczosc,6820/baltic-impact-forum,599782?did=149323",
+          "source": "og",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Vestbee Angel Meetup Gdańsk",
+      "description": "Spotkanie dla osób aktywnie inwestujących w startupy i rozwijających swój portfel inwestycyjny. Vestbee Angels Meetup odbędzie się 3 grudnia w STARTER Gdańsk. W programie m.in.: wnioski i lekcje z dotychczasowych inwestycji anielskich, współpraca pomiędzy aniołem biznesu a spółką, budowanie zrównoważonego portfela inwestycyjnego z udziałem startupów oraz networking z innymi inwestorami. Spotkanie organizuje…",
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-03",
+      "duration_days": 1,
+      "start_time": "14:00:00",
+      "end_time": "18:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "STARTER, ul. Lęborska 3B",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "STARTER, ul. Lęborska 3B"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "angel",
+          "fundraising",
+          "greentech",
+          "investor",
+          "meetup",
+          "networking",
+          "offline",
+          "pfr-ventures",
+          "vestbee"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Vestbee Angels",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pl.linkedin.com/posts/vestbee-angels_vestbee-angels-zaprasza-na-kolejne-spotkanie-activity-7528368708101238784-Mqei",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://docs.google.com/forms/d/e/1FAIpQLSdYgYSI2qZYvbQtm4ENxRDXKQ16fgpfIe62tAykM-5fMeWDbQ/viewform",
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "02309971-537f-4329-8a1e-564bfffa4c4c",
+      "raw": {
+        "id": "02309971-537f-4329-8a1e-564bfffa4c4c",
+        "slug": "vestbee-angel-meetup-gdansk-02309971",
+        "title": "Vestbee Angel Meetup Gdańsk",
+        "title_en": null,
+        "starts_at": "2026-12-03T13:00:00+00:00",
+        "ends_at": "2026-12-03T17:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "STARTER, ul. Lęborska 3B",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "angel",
+          "fundraising",
+          "greentech",
+          "investor",
+          "meetup",
+          "networking",
+          "offline",
+          "pfr-ventures",
+          "vestbee"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pl.linkedin.com/posts/vestbee-angels_vestbee-angels-zaprasza-na-kolejne-spotkanie-activity-7528368708101238784-Mqei",
+        "registration_url": "https://docs.google.com/forms/d/e/1FAIpQLSdYgYSI2qZYvbQtm4ENxRDXKQ16fgpfIe62tAykM-5fMeWDbQ/viewform",
+        "description": "Spotkanie dla osób aktywnie inwestujących w startupy i rozwijających swój portfel inwestycyjny. Vestbee Angels Meetup odbędzie się 3 grudnia w STARTER Gdańsk.\n\nW programie m.in.: wnioski i lekcje z dotychczasowych inwestycji anielskich, współpraca pomiędzy aniołem biznesu a spółką, budowanie zrównoważonego portfela inwestycyjnego z udziałem startupów oraz networking z innymi inwestorami.\n\nSpotkanie organizuje…",
+        "description_en": "A meeting for people actively investing in startups and developing their investment portfolio. Vestbee Angels Meetup will take place on December 3rd at STARTER Gdańsk.\n\nThe program includes, among others: conclusions and lessons from previous angel investments, cooperation between the business angel and the company, building a sustainable investment portfolio with the participation of startups and networking with…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Vestbee Angels",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": null,
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Od wizji do działania – przywództwo osobiste foundera (cykl warsztatów)",
+      "description": "Przyjrzysz się temu, jak przekładać własne wartości na wizję startupu i codzienne decyzje. Określisz filary swojego przywództwa oraz działania, które pomogą Ci budować wiarygodność w relacjach ze wspólnikami, zespołem i partnerami. Rejestracja dla uczestników Każde spotkanie to przestrzeń do refleksji nad własnym sposobem działania i przygotowania konkretnych zmian do wdrożenia w swoim startupie. Warsztaty…",
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-03",
+      "duration_days": 1,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Gdansk University of Technology Main Building",
+        "address": "ul. Gabriela Narutowicza 11/12 80-233",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.371419,
+        "longitude": 18.619276,
+        "raw": "Gdansk University of Technology Main Building"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "co-founder",
+          "community",
+          "edukacja",
+          "founder",
+          "incubator",
+          "luma",
+          "mentoring",
+          "offline",
+          "politechnika-gdańska",
+          "startup",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Agnieszka Niekurzak",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pg.edu.pl/wydarzenia/4713-od-wizji-do-dzialania-przywodztwo-osobiste-foundera-warsztaty",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": "https://luma.com/wjpg3hhz",
+      "image_url": "https://cdn.files.pg.edu.pl/main/PG%20BH/www_aktualno%C5%9Bci/startup/Funder%20warsztaty_www.png",
+      "all_day": true,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "1c79c670-4b45-478c-ac1a-f18772b02161",
+      "raw": {
+        "id": "1c79c670-4b45-478c-ac1a-f18772b02161",
+        "slug": "od-wizji-do-dzialania-przywodztwo-osobiste-foundera-cykl-warsztatow-1c79c670",
+        "title": "Od wizji do działania – przywództwo osobiste foundera (cykl warsztatów)",
+        "title_en": "From Vision to Action – Founder's Personal Leadership (workshop series)",
+        "starts_at": "2026-12-03T15:00:00+00:00",
+        "ends_at": "2026-12-03T19:00:00+00:00",
+        "all_day": true,
+        "city": "Gdańsk",
+        "venue_name": "Gdansk University of Technology Main Building",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "co-founder",
+          "community",
+          "edukacja",
+          "founder",
+          "incubator",
+          "luma",
+          "mentoring",
+          "offline",
+          "politechnika-gdańska",
+          "startup",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pg.edu.pl/wydarzenia/4713-od-wizji-do-dzialania-przywodztwo-osobiste-foundera-warsztaty",
+        "registration_url": "https://luma.com/wjpg3hhz",
+        "description": "Przyjrzysz się temu, jak przekładać własne wartości na wizję startupu i codzienne decyzje. Określisz filary swojego przywództwa oraz działania, które pomogą Ci budować wiarygodność w relacjach ze wspólnikami, zespołem i partnerami.\n\nRejestracja dla uczestników\n\nKażde spotkanie to przestrzeń do refleksji nad własnym sposobem działania i przygotowania konkretnych zmian do wdrożenia w swoim startupie.\n\nWarsztaty…",
+        "description_en": "You will look at how to translate your own values into the startup’s vision and everyday decisions. You will identify the pillars of your leadership and actions that will help you build credibility in relationships with co-founders, team and partners.\n\nRegistration for participants\n\nEach meeting is a space for reflection on your own way of working and preparing specific changes to be implemented in your…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Agnieszka Niekurzak",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pg.edu.pl/wydarzenia/4713-od-wizji-do-dzialania-przywodztwo-osobiste-foundera-cykl-warsztatow",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Gabriela Narutowicza 11/12, Gdańsk",
+          "match": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska"
+        }
+      }
+    },
+    {
+      "title": "IoT – jak globalna infrastruktura IT już dziś zmienia naszą rzeczywistość",
+      "description": "Obowiązkowa rejestracja i zakup biletów: https://stacja.it/produkt/iot-internet-rzeczy-jak-globalna-infrastruktura-it-juz-dzis-zmienia-nasza-rzeczywistosc/ Warsztat weekendowy w godz. 9:00-17:00 (8 h) Czego się nauczysz? - Zrozumiesz bez technicznego żargonu, czym jest IoT: jak zbiera dane, gdzie je wysyła, kto je przetwarza i co z nich wynika. - Poznasz całą drogę danych: od czujnika, przez sieć (Wi-Fi, 5G…",
+      "start_date": "2026-12-05",
+      "end_date": "2026-12-05",
+      "duration_days": 1,
+      "start_time": "09:00:00",
+      "end_time": "17:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "online",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "cancelled",
+          "cybersecurity",
+          "data",
+          "hardware",
+          "iot",
+          "learning",
+          "limited_seats",
+          "online",
+          "parking",
+          "practical",
+          "prerequisites",
+          "rodo",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Stacja IT Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/stacja-it-trojmiasto/events/317269584/",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536959132/676x676.jpg",
+      "all_day": false,
+      "is_online": true,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "45ae1bff-5ac2-4ef0-9596-278b89b34103",
+      "raw": {
+        "id": "45ae1bff-5ac2-4ef0-9596-278b89b34103",
+        "slug": "iot-jak-globalna-infrastruktura-it-juz-dzis-zmienia-nasza-rzeczywistosc-45ae1bff",
+        "title": "IoT – jak globalna infrastruktura IT już dziś zmienia naszą rzeczywistość",
+        "title_en": "IoT – how global IT infrastructure already today changes our reality",
+        "starts_at": "2026-12-05T08:00:00+00:00",
+        "ends_at": "2026-12-05T16:00:00+00:00",
+        "all_day": false,
+        "city": "online",
+        "venue_name": null,
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "cancelled",
+          "cybersecurity",
+          "data",
+          "hardware",
+          "iot",
+          "learning",
+          "limited_seats",
+          "online",
+          "parking",
+          "practical",
+          "prerequisites",
+          "rodo",
+          "workshop"
+        ],
+        "level": "poczatkujacy",
+        "cost": "platne",
+        "url": "https://www.meetup.com/stacja-it-trojmiasto/events/317269584/",
+        "registration_url": null,
+        "description": "Obowiązkowa rejestracja i zakup biletów:\nhttps://stacja.it/produkt/iot-internet-rzeczy-jak-globalna-infrastruktura-it-juz-dzis-zmienia-nasza-rzeczywistosc/\n Warsztat weekendowy w godz. 9:00-17:00 (8 h) \n Czego się nauczysz?\n- Zrozumiesz bez technicznego żargonu, czym jest IoT: jak zbiera dane, gdzie je wysyła, kto je przetwarza i co z nich wynika.\n- Poznasz całą drogę danych: od czujnika, przez sieć (Wi-Fi, 5G…",
+        "description_en": "Mandatory registration and purchase of tickets:\nhttps://stacja.it/produkt/iot-internet-rzeczy-jak-globalna-infrastruktura-it-juz-dzis-zmienia-nasza-rzeczywistosc/\nWeekend workshop at 9:00-17:00 (8 h)\nWhat will you learn?\n- You will understand without technical jargon what IoT is: how it collects data, where it is sent, who processes it and what results from it.\n- You will learn the whole way of data: from the…",
+        "organizers": [
+          {
+            "slug": "stacja-it-trojmiasto",
+            "name": "Stacja IT Trójmiasto",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Meetup",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/stacja-it-trojmiasto/events/317269584/",
+          "source": "json-ld",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Kongres Energia z Polski – Local First",
+      "description": "Polska inwestuje w energetykę, infrastrukturę, transport, obronność i sektor cyfryzacji. Jaką rolę mogą odegrać przedsiębiorcy w projektach na Pomorzu? Jaką rolę mogą odegrać w tych projektach krajowi przedsiębiorcy? Jak zostać dostawcą dużego inwestora? Jakie wymagania trzeba spełnić? Jak przygotować firmę do ubiegania się o kontrakty? Na te i inne pytania odpowiemy 7 grudnia w Europejskim Centrum Solidarności…",
+      "start_date": "2026-12-07",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Politechnika Gdańska",
+        "address": "ul. Gabriela Narutowicza 11/12 80-233",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.371419,
+        "longitude": 18.619276,
+        "raw": "Politechnika Gdańska"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "conference",
+          "defense-tech",
+          "greentech",
+          "investor",
+          "manufacturing",
+          "prerequisites"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Politechnika Gdańska",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pg.edu.pl/wydarzenia/4675-kongres-energia-z-polski-local-first",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://pg.edu.pl/themes/custom/gdansktech/src/img/og-default.jpg",
+      "all_day": true,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "f2cbb98a-76b5-48bf-b4d9-c2388a24c807",
+      "raw": {
+        "id": "f2cbb98a-76b5-48bf-b4d9-c2388a24c807",
+        "slug": "kongres-energia-z-polski-local-first-f2cbb98a",
+        "title": "Kongres Energia z Polski – Local First",
+        "title_en": null,
+        "starts_at": "2026-12-06T23:00:00+00:00",
+        "ends_at": null,
+        "all_day": true,
+        "city": "Gdańsk",
+        "venue_name": "Politechnika Gdańska",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "conference",
+          "defense-tech",
+          "greentech",
+          "investor",
+          "manufacturing",
+          "prerequisites"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pg.edu.pl/wydarzenia/4675-kongres-energia-z-polski-local-first",
+        "registration_url": null,
+        "description": "Polska inwestuje w energetykę, infrastrukturę, transport, obronność i sektor cyfryzacji. Jaką rolę mogą odegrać przedsiębiorcy w projektach na Pomorzu?\n\nJaką rolę mogą odegrać w tych projektach krajowi przedsiębiorcy?\n\nJak zostać dostawcą dużego inwestora?\n\nJakie wymagania trzeba spełnić?\n\nJak przygotować firmę do ubiegania się o kontrakty?\n\nNa te i inne pytania odpowiemy 7 grudnia w Europejskim Centrum Solidarności…",
+        "description_en": "Poland is investing in energy, infrastructure, transport, defence and the digital sector. What role can entrepreneurs play in projects in Pomerania?\n\n• What role can domestic entrepreneurs play in these projects?\n• How to become a supplier to a large investor?\n• What requirements must be met?\n• How to prepare a company to bid for contracts?\n\nWe will answer these and other questions on December 7 at the European…",
+        "organizers": [
+          {
+            "slug": "politechnika-gdanska",
+            "name": "Politechnika Gdańska",
+            "type": "university",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "pg.edu.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pg.edu.pl/wydarzenia/4675-kongres-energia-z-polski-local-first",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Gabriela Narutowicza 11/12, Gdańsk",
+          "match": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska"
+        }
+      }
+    },
+    {
+      "title": "BeSecure CyberSec Konferencja 2026",
+      "description": "Ponad 1000 profesjonalistów, decydentów i ekspertów cyberbezpieczeństwa, 5 scen i dwa dni pełne wiedzy, inspiracji i networkingu. Tak właśnie zapowiada się BeSecure 2026, jedno z najważniejszych wydarzeń poświęconych cyberbezpieczeństwu w regionie Morza Bałtyckiego. 7 grudnia odbędzie się konferencja z udziałem czołowych ekspertów z Polski i zagranicy, a 8 grudnia zaplanowano dzień warsztatowy.",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-09",
+      "duration_days": 3,
+      "start_time": "09:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "AmberExpo",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "AmberExpo"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "besecure",
+          "community",
+          "conference",
+          "cybersecurity",
+          "english",
+          "fleet",
+          "it",
+          "keynote",
+          "networking",
+          "offline",
+          "online",
+          "pitch",
+          "port-tech",
+          "samorząd",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "CODE:ME",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://besecure.cc/pl/",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": "https://besecure.cc/pl/",
+      "image_url": null,
+      "all_day": false,
+      "is_online": true,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ef210aef-2329-4039-a167-d3cb408c4519",
+      "raw": {
+        "id": "ef210aef-2329-4039-a167-d3cb408c4519",
+        "slug": "besecure-cybersec-konferencja-2026-ef210aef",
+        "title": "BeSecure CyberSec Konferencja 2026",
+        "title_en": "BeSecure CyberSec Conference 2026",
+        "starts_at": "2026-12-07T08:00:00+00:00",
+        "ends_at": "2026-12-08T23:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "AmberExpo",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "besecure",
+          "community",
+          "conference",
+          "cybersecurity",
+          "english",
+          "fleet",
+          "it",
+          "keynote",
+          "networking",
+          "offline",
+          "online",
+          "pitch",
+          "port-tech",
+          "samorząd",
+          "workshop"
+        ],
+        "level": "poczatkujacy",
+        "cost": "platne",
+        "url": "https://besecure.cc/pl/",
+        "registration_url": "https://besecure.cc/pl/",
+        "description": "Ponad 1000 profesjonalistów, decydentów i ekspertów cyberbezpieczeństwa, 5 scen i dwa dni pełne wiedzy, inspiracji i networkingu. Tak właśnie zapowiada się BeSecure 2026, jedno z najważniejszych wydarzeń poświęconych cyberbezpieczeństwu w regionie Morza Bałtyckiego. 7 grudnia odbędzie się konferencja z udziałem czołowych ekspertów z Polski i zagranicy, a 8 grudnia zaplanowano dzień warsztatowy.",
+        "description_en": "About the Conference\nWhat is\nBeSecure\nBeSecure is more than just a conference\n\n– it is a driving force in the region’s cybersecurity ecosystem,\n\nbringing together business leaders, innovators, policymakers, and security professionals to exchange ideas, forge partnerships, and address today’s most pressing cyber challenges.\n\nFrom inspiring keynotes and thought-provoking panel discussions to practical workshops and a…",
+        "organizers": [
+          {
+            "slug": "codeme",
+            "name": "CODE:ME",
+            "type": "company",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "codeme.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "SMART MINDS. Sztuczna inteligencja, Autentyczne myślenie (warsztat)",
+      "description": "Zapraszamy studentki i studentów Politechniki Gdańskiej na warsztat o odpowiedzialnym projektowaniu i wdrażaniu AI . Na przykładach generatywnej AI, autonomicznych agentów i robotów przećwiczysz umiejętności przydatne w pracy z technologią. Nauczysz się kwestionować założenia, dostrzegać ryzyko i uzasadniać własne decyzje. Warsztat poprowadzi Karolina Kodzielewska , która łączy doświadczenie w testowaniu…",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-07",
+      "duration_days": 1,
+      "start_time": "17:00:00",
+      "end_time": "19:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Gdansk University of Technology Main Building",
+        "address": "ul. Gabriela Narutowicza 11/12 80-233",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.371419,
+        "longitude": 18.619276,
+        "raw": "Gdansk University of Technology Main Building"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "ai-agents",
+          "generative-ai",
+          "learning",
+          "offline",
+          "practical",
+          "robotics",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Agnieszka Niekurzak",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pg.edu.pl/wydarzenia/4735-smart-minds-sztuczna-inteligencja-autentyczne-myslenie-warsztat",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": "https://luma.com/4n3a4pal",
+      "image_url": "https://cdn.files.pg.edu.pl/main/PG%20BH/www_aktualno%C5%9Bci/startup/smart%20minds_szkolenie.png",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ddf34d87-ad7c-4766-aa44-809edfbae29d",
+      "raw": {
+        "id": "ddf34d87-ad7c-4766-aa44-809edfbae29d",
+        "slug": "smart-minds-sztuczna-inteligencja-autentyczne-myslenie-warsztat-ddf34d87",
+        "title": "SMART MINDS. Sztuczna inteligencja, Autentyczne myślenie (warsztat)",
+        "title_en": "SMART MINDS. Artificial Intelligence. Authentic Thinking.",
+        "starts_at": "2026-12-07T16:00:00+00:00",
+        "ends_at": "2026-12-07T18:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Gdansk University of Technology Main Building",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "ai-agents",
+          "generative-ai",
+          "learning",
+          "offline",
+          "practical",
+          "robotics",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pg.edu.pl/wydarzenia/4735-smart-minds-sztuczna-inteligencja-autentyczne-myslenie-warsztat",
+        "registration_url": "https://luma.com/4n3a4pal",
+        "description": "Zapraszamy studentki i studentów Politechniki Gdańskiej na\n\nwarsztat o odpowiedzialnym projektowaniu i wdrażaniu AI\n\n. Na przykładach generatywnej AI, autonomicznych agentów i robotów przećwiczysz umiejętności przydatne w pracy z technologią. Nauczysz się kwestionować założenia, dostrzegać ryzyko i uzasadniać własne decyzje.\n\nWarsztat poprowadzi\n\nKarolina Kodzielewska\n\n, która łączy doświadczenie w testowaniu…",
+        "description_en": "How can independent thinking and a responsible approach to AI become a professional advantage?\n\nWe invite students of Gdańsk University of Technology to a workshop on responsible design and implementation of AI. On the examples of generative AI, autonomous agents and robots, you will practice skills useful in working with technology. You will learn to challenge assumptions, recognize risks and justify your own…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Agnieszka Niekurzak",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "pg.edu.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pg.edu.pl/wydarzenia/4735-smart-minds-sztuczna-inteligencja-autentyczne-myslenie-warsztat",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Gabriela Narutowicza 11/12, Gdańsk",
+          "match": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska"
+        }
+      }
+    },
+    {
+      "title": "BeSecure 2026 - Warsztaty",
+      "description": "Praktyczne warsztaty i stołowe ćwiczenia symulacji kryzysowych. 8 grudnia 2026 | Polsat Plus Arena Gdańsk BeSecure 2026 — 7-8 grudnia 2026 Dzień 1 | Poniedziałek 7 grudnia Konferencja Kup bilet na konferencję JESTEŚ TUTAJ Dzień 2 | Wtorek 8 grudnia Warsztaty Przeglądanie warsztatów Więcej informacji na temat pełnego programu wydarzenia można znaleźć na stronie www.besecure.cc Ważne informacje organizacyjne: •…",
+      "start_date": "2026-12-08",
+      "end_date": "2026-12-08",
+      "duration_days": 1,
+      "start_time": "09:00:00",
+      "end_time": "09:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Polsat Plus Arena",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.389971,
+        "longitude": 18.640307,
+        "raw": "Polsat Plus Arena"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "bluetech",
+          "bring_your_own",
+          "conference",
+          "cybersecurity",
+          "english",
+          "fintech",
+          "kultura",
+          "offline",
+          "practical",
+          "prerequisites",
+          "space",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://evenea.pl/wydarzenie/besecure-2026-workshops-yim8x2l4",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "95967f5e-ff0b-4004-98ed-15d1d4fe80f7",
+      "raw": {
+        "id": "95967f5e-ff0b-4004-98ed-15d1d4fe80f7",
+        "slug": "besecure-2026-warsztaty-95967f5e",
+        "title": "BeSecure 2026 - Warsztaty",
+        "title_en": "BeSecure 2026 - Workshops",
+        "starts_at": "2026-12-08T08:00:00+00:00",
+        "ends_at": "2026-12-08T08:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Polsat Plus Arena",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "bluetech",
+          "bring_your_own",
+          "conference",
+          "cybersecurity",
+          "english",
+          "fintech",
+          "kultura",
+          "offline",
+          "practical",
+          "prerequisites",
+          "space",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://evenea.pl/wydarzenie/besecure-2026-workshops-yim8x2l4",
+        "registration_url": null,
+        "description": "Praktyczne warsztaty i stołowe ćwiczenia symulacji kryzysowych.\n\n8 grudnia 2026 | Polsat Plus Arena Gdańsk\n\nBeSecure 2026 — 7-8 grudnia 2026\n\nDzień 1 | Poniedziałek 7 grudnia Konferencja Kup bilet na konferencję JESTEŚ TUTAJ Dzień 2 | Wtorek 8 grudnia Warsztaty Przeglądanie warsztatów\n\nWięcej informacji na temat pełnego programu wydarzenia można znaleźć na stronie www.besecure.cc\n\nWażne informacje organizacyjne:\n\n•…",
+        "description_en": "Practical hands-on workshops and tabletop crisis simulation exercises.\n\nDecember 8, 2026 | Polsat Plus Arena Gdańsk\n\nBeSecure 2026 — December 7-8, 2026\n\nDay 1 | Monday December 7 Conference Buy Conference Ticket YOU ARE HERE Day 2 | Tuesday December 8 Workshops Browsing Workshops\n\nFor more details on the full event program, visit www.besecure.cc\n\nImportant organizational information:\n\n• Participation in workshops…",
+        "organizers": [],
+        "source_name": "Evenea",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "geocoded_from": {
+          "query": "Polsat Plus Arena, Gdańsk",
+          "match": "Polsat Plus Arena Gdańsk, Żaglowa, Narwik, Letnica, Gdańsk, województwo pomorskie, 80-560, Polska"
+        }
+      }
+    },
+    {
+      "title": "Tipi UX Gdańsk #panel dyskusyjny",
+      "description": "Świąteczny panel dyskusyjny, by podnieść Twoją wiarę w UX na rok 2027! Będą przekąski i napoje!!!! ~~~~ Podczas panelu dyskusyjnego porozmawiamy o wartości, jaką szeroki wachlarz narzędzi i umiejętności z zakresu UX nadal wnosi do organizacji. Z perspektywy korporacji przyjrzymy się temu, w jakich rolach projektant oraz badacz doskonale się odnajdą, a których nie sposób zautomatyzować. Zapraszamy do dyskusji o…",
+      "start_date": "2026-12-08",
+      "end_date": "2026-12-08",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Hapag-Lloyd Knowledge Center",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Hapag-Lloyd Knowledge Center"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "food",
+          "kultura",
+          "offline",
+          "panel",
+          "product",
+          "space",
+          "tipi-ux",
+          "ui",
+          "ux",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://evenea.pl/wydarzenie/tipi-ux-gdansk-panel-dyskusyjny-ocdvibj0",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": "https://app.evenea.pl/event/tipiuxgdansk/",
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "182cf18f-95b1-46b0-be9c-dea11367f168",
+      "raw": {
+        "id": "182cf18f-95b1-46b0-be9c-dea11367f168",
+        "slug": "tipi-ux-gdansk-panel-dyskusyjny-182cf18f",
+        "title": "Tipi UX Gdańsk #panel dyskusyjny",
+        "title_en": "Tipi UX Gdańsk #discussion panel",
+        "starts_at": "2026-12-08T17:00:00+00:00",
+        "ends_at": "2026-12-08T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Hapag-Lloyd Knowledge Center",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "food",
+          "kultura",
+          "offline",
+          "panel",
+          "product",
+          "space",
+          "tipi-ux",
+          "ui",
+          "ux"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://evenea.pl/wydarzenie/tipi-ux-gdansk-panel-dyskusyjny-ocdvibj0",
+        "registration_url": "https://app.evenea.pl/event/tipiuxgdansk/",
+        "description": "Świąteczny panel dyskusyjny, by podnieść Twoją wiarę w UX na rok 2027! \n\nBędą przekąski i napoje!!!! \n\n~~~~\n\nPodczas panelu dyskusyjnego porozmawiamy o wartości, jaką szeroki wachlarz narzędzi i umiejętności z zakresu UX nadal wnosi do organizacji. Z perspektywy korporacji przyjrzymy się temu, w jakich rolach projektant oraz badacz doskonale się odnajdą, a których nie sposób zautomatyzować. Zapraszamy do dyskusji o…",
+        "description_en": "Christmas panel discussion to boost your faith in UX for 2027!\n\nThere will be snacks and drinks!!!!\n\n~~~~\n\nDuring the panel discussion, we will talk about the value that a wide range of UX tools and skills continues to bring to organisations. From a corporate perspective, we will look at the roles in which designers and researchers will feel perfectly at home, and those that cannot be automated. We invite you to…",
+        "organizers": [],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+      "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta? W takim razie ten event jest dla Ciebie. Spotykamy się ponownie 8 grudnia o 18:45 Peron 5 — Galeria Metropolia, Wrzeszcz Podczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób…",
+      "start_date": "2026-12-08",
+      "end_date": "2026-12-08",
+      "duration_days": 1,
+      "start_time": "18:45:00",
+      "end_time": "21:45:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Peron 5",
+        "address": "Peron 5",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.357361,
+        "longitude": 18.645066,
+        "raw": "Peron 5"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "angel",
+          "community",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Tamara Kalichava",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://luma.com/312ftcf2",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1920,height=1920/uploads/rb/710ea723-81e4-47ea-9710-9f2ea80a9e2f.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "bfe39250-9f34-4d50-8e68-2d37c6d225d7",
+      "raw": {
+        "id": "bfe39250-9f34-4d50-8e68-2d37c6d225d7",
+        "slug": "investor-meetup-wiedza-networking-i-rozwoj-bfe39250",
+        "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+        "title_en": "Investor Meetup | Knowledge, Networking and Development",
+        "starts_at": "2026-12-08T17:45:00+00:00",
+        "ends_at": "2026-12-08T20:45:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Peron 5",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "angel",
+          "community",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ],
+        "level": "kazdy",
+        "cost": "platne",
+        "url": "https://luma.com/312ftcf2",
+        "registration_url": null,
+        "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta?\n\nW takim razie ten event jest dla Ciebie.\n\n Spotykamy się ponownie 8 grudnia o 18:45\n Peron 5 — Galeria Metropolia, Wrzeszcz\n\nPodczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób…",
+        "description_en": "Are you interested in investing, business or just want to meet ambitious people from the Tri-City?\n\nThen this event is for you.\n\n We meet again on 8 December at 18:45\n Peron 5 — Metropolia gallery, Wrzeszcz\n\nDuring the event you will hear practical presentations about investing, business and building valuable relationships and you will take part in speed networking, thanks to which you will meet many new people in a…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Tamara Kalichava",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "79d2f647-95e8-4cfc-9625-a47a72d08cb0",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://luma.com/312ftcf2",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Peron 5, Gdańsk",
+          "match": "peron 5, Podwale Grodzkie, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-854, Polska"
+        }
+      }
+    },
+    {
+      "title": "Nanopore Day",
+      "description": "Nanopore Day Weronika Gomuła Link do rejestracji: https://docs.google.com/forms/d/e/1FAIpQLScDKv1egYKmQul-wlYzIaaF3GXAXUnE94KOS22O7H74sQCBNQ/viewform Link do agendy wydarzenia: https://tinyurl.com/NanoporeDay Nanopore Day UCS, ul. Marii Skłodowskiej-Curie 3C, Gdańsk śr., 9 Gru. 2026 - 12:00 śr., 9 Gru. 2026 - 12:00 16 09 30 00",
+      "start_date": "2026-12-09",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "12:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "ul. Marii Skłodowskiej-Curie 3C",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "ul. Marii Skłodowskiej-Curie 3C"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "biotech",
+          "conference",
+          "deeptech",
+          "medtech",
+          "nanopore"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://gumed.edu.pl/pl/kalendarium/nanopore-day",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": "https://docs.google.com/forms/d/e/1FAIpQLScDKv1egYKmQul-wlYzIaaF3GXAXUnE94KOS22O7H74sQCBNQ/viewform",
+      "image_url": null,
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "8db43051-2f87-41ec-939d-239dec80a424",
+      "raw": {
+        "id": "8db43051-2f87-41ec-939d-239dec80a424",
+        "slug": "nanopore-day-8db43051",
+        "title": "Nanopore Day",
+        "title_en": null,
+        "starts_at": "2026-12-09T11:00:00+00:00",
+        "ends_at": null,
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "ul. Marii Skłodowskiej-Curie 3C",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "biotech",
+          "conference",
+          "deeptech",
+          "medtech",
+          "nanopore"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://gumed.edu.pl/pl/kalendarium/nanopore-day",
+        "registration_url": "https://docs.google.com/forms/d/e/1FAIpQLScDKv1egYKmQul-wlYzIaaF3GXAXUnE94KOS22O7H74sQCBNQ/viewform",
+        "description": "Nanopore Day Weronika Gomuła\n\nLink do rejestracji: https://docs.google.com/forms/d/e/1FAIpQLScDKv1egYKmQul-wlYzIaaF3GXAXUnE94KOS22O7H74sQCBNQ/viewform\n\nLink do agendy wydarzenia: https://tinyurl.com/NanoporeDay\n\nNanopore Day\n\nUCS, ul. Marii Skłodowskiej-Curie 3C, Gdańsk\n\nśr., 9 Gru. 2026 - 12:00 śr., 9 Gru. 2026 - 12:00 16 09 30 00",
+        "description_en": "Nanopore Day by Veronika Gomuła\n\nRegistration link: https://docs.google.com/forms/d/e/1FAIpQLScDKv1egYKmQul-wlYzIaaF3GXAXUnE94KOS22O7H74sQCBNQ/viewform\n\nLink do agendy wydarzenia: https://tinyurl.com/NanoporeDay\n\nNanopore Day\n\nUCS, ul. Marii Skłodowskiej-Curie 3C, Poland\n\nWed, 9 Dec 2026 - 12:00 Wed, 9 Dec 2026 - 12:00 16 09 30 00",
+        "organizers": [],
+        "source_name": "gumed.edu.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Od Inżyniera do Foundera #3",
+      "description": "Tym razem gościem cyklu \"Od inżyniera do foundera\" będzie Grzegorz Borowski - współzałożyciel i CEO Infoshare , jednej z największych konferencji technologiczno-startupowych w Europie Środkowo-Wschodniej. Jego doświadczenie to połączenie świata technologii, biznesu i przedsiębiorczości. Od pracy w branży IT i rozwoju produktów technologicznych, przez stworzenie jednego z najbardziej rozpoznawalnych wydarzeń…",
+      "start_date": "2026-12-09",
+      "end_date": "2026-12-09",
+      "duration_days": 1,
+      "start_time": "17:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Gdansk University of Technology Main Building",
+        "address": "ul. Gabriela Narutowicza 11/12 80-233",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.371419,
+        "longitude": 18.619276,
+        "raw": "Gdansk University of Technology Main Building"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "conference",
+          "edukacja",
+          "founder",
+          "infoshare",
+          "meetup",
+          "networking",
+          "startup"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Anna Szczerbyna",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pg.edu.pl/wydarzenia/4736-od-inzyniera-do-foundera-3",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": "https://luma.com/m3wdg5w8",
+      "image_url": "https://cdn.files.pg.edu.pl/main/PG%20BH/www_aktualno%C5%9Bci/startup/od%20in%C5%BC%20do%20found__3.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "a149b82d-8e0d-4496-8963-153ad4b96ad3",
+      "raw": {
+        "id": "a149b82d-8e0d-4496-8963-153ad4b96ad3",
+        "slug": "od-inzyniera-do-foundera-3-a149b82d",
+        "title": "Od Inżyniera do Foundera #3",
+        "title_en": "From Engineer to Founder #3",
+        "starts_at": "2026-12-09T16:00:00+00:00",
+        "ends_at": "2026-12-09T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Gdansk University of Technology Main Building",
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "community",
+          "edukacja",
+          "founder",
+          "infoshare",
+          "meetup",
+          "networking",
+          "startup"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pg.edu.pl/wydarzenia/4736-od-inzyniera-do-foundera-3",
+        "registration_url": "https://luma.com/m3wdg5w8",
+        "description": "Tym razem gościem cyklu \"Od inżyniera do foundera\" będzie\n\nGrzegorz Borowski - współzałożyciel i CEO Infoshare\n\n, jednej z największych konferencji technologiczno-startupowych w Europie Środkowo-Wschodniej.\n\nJego doświadczenie to połączenie świata technologii, biznesu i przedsiębiorczości. Od pracy w branży IT i rozwoju produktów technologicznych, przez stworzenie jednego z najbardziej rozpoznawalnych wydarzeń…",
+        "description_en": "The third meeting of the “From Engineer to Founder” series, addressed to students interested in entrepreneurship, new technologies and building their own projects and startups.\n\nThis time our guest will be Grzegorz Borowski - co-founder and CEO of Infoshare, one of the largest technology and startup conferences in Central and Eastern Europe.\n\nHis experience is a combination of the worlds of technology, business and…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Anna Szczerbyna",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pg.edu.pl/wydarzenia/4736-od-inzyniera-do-foundera-3",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Gabriela Narutowicza 11/12, Gdańsk",
+          "match": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska"
+        }
+      }
+    },
+    {
+      "title": "DevFest 2026 with GDG 3City",
+      "description": "Dołącz do nas na DevFest 2026 z GDG 3City! Nasze największe wydarzenie w roku zbiera programistów z całego Trójmiasta na rozmowy techniczne, pizzę i czas na nadrobienie zaległości. Posłuchaj, nad czym pracowali inni programiści, i wyjdź poza gotowy projekt: jak wszystko działa, dlaczego podjęto pewne decyzje i co zrobiliby inaczej następnym razem. Przynieś swoje pytania i zostań na rozmowy między wykładami…",
+      "start_date": "2026-12-09",
+      "end_date": "2026-12-09",
+      "duration_days": 1,
+      "start_time": "17:30:00",
+      "end_time": "21:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "STARTER",
+        "address": "3B Lęborska 80-386",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.404816,
+        "longitude": 18.576141,
+        "raw": "STARTER"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "android",
+          "angular",
+          "bring_your_own",
+          "build with ai",
+          "cloud",
+          "community",
+          "conference",
+          "devfest",
+          "devops",
+          "english",
+          "gcp",
+          "gemini",
+          "google",
+          "google cloud",
+          "lecture",
+          "llm",
+          "meetup",
+          "mobile",
+          "networking",
+          "offline",
+          "practical",
+          "prerequisites",
+          "serverless",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "GDG 3City",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://gdg.community.dev/events/details/google-gdg-3city-presents-devfest-2026-with-gdg-3city/",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": "https://gdg.community.dev/events/details/google-gdg-3city-presents-devfest-2026-with-gdg-3city/",
+      "image_url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,q_auto:good/v1/gcs/platform-data-goog/events/blob_svyr4dn",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "89222ddc-bc74-45e9-8d97-fe6a4684cd11",
+      "raw": {
+        "id": "89222ddc-bc74-45e9-8d97-fe6a4684cd11",
+        "slug": "devfest-2026-with-gdg-3city-89222ddc",
+        "title": "DevFest 2026 with GDG 3City",
+        "title_en": "DevFest 2026 with GDG 3City",
+        "starts_at": "2026-12-09T16:30:00+00:00",
+        "ends_at": "2026-12-09T20:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "STARTER",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "android",
+          "angular",
+          "bring_your_own",
+          "build with ai",
+          "cloud",
+          "community",
+          "conference",
+          "devfest",
+          "devops",
+          "english",
+          "gcp",
+          "gemini",
+          "google",
+          "google cloud",
+          "lecture",
+          "llm",
+          "meetup",
+          "mobile",
+          "networking",
+          "offline",
+          "practical",
+          "prerequisites",
+          "serverless"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://gdg.community.dev/events/details/google-gdg-3city-presents-devfest-2026-with-gdg-3city/",
+        "registration_url": "https://gdg.community.dev/events/details/google-gdg-3city-presents-devfest-2026-with-gdg-3city/",
+        "description": "Dołącz do nas na DevFest 2026 z GDG 3City! Nasze największe wydarzenie w roku zbiera programistów z całego Trójmiasta na rozmowy techniczne, pizzę i czas na nadrobienie zaległości.\n\nPosłuchaj, nad czym pracowali inni programiści, i wyjdź poza gotowy projekt: jak wszystko działa, dlaczego podjęto pewne decyzje i co zrobiliby inaczej następnym razem.\n\nPrzynieś swoje pytania i zostań na rozmowy między wykładami…",
+        "description_en": "Join us for DevFest 2026 with GDG 3City! Our biggest event of the year brings developers from across Tricity together for technical talks, pizza and time to catch up.\n\nHear what other developers have been working on and go beyond the finished project: how things work, why certain decisions were made and what they’d do differently next time.\n\nBring your questions and stay for the conversations between talks. Come…",
+        "organizers": [
+          {
+            "slug": "gdg-3city",
+            "name": "GDG 3City",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Meetup",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://gdg.community.dev/events/details/google-gdg-3city-presents-devfest-2026-with-gdg-3city/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "3B Lęborska, Gdańsk",
+          "match": "Gdański Inkubator Przedsiębiorczości, 3B, Lęborska, Mała Warszawa, Przymorze Małe, Gdańsk, województwo pomorskie, 80-386, Polska"
+        }
+      }
+    },
+    {
+      "title": "Founder a zespół – jak postawa i nawyki lidera kształtują kulturę startupu (cykl warsztatów)",
+      "description": "Podczas warsztatów zobaczysz, jak Twoje zachowania wpływają na sposób pracy zespołu. Przyjrzysz się podziałowi odpowiedzialności, komunikowaniu oczekiwań i reagowaniu na błędy. Opracujesz praktyki wspierające otwartą komunikację i współpracę. Każde spotkanie to przestrzeń do refleksji nad własnym sposobem działania i przygotowania konkretnych zmian do wdrożenia w swoim startupie. Rejestracja dla…",
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-10",
+      "duration_days": 1,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Gdansk University of Technology Main Building",
+        "address": "ul. Gabriela Narutowicza 11/12 80-233",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.371419,
+        "longitude": 18.619276,
+        "raw": "Gdansk University of Technology Main Building"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "community",
+          "edukacja",
+          "founder",
+          "kultura",
+          "luma",
+          "mentoring",
+          "offline",
+          "product",
+          "szkolenie",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Agnieszka Niekurzak",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pg.edu.pl/wydarzenia/4731-founder-zespol-jak-postawa-i-nawyki-lidera-ksztaltuja-kulture-startupu-cykl-warsztatow",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": "https://luma.com/ekwru4iq",
+      "image_url": "https://cdn.files.pg.edu.pl/main/PG%20BH/www_aktualno%C5%9Bci/startup/Funder%20warsztaty_www.png",
+      "all_day": true,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "b31447ae-dfe8-4a03-b214-102a25dd2332",
+      "raw": {
+        "id": "b31447ae-dfe8-4a03-b214-102a25dd2332",
+        "slug": "founder-a-zespol-jak-postawa-i-nawyki-lidera-ksztaltuja-kulture-startupu-cykl-warsztatow-b31447ae",
+        "title": "Founder a zespół – jak postawa i nawyki lidera kształtują kulturę startupu (cykl warsztatów)",
+        "title_en": "Founder and Team – How a Leader's Attitude and Habits Shape Startup Culture (workshop series)",
+        "starts_at": "2026-12-10T15:00:00+00:00",
+        "ends_at": "2026-12-10T19:00:00+00:00",
+        "all_day": true,
+        "city": "Gdańsk",
+        "venue_name": "Gdansk University of Technology Main Building",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "community",
+          "edukacja",
+          "founder",
+          "kultura",
+          "luma",
+          "mentoring",
+          "offline",
+          "product",
+          "szkolenie",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pg.edu.pl/wydarzenia/4731-founder-zespol-jak-postawa-i-nawyki-lidera-ksztaltuja-kulture-startupu-cykl-warsztatow",
+        "registration_url": "https://luma.com/ekwru4iq",
+        "description": "Podczas warsztatów zobaczysz, jak Twoje zachowania wpływają na sposób pracy zespołu. Przyjrzysz się podziałowi odpowiedzialności, komunikowaniu oczekiwań i reagowaniu na błędy. Opracujesz praktyki wspierające otwartą komunikację i współpracę.\n\nKażde spotkanie to przestrzeń do refleksji nad własnym sposobem działania i przygotowania konkretnych zmian do wdrożenia w swoim startupie.\n\nRejestracja dla…",
+        "description_en": "During the workshop, you will see how your behaviours affect the way the team works. You will look at the division of responsibility, communicating expectations and responding to errors. You will develop practices that support open communication and collaboration.\n\nEach meeting is a space for reflection on your own way of working and preparing specific changes to be implemented in your startup.\n\nRegistration for…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Agnieszka Niekurzak",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://pg.edu.pl/wydarzenia/4731-founder-zespol-jak-postawa-i-nawyki-lidera-ksztaltuja-kulture-startupu-cykl-warsztatow",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Gabriela Narutowicza 11/12, Gdańsk",
+          "match": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska"
+        }
+      }
+    },
+    {
+      "title": "[BEZPŁATNIE] Szybka i tania klasyfikacja AI z wykorzystaniem modelu Jev",
+      "description": "Obowiązkowa bezpłatna rejestracja: https://stacja.it/produkt/bezplatnie-szybka-i-tania-klasyfikacja-ai-z-wykorzystaniem-modelu-jev/ Warsztat wieczorny w godz. 17:00-21:00 (4 h) Czego się nauczysz? W trakcie warsztatu poznasz model Jev, który jest szybkim i tanim klasyfikatorem AI. W odróżnieniu od dużych modeli językowych Jev nie generuje tekstu, ale na jego podstawie jest w stanie wykonać klasyfikację. Poznasz…",
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-10",
+      "duration_days": 1,
+      "start_time": "17:00:00",
+      "end_time": "21:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "online",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "data",
+          "fintech",
+          "jev",
+          "jupyter",
+          "learning",
+          "limited_seats",
+          "llm",
+          "practical",
+          "prerequisites",
+          "python",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Stacja IT Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/stacja-it-trojmiasto/events/317267990/",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536957587/676x676.jpg",
+      "all_day": false,
+      "is_online": true,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "a62f7529-c081-43de-9b59-c41f45b08ced",
+      "raw": {
+        "id": "a62f7529-c081-43de-9b59-c41f45b08ced",
+        "slug": "bezplatnie-szybka-i-tania-klasyfikacja-ai-z-wykorzystaniem-modelu-jev-a62f7529",
+        "title": "[BEZPŁATNIE] Szybka i tania klasyfikacja AI z wykorzystaniem modelu Jev",
+        "title_en": "[FREE] Fast and cheap AI classification using Jev model",
+        "starts_at": "2026-12-10T16:00:00+00:00",
+        "ends_at": "2026-12-10T20:00:00+00:00",
+        "all_day": false,
+        "city": "online",
+        "venue_name": null,
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "data",
+          "fintech",
+          "jev",
+          "jupyter",
+          "learning",
+          "limited_seats",
+          "llm",
+          "practical",
+          "prerequisites",
+          "python",
+          "workshop"
+        ],
+        "level": "poczatkujacy",
+        "cost": "bezplatne",
+        "url": "https://www.meetup.com/stacja-it-trojmiasto/events/317267990/",
+        "registration_url": null,
+        "description": "Obowiązkowa bezpłatna rejestracja:\nhttps://stacja.it/produkt/bezplatnie-szybka-i-tania-klasyfikacja-ai-z-wykorzystaniem-modelu-jev/\n Warsztat wieczorny w godz. 17:00-21:00 (4 h) \n Czego się nauczysz?\nW trakcie warsztatu poznasz model Jev, który jest szybkim i tanim klasyfikatorem AI. W odróżnieniu od dużych modeli językowych Jev nie generuje tekstu, ale na jego podstawie jest w stanie wykonać klasyfikację. Poznasz…",
+        "description_en": "Mandatory free registration:\nhttps://stacja.it/produkt/bezplatnie-szybka-i-tania-klasyfikacja-ai-z-wykorzystaniem-modelu-jev/\nEvening workshop at 17:00-21:00 (4 hours)\nWhat will you learn?\nDuring the workshop, you will get to know the Jev model, which is a fast and cheap AI classifier. Unlike large language models, Jev does not generate text, but is able to perform a classification based on it. You will learn the…",
+        "organizers": [
+          {
+            "slug": "stacja-it-trojmiasto",
+            "name": "Stacja IT Trójmiasto",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Meetup",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/stacja-it-trojmiasto/events/317267990/",
+          "source": "json-ld",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "35. spotkanie Data Community Trójmiasto - Gdynia",
+      "description": "Cześć! Zapraszamy na 35. spotkanie Trójmiejskiej Grupy Data Community! Więcej informacji wkrótce. Udział w wydarzeniu jest jak zawsze bezpłatny, jednak ze względów logistycznych prosimy o rejestrację przez Meetup oraz przybycie przed 18:00. Szczegóły wydarzenia Data: Środa, 16 grudnia ⏰ Godzina: 18:00 Miejsce: Biuro DNV, Ul. Łużycka 6E, Gdynia Jest to budynek E (ten z Logiem DNV na górze). Sala znajduje się na…",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-16",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "22:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "DNV Business Assurance Poland",
+        "address": "Łużycka 6e, 81-537 Gdynia, Poland, Gdynia",
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "DNV Business Assurance Poland"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "big-data",
+          "community",
+          "data-engineering",
+          "data-science",
+          "food",
+          "meetup",
+          "networking",
+          "offline",
+          "panel"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Data Community Trojmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/data-community-trojmiasto/events/317070841/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536724133/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "53750124-d961-470c-8748-f7bf6be1a2d9",
+      "raw": {
+        "id": "53750124-d961-470c-8748-f7bf6be1a2d9",
+        "slug": "35-spotkanie-data-community-trojmiasto-gdynia-53750124",
+        "title": "35. spotkanie Data Community Trójmiasto - Gdynia",
+        "title_en": "35th Data Community Trójmiasto - Gdynia meeting",
+        "starts_at": "2026-12-16T17:00:00+00:00",
+        "ends_at": "2026-12-16T21:00:00+00:00",
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "DNV Business Assurance Poland",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "big-data",
+          "community",
+          "data-engineering",
+          "data-science",
+          "food",
+          "meetup",
+          "networking",
+          "offline",
+          "panel"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://www.meetup.com/data-community-trojmiasto/events/317070841/",
+        "registration_url": null,
+        "description": "Cześć!\nZapraszamy na 35. spotkanie Trójmiejskiej Grupy Data Community!\nWięcej informacji wkrótce.\nUdział w wydarzeniu jest jak zawsze bezpłatny, jednak ze względów logistycznych prosimy o rejestrację przez Meetup oraz przybycie przed 18:00.\nSzczegóły wydarzenia\n Data: Środa, 16 grudnia\n⏰ Godzina: 18:00\n Miejsce: Biuro DNV, Ul. Łużycka 6E, Gdynia\nJest to budynek E (ten z Logiem DNV na górze). Sala znajduje się na…",
+        "description_en": "Bye! Welcome to 35. Data Community Tricity Group meeting!\n\nMore information soon. Participation in the event is free as always, but for logistical reasons please register by Meetup and arrive before 18:00.\n\nEvent Details  Date: Wednesday, 16 December  Time: 18:00  Location: DNV Office, Ul. Łużycka 6E, Gdynia\n\nIt is building E (the one with the DNV log on top). The hall is located on the ground floor of – to the left…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Data Community Trojmiasto",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Meetup",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/data-community-trojmiasto/events/317070841/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #30",
+      "description": "TBD PJATK Targ Drzewny 9/11 · Gdańsk Po schodach od wejścia na 2 piętro, sala A206. Więcej informacji: https://www.meetup.com/hs3city/events/316453800/",
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-18",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453800/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453800/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "570ebdec-a400-4a0b-b043-8c0accc6b980",
+      "raw": {
+        "id": "570ebdec-a400-4a0b-b043-8c0accc6b980",
+        "slug": "games-visuals-trojmiasto-30-570ebdec",
+        "title": "Games & Visuals Trójmiasto #30",
+        "title_en": "Games & Visuals Trójmiasto #30",
+        "starts_at": "2026-12-18T17:00:00+00:00",
+        "ends_at": "2026-12-18T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453800/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453800/",
+        "description": "TBD\n\nPJATK\n\nTarg Drzewny 9/11 · Gdańsk\n\nPo schodach od wejścia na 2 piętro, sala A206.\n\nWięcej informacji:\n\nhttps://www.meetup.com/hs3city/events/316453800/",
+        "description_en": "TBD\n\nPJATK\n\nTarg Drzewny 9/11 · Gdańsk\n\nUp the stairs from the entrance to the 2nd floor, room A206.\n\nMore information:\n\nhttps://www.meetup.com/hs3city/events/316453800/",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453800/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "Health Innovation Connect Day 2.0",
+      "description": "Health Innovation Connect Day 2.0 Julia Bereszczyńska Wkrótce więcej szczegółów. Atheneum Gedanense Novum, GUMed, Al. Zwycięstwa 41/42 w Gdańsku czw., 14 Sty. 2027 - 12:00 czw., 14 Sty. 2027 - 12:00 16 08 00 30",
+      "start_date": "2027-01-14",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "12:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "conference",
+          "medtech",
+          "networking"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Gdański Uniwersytet Medyczny",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://gumed.edu.pl/pl/kalendarium/health-innovation-connect-day-20",
+      "category": "conference",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "812783dd-e6b7-4041-a1c4-5e3597119519",
+      "raw": {
+        "id": "812783dd-e6b7-4041-a1c4-5e3597119519",
+        "slug": "health-innovation-connect-day-2-0-812783dd",
+        "title": "Health Innovation Connect Day 2.0",
+        "title_en": "Health Innovation Connect Day 2.0",
+        "starts_at": "2027-01-14T11:00:00+00:00",
+        "ends_at": null,
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": null,
+        "categories": [
+          "conference"
+        ],
+        "tags": [
+          "conference",
+          "medtech",
+          "networking"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://gumed.edu.pl/pl/kalendarium/health-innovation-connect-day-20",
+        "registration_url": null,
+        "description": "Health Innovation Connect Day 2.0 Julia Bereszczyńska\n\nWkrótce więcej szczegółów.\n\nAtheneum Gedanense Novum, GUMed, Al. Zwycięstwa 41/42 w Gdańsku\n\nczw., 14 Sty. 2027 - 12:00 czw., 14 Sty. 2027 - 12:00 16 08 00 30",
+        "description_en": "Health Innovation Connect Day 2.0 Julia Bereszczyńska\n\nMore details soon.\n\nAtheneum Gedanense Novum, GUMed, Al. Zwycięstwa 41/42 in Gdańsk\n\nThu. , 14 Jan. 2027 - 12:00 Thu , 14 Jan. 12:00 16 08 00 30",
+        "organizers": [
+          {
+            "slug": "gumed",
+            "name": "Gdański Uniwersytet Medyczny",
+            "type": "university",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "gumed.edu.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #31",
+      "description": "TBD",
+      "start_date": "2027-01-15",
+      "end_date": "2027-01-15",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "graphics",
+          "meetup",
+          "networking",
+          "offline",
+          "visuals"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453802/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453802/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "5da8c809-68ff-41dc-b640-967ea2dd799a",
+      "raw": {
+        "id": "5da8c809-68ff-41dc-b640-967ea2dd799a",
+        "slug": "games-visuals-trojmiasto-31-5da8c809",
+        "title": "Games & Visuals Trójmiasto #31",
+        "title_en": "Games & Visuals Trójmiasto #31",
+        "starts_at": "2027-01-15T17:00:00+00:00",
+        "ends_at": "2027-01-15T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "graphics",
+          "meetup",
+          "networking",
+          "offline",
+          "visuals"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453802/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453802/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Meetup",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453802/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "WordUp Gdynia #26 (WordPress Meetup)",
+      "description": "W sobotę, 16.01.2027 widzimy się w Muzeum Miasta Gdyni na WordUp Gdynia. Jest to spotkanie miłośników i użytkowników #WordPress i #WooCommerce Wysłuchamy 12 prezentacji + odbędziemy networking! Oczekujemy spragnionej wiedzy trójmiejskiej widowni w tak pięknych okolicznościach przyrody i niepowtarzalnej. Gdybyście zapragnęli zachłysnąć się jesienną bryzą nadmorską, natrzeć plecy piachem, pozbierać muszelki i przy…",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-16",
+      "duration_days": 1,
+      "start_time": "12:00:00",
+      "end_time": "14:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Muzeum Miasta Gdyni",
+        "address": "Zawiszy Czarnego 1, Gdynia",
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Muzeum Miasta Gdyni"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "conference",
+          "e-commerce",
+          "frontend",
+          "frontend-developer",
+          "marketing",
+          "meetup",
+          "networking",
+          "offline",
+          "php",
+          "prerequisites",
+          "seo",
+          "web",
+          "woocommerce",
+          "wordpress"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "WordUp Gdynia",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/gdynia-wordpress-meetup/events/305626066/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://wpgdynia.pl/#rejestracja",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/511335725/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "04a27532-05cf-4058-b1b0-99f33d6cec8f",
+      "raw": {
+        "id": "04a27532-05cf-4058-b1b0-99f33d6cec8f",
+        "slug": "wordup-gdynia-26-wordpress-meetup-04a27532",
+        "title": "WordUp Gdynia #26 (WordPress Meetup)",
+        "title_en": "WordUp Gdynia #26 (WordPress Meetup)",
+        "starts_at": "2027-01-16T11:00:00+00:00",
+        "ends_at": "2027-01-16T13:00:00+00:00",
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "Muzeum Miasta Gdyni",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "conference",
+          "e-commerce",
+          "frontend",
+          "frontend-developer",
+          "marketing",
+          "meetup",
+          "networking",
+          "offline",
+          "php",
+          "prerequisites",
+          "seo",
+          "web",
+          "woocommerce",
+          "wordpress"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://www.meetup.com/gdynia-wordpress-meetup/events/305626066/",
+        "registration_url": "https://wpgdynia.pl/#rejestracja",
+        "description": "W sobotę, 16.01.2027 widzimy się w Muzeum Miasta Gdyni na WordUp Gdynia.\nJest to spotkanie miłośników i użytkowników #WordPress i #WooCommerce\nWysłuchamy 12 prezentacji + odbędziemy networking!\nOczekujemy spragnionej wiedzy trójmiejskiej widowni w tak pięknych okolicznościach przyrody i niepowtarzalnej.\nGdybyście zapragnęli zachłysnąć się jesienną bryzą nadmorską, natrzeć plecy piachem, pozbierać muszelki i przy…",
+        "description_en": "On Saturday, 16.01.2027 see you in Muzeum Miasta Gdyni at WordUp Gdynia.\nIt is a meeting of lovers and users of #WordPress and #WooCommerce\nWysłuchamy 12 presentation + we will be networking!\nWe expect the thirsting knowledge of the Tri-City audience in such beautiful natural and unique circumstances.\nIf you would like to enjoy the autumn sea breeze, rub your back with sand, collect shells and talk about WordPressie…",
+        "organizers": [
+          {
+            "slug": "wordup-gdynia",
+            "name": "WordUp Gdynia",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "63b319a5-d6fe-4bd2-93ad-c693f83ba156",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/gdynia-wordpress-meetup/events/305626066/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Spotkanie TLUG",
+      "description": "Spotkanie grupy oraz prelekcje. więcej na https://tlug.org.pl/events/2027-01-16/",
+      "start_date": "2027-01-16",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "16:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Hackerspace Trójmiasto",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.389644,
+        "longitude": 18.581718,
+        "raw": "Hackerspace Trójmiasto"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "lecture",
+          "linux",
+          "meetup",
+          "open-source",
+          "tlug"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hackerspace Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://hs3.pl/wydarzenia/2027/01/16/2027-01-16-spotkanie-tlug/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "f453e3f9-edcf-4d63-a0f9-0beb713fee94",
+      "raw": {
+        "id": "f453e3f9-edcf-4d63-a0f9-0beb713fee94",
+        "slug": "spotkanie-tlug-f453e3f9",
+        "title": "Spotkanie TLUG",
+        "title_en": null,
+        "starts_at": "2027-01-16T15:00:00+00:00",
+        "ends_at": null,
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Hackerspace Trójmiasto",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "lecture",
+          "linux",
+          "meetup",
+          "open-source",
+          "tlug"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://hs3.pl/wydarzenia/2027/01/16/2027-01-16-spotkanie-tlug/",
+        "registration_url": null,
+        "description": "Spotkanie grupy oraz prelekcje. więcej na https://tlug.org.pl/events/2027-01-16/",
+        "description_en": "Group meeting and talks. More at https://tlug.org.pl/events/2027-01-16/",
+        "organizers": [
+          {
+            "slug": "hackerspace-trojmiasto",
+            "name": "Hackerspace Trójmiasto",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "hs3.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "geocoded_from": {
+          "query": "Hackerspace Trójmiasto, Gdańsk",
+          "match": "Hackerspace Trójmiasto, 41, Aleja Wojska Polskiego, Strzyża, Gdańsk, województwo pomorskie, 80-268, Polska"
+        }
+      }
+    },
+    {
+      "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+      "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta? W takim razie ten event jest dla Ciebie. Spotykamy się ponownie 19 stycznia o 18:45 Peron 5 — Galeria Metropolia, Wrzeszcz Podczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych…",
+      "start_date": "2027-01-19",
+      "end_date": "2027-01-19",
+      "duration_days": 1,
+      "start_time": "18:45:00",
+      "end_time": "21:45:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Peron 5",
+        "address": "Peron 5",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.357361,
+        "longitude": 18.645066,
+        "raw": "Peron 5"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "angel",
+          "community",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Tamara Kalichava",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://luma.com/nkw0wn0k",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1920,height=1920/uploads/5a/65c701bb-956b-4116-bc5d-1bb965d85cf3.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "b50676e3-9251-464c-8533-86e3d63206df",
+      "raw": {
+        "id": "b50676e3-9251-464c-8533-86e3d63206df",
+        "slug": "investor-meetup-wiedza-networking-i-rozwoj-b50676e3",
+        "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+        "title_en": "Investor Meetup | Knowledge, Networking and Development",
+        "starts_at": "2027-01-19T17:45:00+00:00",
+        "ends_at": "2027-01-19T20:45:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Peron 5",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "angel",
+          "community",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ],
+        "level": "kazdy",
+        "cost": "platne",
+        "url": "https://luma.com/nkw0wn0k",
+        "registration_url": null,
+        "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta?\n\nW takim razie ten event jest dla Ciebie.\n\n Spotykamy się ponownie 19 stycznia o 18:45\n Peron 5 — Galeria Metropolia, Wrzeszcz\n\nPodczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych…",
+        "description_en": "Are you interested in investing, business or just want to meet ambitious people from the Tri-City?\n\nThen this event is for you.\n\n We meet again on January 19th at 18:45\n Peron 5 — Metropolia gallery, Wrzeszcz\n\nDuring the event you will hear practical presentations about investing, business and building valuable relationships and you will take part in speed networking, thanks to which you will meet many new people in…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Tamara Kalichava",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "79d2f647-95e8-4cfc-9625-a47a72d08cb0",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://luma.com/nkw0wn0k",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Peron 5, Gdańsk",
+          "match": "peron 5, Podwale Grodzkie, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-854, Polska"
+        }
+      }
+    },
+    {
+      "title": "HackJam Hackerspace GameJam",
+      "description": "Dlaczego HackJam? HackJam to Trójmiejska odsłona Global Game Jam – jednego z największych hackathonów gamedevowych na świecie. Co roku wydarzenie odbywa się równolegle w setkach miast, łącząc pasjonatów gier z całego globu. Uczestnicy z różnym backgroundem spotykają się na 48h w przyjaznym środowisku i pracują nad grami inspirowanymi tajemniczym tematem, ogłaszanym na początku wydarzenia. Dołącz do globalnej…",
+      "start_date": "2027-01-29",
+      "end_date": "2027-02-01",
+      "duration_days": 4,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Gdański Park Naukowo-Technologiczny, ul. Trzy Lipy 3, budynek C",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.35467,
+        "longitude": 18.593428,
+        "raw": "Gdański Park Naukowo-Technologiczny, ul. Trzy Lipy 3, budynek C"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "community",
+          "game-jam",
+          "gamedev",
+          "global-game-jam",
+          "hackathon",
+          "hackerspace",
+          "hackjam",
+          "meetup",
+          "networking"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://hackjam.pl/",
+      "category": "hackathon",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": true,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ba032aca-8670-4499-8bcd-f7ee465395c1",
+      "raw": {
+        "id": "ba032aca-8670-4499-8bcd-f7ee465395c1",
+        "slug": "hackjam-hackerspace-gamejam-ba032aca",
+        "title": "HackJam Hackerspace GameJam",
+        "title_en": null,
+        "starts_at": "2027-01-28T23:00:00+00:00",
+        "ends_at": "2027-01-31T23:00:00+00:00",
+        "all_day": true,
+        "city": "Gdańsk",
+        "venue_name": "Gdański Park Naukowo-Technologiczny, ul. Trzy Lipy 3, budynek C",
+        "categories": [
+          "hackathon"
+        ],
+        "tags": [
+          "community",
+          "game-jam",
+          "gamedev",
+          "global-game-jam",
+          "hackathon",
+          "hackerspace",
+          "hackjam",
+          "meetup",
+          "networking"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://hackjam.pl/",
+        "registration_url": null,
+        "description": "Dlaczego HackJam?\n\nHackJam\n\nto Trójmiejska odsłona\n\nGlobal Game Jam\n\n– jednego z największych hackathonów gamedevowych na świecie. Co roku wydarzenie odbywa się równolegle w setkach miast, łącząc pasjonatów gier z całego globu.\n\nUczestnicy z różnym backgroundem spotykają się na\n\n48h\n\nw przyjaznym środowisku i pracują nad grami inspirowanymi tajemniczym tematem, ogłaszanym na początku wydarzenia.\n\nDołącz do globalnej…",
+        "description_en": "Why HackJam?\n\nHackJam\n\nIt's a Tri-City installment.\n\nGlobal Game Jam\n\n– one of the largest gamedev hackathons in the world. Every year, the event takes place in parallel in hundreds of cities, combining game enthusiasts from around the globe.\n\nParticipants with various backgrounds meet at\n\n48h\n\nin a friendly environment and they work on games inspired by the mysterious theme announced at the beginning of the…",
+        "organizers": [],
+        "source_name": "codeme.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "geocoded_from": {
+          "query": "Gdański Park Naukowo-Technologiczny, Gdańsk",
+          "match": "Gdański Park Naukowo – Technologiczny, Piecki, Piecki-Migowo, Gdańsk, województwo pomorskie, Polska"
+        }
+      }
+    },
+    {
+      "title": "Hackjam 2027",
+      "description": "ZAPISZ SIĘ NA LISTĘ ZAINTERESOWANYCH HackJam to ogólnopolski maraton programistyczny, organizowany w ramach Global Game Jam, cyklicznej imprezy zrzeszającej co roku twórców gier na całym świecie. Pod koniec stycznia, zbierzemy się ponownie stacjonarnie w Gdańskim Parku Naukowo - Technologicznym, by tworzyć gry oparte o jedną wspólną tematykę. Wydarzenie to tworzymy jako społeczność twórców gier, zafascynowanych…",
+      "start_date": "2027-01-29",
+      "end_date": "2027-01-31",
+      "duration_days": 3,
+      "start_time": "18:00:00",
+      "end_time": "18:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "community",
+          "gamedev",
+          "global-game-jam",
+          "hackathon",
+          "offline",
+          "recurring"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "CODE:ME",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://evenea.pl/wydarzenie/hackjam-2027-0o0z9psl",
+      "category": "hackathon",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "30ebcff1-4d96-4405-a90e-771125e2e0a7",
+      "raw": {
+        "id": "30ebcff1-4d96-4405-a90e-771125e2e0a7",
+        "slug": "hackjam-2027-30ebcff1",
+        "title": "Hackjam 2027",
+        "title_en": null,
+        "starts_at": "2027-01-29T17:00:00+00:00",
+        "ends_at": "2027-01-31T17:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": null,
+        "categories": [
+          "hackathon"
+        ],
+        "tags": [
+          "community",
+          "gamedev",
+          "global-game-jam",
+          "hackathon",
+          "offline",
+          "recurring"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://evenea.pl/wydarzenie/hackjam-2027-0o0z9psl",
+        "registration_url": null,
+        "description": "ZAPISZ SIĘ NA LISTĘ ZAINTERESOWANYCH\n\nHackJam to ogólnopolski maraton programistyczny, organizowany w ramach Global Game Jam, cyklicznej imprezy zrzeszającej co roku twórców gier na całym świecie. Pod koniec stycznia, zbierzemy się ponownie stacjonarnie w Gdańskim Parku Naukowo - Technologicznym, by tworzyć gry oparte o jedną wspólną tematykę. Wydarzenie to tworzymy jako społeczność twórców gier, zafascynowanych…",
+        "description_en": "SIGN UP FOR INTERESTED LETTERS\n\nHackJam is a nationwide programming marathon organized as part of Global Game Jam, a cyclical event bringing together game developers around the world every year. At the end of January, we will gather in Gdańsk Science and Technology Park to create games based on one common theme. We create this event as a community of game developers, fascinated by the idea of working together and…",
+        "organizers": [
+          {
+            "slug": "codeme",
+            "name": "CODE:ME",
+            "type": "company",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Evenea",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+      "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta? W takim razie ten event jest dla Ciebie. Spotykamy się ponownie 16 lutego o 18:45 Peron 5 — Galeria Metropolia, Wrzeszcz Podczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób…",
+      "start_date": "2027-02-16",
+      "end_date": "2027-02-16",
+      "duration_days": 1,
+      "start_time": "18:45:00",
+      "end_time": "21:45:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Peron 5",
+        "address": "Peron 5",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.357361,
+        "longitude": 18.645066,
+        "raw": "Peron 5"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "angel",
+          "community",
+          "entrepreneurship",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking",
+          "startup"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Tamara Kalichava",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://luma.com/vmzocukw",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1920,height=1920/uploads/gz/6f4ee19d-46fc-4f3e-bcd6-3988bb6c5420.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "6b89e70a-709c-4b26-ac5d-d2d624945738",
+      "raw": {
+        "id": "6b89e70a-709c-4b26-ac5d-d2d624945738",
+        "slug": "investor-meetup-wiedza-networking-i-rozwoj-6b89e70a",
+        "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+        "title_en": "Investor Meetup | Knowledge, Networking and Development",
+        "starts_at": "2027-02-16T17:45:00+00:00",
+        "ends_at": "2027-02-16T20:45:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Peron 5",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "angel",
+          "community",
+          "entrepreneurship",
+          "fintech",
+          "founder",
+          "fundraising",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking",
+          "startup"
+        ],
+        "level": "kazdy",
+        "cost": "platne",
+        "url": "https://luma.com/vmzocukw",
+        "registration_url": null,
+        "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta?\n\nW takim razie ten event jest dla Ciebie.\n\n Spotykamy się ponownie 16 lutego o 18:45\n Peron 5 — Galeria Metropolia, Wrzeszcz\n\nPodczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób…",
+        "description_en": "Are you interested in investing, business or just want to meet ambitious people from the Tri-City?\n\nThen this event is for you.\n\n We meet again on 16 February at 18:45\n Peron 5 — Metropolia gallery, Wrzeszcz\n\nDuring the event you will hear practical presentations about investing, business and building valuable relationships and you will take part in speed networking, thanks to which you will meet many new people in…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Tamara Kalichava",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "79d2f647-95e8-4cfc-9625-a47a72d08cb0",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://luma.com/vmzocukw",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Peron 5, Gdańsk",
+          "match": "peron 5, Podwale Grodzkie, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-854, Polska"
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #32",
+      "description": "TBD",
+      "start_date": "2027-02-19",
+      "end_date": "2027-02-19",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "tricity",
+          "visuals"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453803/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453803/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ada76313-5617-41ee-b4bb-ea729d8c5299",
+      "raw": {
+        "id": "ada76313-5617-41ee-b4bb-ea729d8c5299",
+        "slug": "games-visuals-trojmiasto-32-ada76313",
+        "title": "Games & Visuals Trójmiasto #32",
+        "title_en": "Games & Visuals Trójmiasto #32",
+        "starts_at": "2027-02-19T17:00:00+00:00",
+        "ends_at": "2027-02-19T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "tricity",
+          "visuals"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453803/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453803/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453803/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "SalesTide III by Architecture of Sales",
+      "description": "Trzecia edycja naszego wydarzenia. Sprzedaż i monetyzacja jest paliwem dla firm. Sprawia, że się rozwijają, rosną i podbijają rynek. Niestety sprzedaż ma to do siebie, że ciężko się jej po prostu nauczyć. Zaobserwowaliśmy, że brakuje w Trójmieście wydarzeń, które mogłyby zainspirować, podnieść i rozwinąć kompetencje w tym obszarze. Dlatego wspólnie z Inkubatorem Gdańsk postanowiliśmy stworzyć przestrzeń dla…",
+      "start_date": "2027-02-23",
+      "end_date": "2027-02-23",
+      "duration_days": 1,
+      "start_time": "17:30:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "STARTER",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "STARTER"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "ai",
+          "business",
+          "edukacja",
+          "founder",
+          "go-to-market",
+          "growth",
+          "investor",
+          "lecture",
+          "meetup",
+          "networking",
+          "pitch",
+          "startup"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Architecture of Sales",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://pl.linkedin.com/posts/architecture-of-sales_salestide-sprzeda%C5%BCb2b-gda%C5%84sk-activity-7530587337081118720-UTKK",
+      "category": "pitch",
+      "ticket_url": null,
+      "registration_url": "https://luma.com/61mromz2",
+      "image_url": null,
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "0a290379-c234-47f5-8b11-3c38dc89829d",
+      "raw": {
+        "id": "0a290379-c234-47f5-8b11-3c38dc89829d",
+        "slug": "salestide-iii-by-architecture-of-sales-0a290379",
+        "title": "SalesTide III by Architecture of Sales",
+        "title_en": "SalesTide III by Architecture of Sales",
+        "starts_at": "2027-02-23T16:30:00+00:00",
+        "ends_at": "2027-02-23T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "STARTER",
+        "categories": [
+          "pitch"
+        ],
+        "tags": [
+          "ai",
+          "business",
+          "edukacja",
+          "founder",
+          "go-to-market",
+          "growth",
+          "investor",
+          "lecture",
+          "meetup",
+          "networking",
+          "startup"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://pl.linkedin.com/posts/architecture-of-sales_salestide-sprzeda%C5%BCb2b-gda%C5%84sk-activity-7530587337081118720-UTKK",
+        "registration_url": "https://luma.com/61mromz2",
+        "description": "Trzecia edycja naszego wydarzenia.\n\nSprzedaż i monetyzacja jest paliwem dla firm. Sprawia, że się rozwijają, rosną i podbijają rynek. Niestety sprzedaż ma to do siebie, że ciężko się jej po prostu nauczyć. Zaobserwowaliśmy, że brakuje w Trójmieście wydarzeń, które mogłyby zainspirować, podnieść i rozwinąć kompetencje w tym obszarze. Dlatego wspólnie z Inkubatorem Gdańsk postanowiliśmy stworzyć przestrzeń dla…",
+        "description_en": "The third edition of our event.\n\nSales and monetization are the fuel for businesses. They make companies develop, grow and conquer the market. Unfortunately, the trouble with sales is that it is hard to simply learn. We observed that there is a lack of events in the Tricity that could inspire, raise and develop competences in this area. Therefore, together with the Gdańsk Incubator, we decided to create a space for…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Architecture of Sales",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "linkedin.com",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    },
+    {
+      "title": "Pionierzy AI #6 Meetup - Offshore i energetyka | Gdańsk",
+      "description": "Meetup dla ludzi, którzy wdrażają AI w offshore i energetyce w praktyce, a nie tylko o niej czytają. Wracamy do Gdańska, znowu do przestrzeni Kainos, gdzie w sierpniu odbyła się druga edycja Pionierów AI. Tym razem bierzemy na warsztat branżę, która w Trójmieście rośnie najszybciej: morska energetyka wiatrowa, sieci, produkcja i magazynowanie energii, a do tego cały łańcuch dostaw wokół nich. Praktycy pokażą, jak…",
+      "start_date": "2027-02-25",
+      "end_date": "2027-02-25",
+      "duration_days": 1,
+      "start_time": "17:30:00",
+      "end_time": "22:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Tryton Business House Budynek Delta",
+        "address": "Tryton Business House Budynek Delta",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Tryton Business House Budynek Delta"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "warsztat",
+        "genres": [],
+        "tags": [
+          "ai",
+          "bluetech",
+          "food",
+          "lecture",
+          "limited_seats",
+          "meetup",
+          "networking",
+          "offshore",
+          "offshore-wind",
+          "wind-energy",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Personit",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://luma.com/24lg189a",
+      "category": "workshop",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1920,height=1920/uploads/xf/7bef2c1d-399c-47e5-85ed-453765014a0c.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "25601571-99f3-4552-8832-4dd5f41b7e1f",
+      "raw": {
+        "id": "25601571-99f3-4552-8832-4dd5f41b7e1f",
+        "slug": "pionierzy-ai-6-meetup-offshore-i-energetyka-gdansk-25601571",
+        "title": "Pionierzy AI #6 Meetup - Offshore i energetyka | Gdańsk",
+        "title_en": "AI Pioneers #6 Meetup - Offshore and Energy | Gdańsk",
+        "starts_at": "2027-02-25T16:30:00+00:00",
+        "ends_at": "2027-02-25T21:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Tryton Business House Budynek Delta",
+        "categories": [
+          "workshop"
+        ],
+        "tags": [
+          "ai",
+          "bluetech",
+          "food",
+          "lecture",
+          "limited_seats",
+          "meetup",
+          "networking",
+          "offshore",
+          "offshore-wind",
+          "wind-energy"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://luma.com/24lg189a",
+        "registration_url": null,
+        "description": "Meetup dla ludzi, którzy wdrażają AI w offshore i energetyce w praktyce, a nie tylko o niej czytają.\n\nWracamy do Gdańska, znowu do przestrzeni Kainos, gdzie w sierpniu odbyła się druga edycja Pionierów AI. Tym razem bierzemy na warsztat branżę, która w Trójmieście rośnie najszybciej: morska energetyka wiatrowa, sieci, produkcja i magazynowanie energii, a do tego cały łańcuch dostaw wokół nich.\n\nPraktycy pokażą, jak…",
+        "description_en": "Meetup for people who implement AI in the offshore and energy sectors in practice, not just read about it.\n\nWe are returning to Gdańsk, again to the Kainos space, where the second edition of AI Pioneers took place in August. This time we take on the industry that is growing the fastest in the Tricity: offshore wind energy, grids, energy production and storage, and the entire supply chain around them.\n\nPractitioners…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Personit",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://luma.com/24lg189a",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+      "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta? W takim razie ten event jest dla Ciebie. Spotykamy się ponownie 9 marca o 18:45 Peron 5 — Galeria Metropolia, Wrzeszcz Podczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób w…",
+      "start_date": "2027-03-09",
+      "end_date": "2027-03-09",
+      "duration_days": 1,
+      "start_time": "18:45:00",
+      "end_time": "21:45:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Peron 5",
+        "address": "Peron 5",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.357361,
+        "longitude": 18.645066,
+        "raw": "Peron 5"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "płatne (kwota nieznana)"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "angel",
+          "community",
+          "entrepreneurship",
+          "fintech",
+          "founder",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Tamara Kalichava",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://luma.com/mjryy269",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1920,height=1920/uploads/b3/f2d43f06-0f0c-4cbb-a812-8be0f769435d.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "e92beb55-dbf4-4bbd-acc4-610870e0ccc3",
+      "raw": {
+        "id": "e92beb55-dbf4-4bbd-acc4-610870e0ccc3",
+        "slug": "investor-meetup-wiedza-networking-i-rozwoj-e92beb55",
+        "title": "Investor Meetup | Wiedza, Networking i Rozwój",
+        "title_en": "Investor Meetup | Knowledge, Networking and Development",
+        "starts_at": "2027-03-09T17:45:00+00:00",
+        "ends_at": "2027-03-09T20:45:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "Peron 5",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "angel",
+          "community",
+          "entrepreneurship",
+          "fintech",
+          "founder",
+          "investor",
+          "learning",
+          "lecture",
+          "meetup",
+          "networking",
+          "offline",
+          "practical",
+          "speed-networking"
+        ],
+        "level": "kazdy",
+        "cost": "platne",
+        "url": "https://luma.com/mjryy269",
+        "registration_url": null,
+        "description": "Interesujesz się inwestowaniem, biznesem albo po prostu chcesz poznać ambitnych ludzi z Trójmiasta?\n\nW takim razie ten event jest dla Ciebie.\n\n Spotykamy się ponownie 9 marca o 18:45\n Peron 5 — Galeria Metropolia, Wrzeszcz\n\nPodczas wydarzenia usłyszysz praktyczne wystąpienia o inwestowaniu, biznesie i budowaniu wartościowych relacji oraz weźmiesz udział w speed networkingu, dzięki któremu poznasz wiele nowych osób w…",
+        "description_en": "Are you interested in investing, business or just want to meet ambitious people from the Tri-City?\n\nThen this event is for you.\n\nWe meet again on 9 March at 18:45\n Peron 5 — Metropolia gallery, Wrzeszcz\n\nDuring the event you will hear practical presentations about investing, business and building valuable relationships and you will take part in speed networking, thanks to which you will meet many new people in a…",
+        "organizers": [
+          {
+            "slug": null,
+            "name": "Tamara Kalichava",
+            "type": null,
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Luma",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "79d2f647-95e8-4cfc-9625-a47a72d08cb0",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://luma.com/mjryy269",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Peron 5, Gdańsk",
+          "match": "peron 5, Podwale Grodzkie, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-854, Polska"
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #33",
+      "description": "TBD",
+      "start_date": "2027-03-19",
+      "end_date": "2027-03-19",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453804/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453804/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "fa8bbd60-7b28-4406-8ec1-0291a96a0a4c",
+      "raw": {
+        "id": "fa8bbd60-7b28-4406-8ec1-0291a96a0a4c",
+        "slug": "games-visuals-trojmiasto-33-fa8bbd60",
+        "title": "Games & Visuals Trójmiasto #33",
+        "title_en": "Games & Visuals Trójmiasto #33",
+        "starts_at": "2027-03-19T17:00:00+00:00",
+        "ends_at": "2027-03-19T19:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453804/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453804/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453804/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "WordUp Gdynia #27 (WordPress Meetup)",
+      "description": "W sobotę, 20.03.2027 widzimy się w Muzeum Miasta Gdyni na WordUp Gdynia. Jest to spotkanie miłośników i użytkowników #WordPress i #WooCommerce Wysłuchamy 12 prezentacji + odbędziemy networking! Oczekujemy spragnionej wiedzy trójmiejskiej widowni w tak pięknych okolicznościach przyrody i niepowtarzalnej. Gdybyście zapragnęli zachłysnąć się zimową bryzą nadmorską, natrzeć plecy piachem, pozbierać muszelki i przy…",
+      "start_date": "2027-03-20",
+      "end_date": "2027-03-20",
+      "duration_days": 1,
+      "start_time": "12:00:00",
+      "end_time": "18:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "Muzeum Miasta Gdyni",
+        "address": null,
+        "district": null,
+        "city": "Gdynia",
+        "latitude": null,
+        "longitude": null,
+        "raw": "Muzeum Miasta Gdyni"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "cms",
+          "community",
+          "e-commerce",
+          "marketing",
+          "meetup",
+          "networking",
+          "php",
+          "prerequisites",
+          "seo",
+          "web",
+          "woocommerce",
+          "wordpress"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "WordUp Gdynia",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://wpgdynia.pl/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://wpgdynia.pl/#rejestracja",
+      "image_url": "https://wpgdynia.pl/wp-content/uploads/2026/11/og-wordup26.jpg",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "c8b63278-5ce1-46d9-8e27-5d52bb781dec",
+      "raw": {
+        "id": "c8b63278-5ce1-46d9-8e27-5d52bb781dec",
+        "slug": "wordup-gdynia-27-wordpress-meetup-c8b63278",
+        "title": "WordUp Gdynia #27 (WordPress Meetup)",
+        "title_en": "WordUp Gdynia #27 (WordPress Meetup)",
+        "starts_at": "2027-03-20T11:00:00+00:00",
+        "ends_at": "2027-03-20T17:00:00+00:00",
+        "all_day": false,
+        "city": "Gdynia",
+        "venue_name": "Muzeum Miasta Gdyni",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "cms",
+          "community",
+          "e-commerce",
+          "marketing",
+          "meetup",
+          "networking",
+          "php",
+          "prerequisites",
+          "seo",
+          "web",
+          "woocommerce",
+          "wordpress"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://wpgdynia.pl",
+        "registration_url": "https://wpgdynia.pl/#rejestracja",
+        "description": "W sobotę, 20.03.2027 widzimy się w Muzeum Miasta Gdyni na WordUp Gdynia.\nJest to spotkanie miłośników i użytkowników #WordPress i #WooCommerce\nWysłuchamy 12 prezentacji + odbędziemy networking!\nOczekujemy spragnionej wiedzy trójmiejskiej widowni w tak pięknych okolicznościach przyrody i niepowtarzalnej.\nGdybyście zapragnęli zachłysnąć się zimową bryzą nadmorską, natrzeć plecy piachem, pozbierać muszelki i przy…",
+        "description_en": "On Saturday, 20.03.2027 see you in Muzeum Miasta Gdyni at WordUp Gdynia.\nIt is a meeting of lovers and users of #WordPress and #WooCommerce\nWysłuchamy 12 presentation + we will be networking!\nWe expect the thirsting knowledge of the Tri-City audience in such beautiful natural and unique circumstances.\nIf you would like to enjoy the winter seaside breeze, rub your back with sand, pick up shells and talk about…",
+        "organizers": [
+          {
+            "slug": "wordup-gdynia",
+            "name": "WordUp Gdynia",
+            "type": "community",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "63b319a5-d6fe-4bd2-93ad-c693f83ba156",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://wpgdynia.pl/",
+          "source": "og",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #34",
+      "description": "TBD",
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-16",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "tricity"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453806/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453806/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "75421be4-028b-4d35-89cf-7538d54f7cbf",
+      "raw": {
+        "id": "75421be4-028b-4d35-89cf-7538d54f7cbf",
+        "slug": "games-visuals-trojmiasto-34-75421be4",
+        "title": "Games & Visuals Trójmiasto #34",
+        "title_en": "Games & Visuals Trójmiasto #34",
+        "starts_at": "2027-04-16T16:00:00+00:00",
+        "ends_at": "2027-04-16T18:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "tricity"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453806/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453806/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453806/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "Audio Video & Collaborations 2027",
+      "description": "Największe targi technologii audio-wideo na Pomorzu! W dniach 20-22 kwietnia 2027 roku, w malowniczym Sopocie, odbędzie się kolejna edycja Audio & Video Collaborations – prestiżowego wydarzenia, które przyciąga czołowych producentów i klientów z branży technologii wizualnych i dźwiękowych. To doskonała okazja, by poznać najnowsze rozwiązania, które mogą odmienić funkcjonowanie Twojej firmy, hotelu, biura. Mogą…",
+      "start_date": "2027-04-20",
+      "end_date": "2027-04-22",
+      "duration_days": 3,
+      "start_time": null,
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "Sopot",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "festiwal",
+        "genres": [],
+        "tags": [
+          "audio-video",
+          "digital-signage",
+          "fair",
+          "hardware",
+          "practical"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": null,
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://itreseller.pl/wydarzenie/audio-video-collaborations-2027/",
+      "category": "fair",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://itreseller.pl/wp-content/uploads/2026/11/Audio-Video-Collaborations-2027.jpg",
+      "all_day": true,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "b4df9b92-7cf3-43e0-96dc-8b2761f0089b",
+      "raw": {
+        "id": "b4df9b92-7cf3-43e0-96dc-8b2761f0089b",
+        "slug": "audio-video-collaborations-2027-b4df9b92",
+        "title": "Audio Video & Collaborations 2027",
+        "title_en": "Audio Video & Collaborations 2027",
+        "starts_at": "2027-04-19T22:00:00+00:00",
+        "ends_at": "2027-04-21T22:00:00+00:00",
+        "all_day": true,
+        "city": "Sopot",
+        "venue_name": null,
+        "categories": [
+          "fair"
+        ],
+        "tags": [
+          "audio-video",
+          "digital-signage",
+          "fair",
+          "hardware",
+          "practical"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://itreseller.pl/wydarzenie/audio-video-collaborations-2027/",
+        "registration_url": null,
+        "description": "Największe targi technologii audio-wideo na Pomorzu!\n\nW dniach 20-22 kwietnia 2027 roku, w malowniczym Sopocie, odbędzie się kolejna edycja Audio & Video Collaborations – prestiżowego wydarzenia, które przyciąga czołowych producentów i klientów z branży technologii wizualnych i dźwiękowych. To doskonała okazja, by poznać najnowsze rozwiązania, które mogą odmienić funkcjonowanie Twojej firmy, hotelu, biura. Mogą…",
+        "description_en": "The largest audio-video technology fair in Pomerania!\n\nThe next edition of Audio & Video Collaborations – will take place from 20 to 22 April 2027, in the picturesque Sopot. This is a great opportunity to learn about the latest solutions that can change the functioning of your company, hotel, office. They can also enrich the learning experiences of your students with immersive videos.\n\nWhy participate?\n\n–…",
+        "organizers": [],
+        "source_name": "itreseller.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://itreseller.pl/wydarzenie/audio-video-collaborations-2027/",
+          "source": "og",
+          "fields": [
+            "image_url"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #35",
+      "description": "TBD",
+      "start_date": "2027-05-14",
+      "end_date": "2027-05-14",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "3d-modeling",
+          "community",
+          "design",
+          "digital-art",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "unity",
+          "unreal-engine"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453807/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453807/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "3a830d32-1f26-44b5-a878-2fb16d5aa06c",
+      "raw": {
+        "id": "3a830d32-1f26-44b5-a878-2fb16d5aa06c",
+        "slug": "games-visuals-trojmiasto-35-3a830d32",
+        "title": "Games & Visuals Trójmiasto #35",
+        "title_en": "Games & Visuals Trójmiasto #35",
+        "starts_at": "2027-05-14T16:00:00+00:00",
+        "ends_at": "2027-05-14T18:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "3d-modeling",
+          "community",
+          "design",
+          "digital-art",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "unity",
+          "unreal-engine"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453807/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453807/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453807/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "Games & Visuals Trójmiasto #36",
+      "description": "TBD",
+      "start_date": "2027-06-18",
+      "end_date": "2027-06-18",
+      "duration_days": 1,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "PJATK",
+        "address": "Targ Drzewny 9/11, Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.352539,
+        "longitude": 18.647638,
+        "raw": "PJATK"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": null
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "c-plus-plus",
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "pomerania",
+          "tricity",
+          "ui"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Hacker:space Trójmiasto",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://www.meetup.com/hs3city/events/316453808/",
+      "category": "meetup",
+      "ticket_url": null,
+      "registration_url": "https://www.meetup.com/hs3city/events/316453808/",
+      "image_url": "https://secure-content.meetupstatic.com/images/classic-events/536029727/676x676.jpg",
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "1125f926-7d90-40d7-abb1-94cdfcca7a7f",
+      "raw": {
+        "id": "1125f926-7d90-40d7-abb1-94cdfcca7a7f",
+        "slug": "games-visuals-trojmiasto-36-1125f926",
+        "title": "Games & Visuals Trójmiasto #36",
+        "title_en": "Games & Visuals Trójmiasto #36",
+        "starts_at": "2027-06-18T16:00:00+00:00",
+        "ends_at": "2027-06-18T18:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": "PJATK",
+        "categories": [
+          "meetup"
+        ],
+        "tags": [
+          "c-plus-plus",
+          "community",
+          "design",
+          "gamedev",
+          "meetup",
+          "networking",
+          "offline",
+          "pomerania",
+          "tricity",
+          "ui"
+        ],
+        "level": "kazdy",
+        "cost": "nieznane",
+        "url": "https://www.meetup.com/hs3city/events/316453808/",
+        "registration_url": "https://www.meetup.com/hs3city/events/316453808/",
+        "description": "TBD",
+        "description_en": "TBD",
+        "organizers": [
+          {
+            "slug": "hacker-space-trojmiasto",
+            "name": "Hacker:space Trójmiasto",
+            "type": "other",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "Crossweb",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": "7a493d70-65da-4572-99ce-e8f6a08c4985",
+        "ma_en": true,
+        "enriched_from": {
+          "url": "https://www.meetup.com/hs3city/events/316453808/",
+          "source": "json-ld",
+          "fields": [
+            "location.address",
+            "image_url"
+          ]
+        },
+        "geocoded_from": {
+          "query": "Targ Drzewny 9/11, Gdańsk",
+          "match": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska"
+        }
+      }
+    },
+    {
+      "title": "Hack4Change",
+      "description": "Be the change. Podczas jednego weekendu uczestnicy Hack4Change zmierzą się z wyzwaniami współczesnego świata. Wydarzenie odbędzie się w formie stacjonarnej w Gdańsku. • 48 godzin • 30 mentorów • 100 uczestników • 3 ścieżki tematyczne Wszyscy uczestnicy hackathonu będą mieli równe szanse na dostarczenie najlepszego rozwiązania, które zmieni nasze najbliższe otoczenie i wpłynie na dobrostan człowieka. Dlaczego…",
+      "start_date": "2027-06-25",
+      "end_date": "2027-06-27",
+      "duration_days": 3,
+      "start_time": "17:00:00",
+      "end_time": "17:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": null,
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": null
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": null
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "community",
+          "greentech",
+          "hackathon",
+          "networking",
+          "offline",
+          "workshop"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "CODE:ME",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Gdańsk Bay Tech",
+      "source_url": "https://hack4change.tech/",
+      "category": "hackathon",
+      "ticket_url": null,
+      "registration_url": "https://app.evenea.pl/event/hack4change2027/",
+      "image_url": null,
+      "all_day": false,
+      "is_online": false,
+      "indoor": null,
+      "accessibility_notes": null,
+      "external_id": "ef27ee08-9331-483b-bfae-4ae077ff529d",
+      "raw": {
+        "id": "ef27ee08-9331-483b-bfae-4ae077ff529d",
+        "slug": "hack4change-ef27ee08",
+        "title": "Hack4Change",
+        "title_en": null,
+        "starts_at": "2027-06-25T15:00:00+00:00",
+        "ends_at": "2027-06-27T15:00:00+00:00",
+        "all_day": false,
+        "city": "Gdańsk",
+        "venue_name": null,
+        "categories": [
+          "hackathon"
+        ],
+        "tags": [
+          "community",
+          "greentech",
+          "hackathon",
+          "networking",
+          "offline",
+          "workshop"
+        ],
+        "level": "kazdy",
+        "cost": "bezplatne",
+        "url": "https://hack4change.tech/",
+        "registration_url": "https://app.evenea.pl/event/hack4change2027/",
+        "description": "Be the change. Podczas jednego weekendu uczestnicy Hack4Change zmierzą się z wyzwaniami współczesnego świata. Wydarzenie odbędzie się w formie stacjonarnej w Gdańsku.\n\n• 48 godzin\n• 30 mentorów\n• 100 uczestników\n• 3 ścieżki tematyczne\n\nWszyscy uczestnicy hackathonu będą mieli równe szanse na dostarczenie najlepszego rozwiązania, które zmieni nasze najbliższe otoczenie i wpłynie na dobrostan człowieka.\n\nDlaczego…",
+        "description_en": "Be the change. During one weekend, Hack4Change participants will face the challenges of the modern world. The event will take place in a stationary form in Gdańsk.\n\n• 48 hours\n• 30 mentors\n• 100 participants\n• 3 thematic paths\n\nAll participants of the hackathon will have equal chances to provide the best solution that will change our immediate environment and affect human well-being.\n\nDlaczego hackathon?\n\nHackathon…",
+        "organizers": [
+          {
+            "slug": "codeme",
+            "name": "CODE:ME",
+            "type": "company",
+            "logo_url": null,
+            "domysl": false,
+            "rola": "organizator"
+          }
+        ],
+        "source_name": "codeme.pl",
+        "ai_processed": true,
+        "kind": "event",
+        "etapy": [],
+        "nabor_id": null,
+        "series_id": null,
+        "ma_en": true
+      }
+    }
+  ]
+}

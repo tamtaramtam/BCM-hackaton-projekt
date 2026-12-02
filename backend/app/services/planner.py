@@ -27,6 +27,7 @@ from app.services.accessibility import analyze_notes, analyze_osm_tags, has_mobi
 from app.services.event_query import EventFilters, schedule_precision, search_events
 from app.services.indoor import classify
 from app.services.profile_mapping import ProfileEffects, discount_note, route_mode_bonus, score_and_reasons
+from app.services.reservation import analyze_attraction_reservation, analyze_event_reservation
 from app.services.weather import DayForecast
 from app.transit.router import RouteOptions, hhmm, plan_route, walk_meters
 from app.transit.store import TransitDay
@@ -189,6 +190,8 @@ class Candidate:
 
 
 ATTRACTION_PENALTY = 25  # wydarzenia mają pierwszeństwo, miejsca wypełniają luki
+GASTRO_KINDS = {"kawiarnia", "restauracja"}
+GASTRO_PENALTY = 12  # kawiarnia / restauracja jako uzupełnienie (maks. 1 w planie, chyba że użytkownik wybrał ręcznie)
 # Kluby/siłownie z OSM często wymagają karnetu — są w /api/attractions, ale nie trafiają do planu
 PLANNER_SKIPPED_KINDS = {"obiekt_sportowy"}
 
@@ -371,6 +374,8 @@ def _score(p: Placed, now_s: int, req: PlanRequest) -> float:
         score += 60
     if p.candidate.attraction:
         score += ATTRACTION_PENALTY
+        if p.candidate.attraction.kind in GASTRO_KINDS:
+            score += GASTRO_PENALTY
     kind = p.candidate.attraction.kind if p.candidate.attraction else None
     score += score_and_reasons(p.candidate.event, kind, req.profile, p.candidate.accessibility)[0]
     score += route_mode_bonus(p.route, req.profile)
@@ -428,10 +433,18 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
     kept_ids = {str(i) for i in req.keep_event_ids}
 
     while len(placed) < applied.max_items:
+        gastro_count = sum(1 for p in placed if p.candidate.attraction and p.candidate.attraction.kind in GASTRO_KINDS)
         options = []
         for c in candidates:
             if str(c.event.id) in used:
                 continue
+            if (
+                gastro_count >= 1
+                and c.attraction is not None
+                and c.attraction.kind in GASTRO_KINDS
+                and str(c.event.id) not in kept_ids
+            ):
+                continue  # najwyżej jedna kawiarnia / restauracja w automatycznym planie dnia
             p = _try_place(c, now, here, here_name, transit, req, applied, end_limit, budget_left, weather)
             if p:
                 options.append(p)
@@ -495,16 +508,24 @@ def plan_day(events: list[Event], req: PlanRequest, transit: TransitDay | None,
         }
         if p.candidate.attraction:
             a = p.candidate.attraction
+            reservation = analyze_attraction_reservation(a)
             entry["attraction"] = {**a.model_dump(mode="json"),
                                    "accessibility": p.candidate.accessibility,
+                                   "reservation": reservation,
                                    "open_today": format_ranges(hours_on(a.opening_hours_raw, req.day) or [])}
             warnings.append(f"„{a.name}”: czas wizyty szacowany ({a.visit_minutes} min); godziny otwarcia "
                             f"z OpenStreetMap — sprawdź na stronie miejsca")
             if a.is_free is None:
                 warnings.append(f"„{a.name}”: OpenStreetMap nie podaje, czy wstęp jest płatny")
+            if reservation["status"] in ("required", "recommended"):
+                warnings.append(f"„{a.name}”: {reservation['message']}")
         else:
+            reservation = analyze_event_reservation(p.candidate.event)
             entry["event"] = {**p.candidate.event.model_dump(mode="json"),
-                              "accessibility": p.candidate.accessibility}
+                              "accessibility": p.candidate.accessibility,
+                              "reservation": reservation}
+            if reservation["status"] in ("required", "tickets", "recommended"):
+                warnings.append(f"„{p.candidate.event.title}”: {reservation['message']}")
         items.append(entry)
         if p.candidate.attraction:
             pass  # ostrzeżenia dla miejsc dodane wyżej

@@ -12,6 +12,24 @@ type StartPointPickerProps = {
 
 type GeoState = 'idle' | 'asking' | 'denied' | 'unavailable'
 
+const QUICK_PLACES: StartPoint[] = [
+  { name: 'Stare Miasto', lat: 54.354407, lon: 18.650066, source: 'search' },
+  { name: 'Dworzec Gdańsk Główny', lat: 54.356434, lon: 18.644195, source: 'search' },
+  { name: 'Port Lotniczy Gdańsk', lat: 54.382632, lon: 18.467623, source: 'search' },
+  { name: 'Wrzeszcz', lat: 54.37777, lon: 18.607344, source: 'search' },
+  { name: 'Oliwa', lat: 54.408789, lon: 18.556846, source: 'search' },
+  { name: 'Zaspa', lat: 54.391994, lon: 18.597409, source: 'search' },
+  { name: 'Orunia', lat: 54.323903, lon: 18.632939, source: 'search' },
+  { name: 'Morena', lat: 54.357844, lon: 18.580268, source: 'search' },
+]
+
+function kindLabel(kind: string): string {
+  if (kind === 'district') return 'Dzielnica'
+  if (kind === 'landmark') return 'Punkt'
+  if (kind === 'stop') return 'Przystanek'
+  return 'Miejsce'
+}
+
 export function StartPointPicker({ value, onChange, onDone }: StartPointPickerProps) {
   const inputId = useId()
   const [query, setQuery] = useState('')
@@ -83,17 +101,33 @@ export function StartPointPicker({ value, onChange, onDone }: StartPointPickerPr
       </p>
 
       <div className="start-picker__search">
-        <label htmlFor={inputId}>Przystanek, ulica albo dzielnica</label>
+        <label htmlFor={inputId}>Przystanek, dzielnica, ważny punkt albo adres</label>
         <input
           id={inputId}
           type="search"
           autoFocus
           autoComplete="off"
-          placeholder="Np. Orunia, Brama Wyżynna, Grunwaldzka 100"
+          placeholder="Np. Lotnisko, Stare Miasto, Morena, Orunia, PG…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
+
+      {!showResults && (
+        <div className="start-picker__quick" role="group" aria-label="Popularne punkty w Gdańsku">
+          {QUICK_PLACES.map((place) => (
+            <button
+              key={place.name}
+              type="button"
+              className="chip"
+              aria-pressed={value.name === place.name}
+              onClick={() => pick(place)}
+            >
+              {place.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {showResults && (
         <ul className="start-picker__results" aria-live="polite">
@@ -110,7 +144,7 @@ export function StartPointPicker({ value, onChange, onDone }: StartPointPickerPr
                 onClick={() => pick({ lat: hit.lat, lon: hit.lon, name: hit.name, source: 'search' })}
               >
                 <span className={`start-picker__kind start-picker__kind--${hit.kind}`}>
-                  {hit.kind === 'stop' ? 'Przystanek' : 'Miejsce'}
+                  {kindLabel(hit.kind)}
                 </span>
                 <span className="start-picker__name">{hit.name}</span>
                 {hit.description && hit.kind !== 'stop' && (

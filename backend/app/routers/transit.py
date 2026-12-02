@@ -6,7 +6,13 @@ from fastapi import APIRouter, HTTPException, Query
 from app.scrapers.common import WARSAW
 from app.services.geocoding import ATTRIBUTION as OSM_ATTRIBUTION
 from app.services.geocoding import Geocoder, nominatim_client
-from app.transit.places import search_stops
+from app.transit.places import (
+    gdansk_places_attribution,
+    list_gdansk_places,
+    normalize as normalize_place,
+    search_gdansk_places,
+    search_stops,
+)
 from app.transit.router import RouteOptions, describe_route, plan_route
 from app.transit.store import TransitDataMissing, get_day
 
@@ -22,26 +28,80 @@ def load_day(day: date):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
+@router.get("/places/landmarks")
+def gdansk_landmarks(
+    kind: Annotated[Literal["district", "landmark"] | None, Query(description="district = dzielnica, landmark = ważny punkt")] = None,
+    category: Annotated[str | None, Query(description="Np. dzielnica, transport, uczelnia, kultura, rekreacja, sport")] = None,
+) -> dict[str, object]:
+    """Katalog zweryfikowanych dzielnic i ważnych punktów Gdańska ze współrzędnymi (lotnisko, Stare Miasto, dworce, uczelnie…)."""
+    items = list_gdansk_places(kind=kind, category=category)
+    categories = sorted({item["category"] for item in list_gdansk_places()})
+    return {
+        "total": len(items),
+        "categories": categories,
+        "places": items,
+        "attribution": gdansk_places_attribution(),
+    }
+
+
 @router.get("/places")
 async def places(
-    q: Annotated[str, Query(min_length=2, description="Np. 'Zaspa', 'Plac Solidarności', 'Orunia'")],
+    q: Annotated[str, Query(min_length=2, description="Np. 'Lotnisko', 'Stare Miasto', 'Zaspa', 'Plac Solidarności'")],
     date_: Annotated[date | None, Query(alias="date")] = None,
     limit: Annotated[int, Query(ge=1, le=20)] = 8,
 ) -> dict[str, object]:
-    """Podpowiedzi punktu startu: przystanki ZTM (grupa słupków o tej samej nazwie) + dzielnice / adresy."""
+    """Podpowiedzi punktu startu: dzielnice i ważne punkty Gdańska + przystanki ZTM + adresy z mapy."""
     day = date_ or datetime.now(WARSAW).date()
     results: list[dict] = []
+    seen_names: set[str] = set()
+
+    def add_unique(item: dict) -> None:
+        key = f"{item.get('kind')}:{normalize_place(str(item.get('name') or ''))}"
+        if key not in seen_names:
+            seen_names.add(key)
+            results.append(item)
+
+    # 1. Zweryfikowane dzielnice i ważne punkty (lotnisko, Stare Miasto, dworce, uczelnie) — natychmiastowo
+    needle = normalize_place(q)
+    landmark_hits = search_gdansk_places(q, limit=min(5, limit))
+    exact_landmark = any(
+        needle == normalize_place(hit["name"])
+        or any(needle == normalize_place(alias) for alias in hit.get("aliases") or [])
+        for hit in landmark_hits
+    )
+    for hit in landmark_hits:
+        add_unique(hit)
+
+    # 2. Przystanki ZTM (grupa słupków o tej samej nazwie)
     try:
-        results.extend(search_stops(get_day(day), q, limit))
+        for stop in search_stops(get_day(day), q, limit):
+            add_unique(stop)
     except TransitDataMissing:
-        pass  # bez rozkładu zostają wyniki z mapy
-    geocoder = Geocoder()
-    async with nominatim_client() as client:
-        for hit in await geocoder.search(client, f"{q}, Gdańsk", limit=3):
-            results.append({"kind": "place", "name": hit["name"], "lat": hit["lat"], "lon": hit["lon"],
-                            "description": hit["display_name"], "type": hit["type"]})
-    geocoder.save()
-    return {"query": q, "results": results[:limit], "attribution": [TRANSIT_ATTRIBUTION, OSM_ATTRIBUTION]}
+        pass  # bez rozkładu zostają ważne punkty i wyniki z mapy
+
+    # 3. Nominatim dla konkretnych adresów / ulic albo gdy lokalnie było mało trafień
+    has_digits = any(ch.isdigit() for ch in q)
+    if has_digits or (len(results) < 3 and not exact_landmark):
+        geocoder = Geocoder()
+        async with nominatim_client() as client:
+            for hit in await geocoder.search(client, f"{q}, Gdańsk", limit=3):
+                add_unique(
+                    {
+                        "kind": "place",
+                        "name": hit["name"],
+                        "lat": hit["lat"],
+                        "lon": hit["lon"],
+                        "description": hit["display_name"],
+                        "type": hit["type"],
+                    }
+                )
+        geocoder.save()
+
+    return {
+        "query": q,
+        "results": results[:limit],
+        "attribution": [gdansk_places_attribution(), TRANSIT_ATTRIBUTION, OSM_ATTRIBUTION],
+    }
 
 
 @router.get("/transit/route")

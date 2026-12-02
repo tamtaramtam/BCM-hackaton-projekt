@@ -170,6 +170,25 @@ def _labeled_line(content: Tag, label: str) -> str | None:
     return None
 
 
+def _labeled_links(content: Tag, labels: tuple[str, ...]) -> list[str]:
+    """Linki <a href> ze wskazanej linii etykietowanej (np. 'Wstęp: ... <a href=...>FORMULARZ</a>')."""
+    links: list[str] = []
+    for strong in content.find_all("strong"):
+        text = clean_text(strong.get_text())
+        if not text or not any(text.lower().startswith(label.lower()) for label in labels):
+            continue
+        for sibling in strong.next_siblings:
+            if isinstance(sibling, Tag) and sibling.name in {"br", "h2", "h3", "p"}:
+                break
+            if isinstance(sibling, Tag):
+                anchors = [sibling] if sibling.name == "a" else sibling.find_all("a", href=True)
+                for anchor in anchors:
+                    href = clean_text(anchor.get("href"))
+                    if href and href.startswith(("http://", "https://")) and href not in links:
+                        links.append(href)
+    return links
+
+
 def _accessibility(soup: BeautifulSoup) -> str | None:
     """Sekcja 'Dostępność' — dosłowny tekst ze strony, nic nie dopisujemy."""
     for heading in soup.select(".gak-event-editable h2, .gak-event-editable h3, .gak-event-editable h4, .gak-event-editable p"):
@@ -235,6 +254,20 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
     venue = clean_text(gdzie.split(",")[0]) if gdzie else None
 
     price_text = fields.get("wstęp") or _labeled_line(content, "Wstęp") or _labeled_line(content, "Bilety")
+    price_kwargs = parse_price_text(price_text)
+    action_links = _labeled_links(content, ("Wstęp", "Bilety", "Zapisy"))
+    registration_url = None
+    ticket_url = None
+    for href in action_links:
+        lowered_href = href.lower()
+        if any(word in lowered_href for word in ("bilet", "evenea", "going", "ebilet", "kupbilecik", "ticket")):
+            ticket_url = ticket_url or href
+        elif any(word in lowered_href for word in ("form", "zapis", "rejestrac", "docs.google")):
+            registration_url = registration_url or href
+        elif price_kwargs.get("is_free") is True:
+            registration_url = registration_url or href
+        else:
+            ticket_url = ticket_url or href
     audience_text = fields.get("dla kogo") or _labeled_line(content, "Dla kogo")
     category = card.get("category") or (
         clean_text(c.get_text()) if (c := soup.select_one(".gak-event-category")) else None
@@ -270,7 +303,7 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         opening_hours=opening_hours,
         # GAK to sieć domów kultury miasta Gdańska — wszystkie placówki są w Gdańsku.
         location=EventLocation(name=venue, address=address, city="Gdańsk", raw=gdzie or address),
-        price=EventPrice(**parse_price_text(price_text)),
+        price=EventPrice(**price_kwargs),
         specification=EventSpecification(
             event_type=CATEGORY_TO_TYPE.get(category or "", EventType.INNE),
             tags=[category] if category else [],
@@ -281,6 +314,8 @@ def parse_detail(html: str, card: dict[str, Any], today: date) -> ScrapedEvent |
         source_url=card["url"],
         external_id=card["url"],
         category=category,
+        ticket_url=ticket_url,
+        registration_url=registration_url,
         image_url=_detail_image(soup, card["url"], card.get("image_url")),
         accessibility_notes=_accessibility(soup),
         raw={

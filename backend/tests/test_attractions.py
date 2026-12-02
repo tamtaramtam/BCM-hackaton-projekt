@@ -136,3 +136,40 @@ def test_plan_rain_and_zero_budget_with_attractions():
     assert {i["attraction"]["name"] for i in wet["items"] if i["kind"] == "attraction"} == {"Muzeum Testowe"}
     free = plan_day([], request(budget=0), None, None, attractions())
     assert {i["attraction"]["name"] for i in free["items"] if i["kind"] == "attraction"} == {"Park Testowy"}
+
+
+def test_gastro_and_culture_venues_mapping_and_planner_cap():
+    payload = {
+        "elements": [
+            {"type": "node", "id": 101, "lat": 54.3511, "lon": 18.6511, "tags": {
+                "amenity": "cafe", "name": "Kawiarnia z godzinami", "opening_hours": "Mo-Su 09:00-20:00",
+                "wheelchair": "yes"}},
+            {"type": "node", "id": 102, "lat": 54.3512, "lon": 18.6512, "tags": {
+                "amenity": "cafe", "name": "Kawiarnia bez godzin"}},
+            {"type": "node", "id": 103, "lat": 54.3513, "lon": 18.6513, "tags": {
+                "amenity": "restaurant", "name": "Restauracja pełna", "opening_hours": "Mo-Su 11:00-22:00",
+                "website": "https://restauracja.example.org"}},
+            {"type": "node", "id": 104, "lat": 54.3514, "lon": 18.6514, "tags": {
+                "amenity": "restaurant", "name": "Restauracja bez strony", "opening_hours": "Mo-Su 11:00-22:00"}},
+            {"type": "node", "id": 105, "lat": 54.3515, "lon": 18.6515, "tags": {
+                "amenity": "cinema", "name": "Kino Kameralne", "opening_hours": "Mo-Su 10:00-22:00"}},
+            {"type": "node", "id": 106, "lat": 54.3516, "lon": 18.6516, "tags": {
+                "amenity": "community_centre", "name": "Dom Sąsiedzki Test"}},
+        ]
+    }
+    built = build(payload)
+    by_name = {a.name: a for a in built}
+    assert set(by_name) == {"Kawiarnia z godzinami", "Restauracja pełna", "Kino Kameralne", "Dom Sąsiedzki Test"}
+    assert by_name["Kawiarnia z godzinami"].kind == "kawiarnia"
+    assert by_name["Kawiarnia z godzinami"].indoor is True
+    assert by_name["Kawiarnia z godzinami"].is_free is None  # brak ceny w OSM -> brak danych
+    assert by_name["Restauracja pełna"].kind == "restauracja"
+    assert by_name["Kino Kameralne"].kind == "kino"
+    assert by_name["Dom Sąsiedzki Test"].kind == "klub_sasiedzki"
+
+    # Planer: najwyżej jeden lokal gastronomiczny (kawiarnia / restauracja) w automatycznym planie
+    plan = plan_day([], request(max_items=3), None, None, built)
+    placed_kinds = [i["attraction"]["kind"] for i in plan["items"] if i["kind"] == "attraction"]
+    assert "kino" in placed_kinds
+    assert sum(1 for k in placed_kinds if k in {"kawiarnia", "restauracja"}) <= 1
+

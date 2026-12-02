@@ -9,6 +9,7 @@ from app.scrapers.common import WARSAW
 from app.services.accessibility import analyze_notes
 from app.services.event_query import EventFilters, EventRepository, schedule_precision, search_events
 from app.services.indoor import classify
+from app.services.reservation import analyze_event_reservation
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -49,6 +50,7 @@ def _serialize_event(event: Event, days: list[date]) -> dict[str, object]:
         "indoor": indoor,
         "indoor_basis": basis,
         "accessibility": analyze_notes(event.accessibility_notes, event.source_name),
+        "reservation": analyze_event_reservation(event),
         "matching_dates": [d.isoformat() for d in days],
         "schedule_precision": schedule_precision(event),
         **date_display(event, days),

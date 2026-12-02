@@ -28,7 +28,7 @@ __pycache__/
 *.pyc
 
 # Lokalne wyniki scraperów (podgląd)
-scrape_output/
+# scrape_output/
 transit_data/
 backend/attractions_data/*
 !backend/attractions_data/attractions_gdansk.json
