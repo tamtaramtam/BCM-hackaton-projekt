@@ -575,3 +575,25 @@
     margin-inline: var(--gutter);
   }
 }
+
+/* trzy zwijane panele filtrów: wydarzenia (dni + rodzaje), miejsca, dostępność */
+.feed-panels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.4rem 1.25rem;
+}
+
+.feed-panels .feed-more[open] {
+  flex-basis: 100%;
+  order: 1;
+  padding: 0.5rem 0.75rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.check-chip--kids:has(input:checked) {
+  border-color: var(--sea);
+  background: var(--sea-soft);
+}

@@ -195,7 +195,7 @@ export function ProposalsFeed() {
         active={selectedId === event.id}
         planned={planStopKeys.has(`event:${event.id}`)}
         addLabel={otherDay ? `Zaplanuj na ${dateShort(eventDay)}` : undefined}
-        addDisabledReason={stop ? null : 'źródło nie podaje lokalizacji, więc nie zaplanuję dojazdu'}
+        addDisabledReason={stop ? null : 'brak lokalizacji, więc nie zaplanuję dojazdu'}
         onOpen={() => setSelectedId(event.id)}
         onAdd={() => {
           if (stop) actions.addStop(stop, otherDay ? { date: eventDay } : undefined)
@@ -238,7 +238,9 @@ export function ProposalsFeed() {
   const total = data.events.length + data.places.length
   const categoriesActive = filters.categories.size > 0
   const eventCategories = FEED_CATEGORIES.filter((category) => category.eventTypes?.length)
+  const eventCategoriesActive = eventCategories.filter((category) => filters.categories.has(category.id)).length
   const placeCategories = FEED_CATEGORIES.filter((category) => category.attractionKinds?.length)
+  const placeCategoriesActive = placeCategories.filter((category) => filters.categories.has(category.id)).length
   const barrierFiltersCount =
     Number(Boolean(filters.hearingLoopOnly)) +
     Number(Boolean(filters.accessibleToiletOnly)) +
@@ -336,6 +338,14 @@ export function ProposalsFeed() {
               ))}
             </select>
           </label>
+          <label className="check-chip check-chip--kids" title="Wydarzenia dla dzieci i rodzin, miejsca przyjazne rodzinom — także w planie dnia">
+            <input
+              type="checkbox"
+              checked={freeTime.withKids}
+              onChange={(event) => setFreeTime({ withKids: event.target.checked })}
+            />
+            Z dziećmi
+          </label>
           <label className="check-chip">
             <input
               type="checkbox"
@@ -344,7 +354,7 @@ export function ProposalsFeed() {
             />
             Pod dachem
           </label>
-          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone w źródle jako bez schodów / dla wózków">
+          <label className="check-chip" title="Tylko miejsca i wydarzenia potwierdzone jako bez schodów / dla wózków">
             <input
               type="checkbox"
               checked={Boolean(filters.stepFreeOnly)}
@@ -367,101 +377,130 @@ export function ProposalsFeed() {
           </label>
         </div>
 
-        <details className="feed-more">
-          <summary>
-            Więcej filtrów
-            {(categoriesActive || barrierFiltersCount > 0 || filters.range !== 'day') && (
-              <span className="feed-more__count">
-                {categoriesActive
-                  ? `${filters.categories.size} ${plural(filters.categories.size, 'kategoria', 'kategorie', 'kategorii')}`
-                  : barrierFiltersCount > 0
-                    ? `${barrierFiltersCount} ${plural(barrierFiltersCount, 'bariera', 'bariery', 'barier')}`
-                    : '30 dni'}
-              </span>
-            )}
-          </summary>
-          <div className="feed-more__body">
-            <div className="seg seg--small" role="group" aria-label="Zakres dni">
-              <button
-                type="button"
-                aria-pressed={filters.range === 'day'}
-                onClick={() => patchFilters({ range: 'day' })}
-              >
-                Tylko {dateShort(freeTime.date)}
-              </button>
-              <button
-                type="button"
-                aria-pressed={filters.range === 'next30'}
-                onClick={() => patchFilters({ range: 'next30' })}
-              >
-                Kolejne 30 dni
-              </button>
-            </div>
-            <p className="feed-more__group">Dostępność i bariery (tylko potwierdzone w źródle)</p>
-            <div className="chip-row" role="group" aria-label="Filtry barier i dostępności">
-              <button
-                type="button"
-                className="chip"
-                aria-pressed={Boolean(filters.stepFreeOnly)}
-                onClick={() => patchFilters({ stepFreeOnly: !filters.stepFreeOnly })}
-              >
-                Bez schodów / dla wózków
-              </button>
-              <button
-                type="button"
-                className="chip"
-                aria-pressed={Boolean(filters.accessibleToiletOnly)}
-                onClick={() => patchFilters({ accessibleToiletOnly: !filters.accessibleToiletOnly })}
-              >
-                Toaleta dla OzN
-              </button>
-              <button
-                type="button"
-                className="chip"
-                aria-pressed={Boolean(filters.hearingLoopOnly)}
-                onClick={() => patchFilters({ hearingLoopOnly: !filters.hearingLoopOnly })}
-              >
-                Pętla indukcyjna
-              </button>
-              <button
-                type="button"
-                className="chip"
-                aria-pressed={Boolean(filters.accessibleInfoOnly)}
-                onClick={() => patchFilters({ accessibleInfoOnly: !filters.accessibleInfoOnly })}
-              >
-                Z opisem dostępności
-              </button>
-            </div>
-            <p className="feed-more__group">Wydarzenia</p>
-            <div className="chip-row" role="group" aria-label="Kategorie wydarzeń">
-              {eventCategories.map((category) => (
+        <div className="feed-panels">
+          <details className="feed-more feed-more--events">
+            <summary>
+              Wydarzenia: dni i rodzaje
+              {(eventCategoriesActive || filters.range !== 'day') && (
+                <span className="feed-more__count">
+                  {[
+                    filters.range !== 'day' ? '30 dni' : null,
+                    eventCategoriesActive ? `${eventCategoriesActive} ${plural(eventCategoriesActive, 'rodzaj', 'rodzaje', 'rodzajów')}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </span>
+              )}
+            </summary>
+            <div className="feed-more__body">
+              <p className="feed-more__group">Które dni (dotyczy tylko wydarzeń — miejsca pokazujemy dla wybranego dnia)</p>
+              <div className="seg seg--small" role="group" aria-label="Zakres dni wydarzeń">
                 <button
-                  key={category.id}
+                  type="button"
+                  aria-pressed={filters.range === 'day'}
+                  onClick={() => patchFilters({ range: 'day' })}
+                >
+                  Tylko {dateShort(freeTime.date)}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={filters.range === 'next30'}
+                  onClick={() => patchFilters({ range: 'next30' })}
+                >
+                  Kolejne 30 dni
+                </button>
+              </div>
+              <p className="feed-more__group">Rodzaj wydarzenia</p>
+              <div className="chip-row" role="group" aria-label="Kategorie wydarzeń">
+                {eventCategories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={filters.categories.has(category.id)}
+                    onClick={() => toggleCategory(category.id)}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </details>
+
+          <details className="feed-more feed-more--places">
+            <summary>
+              Miejsca: rodzaje
+              {placeCategoriesActive > 0 && (
+                <span className="feed-more__count">
+                  {placeCategoriesActive} {plural(placeCategoriesActive, 'rodzaj', 'rodzaje', 'rodzajów')}
+                </span>
+              )}
+            </summary>
+            <div className="feed-more__body">
+              <div className="chip-row" role="group" aria-label="Kategorie miejsc">
+                {placeCategories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={filters.categories.has(category.id)}
+                    onClick={() => toggleCategory(category.id)}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </details>
+
+          <details className="feed-more feed-more--a11y">
+            <summary>
+              Dostępność i bariery
+              {barrierFiltersCount > 0 && (
+                <span className="feed-more__count">
+                  {barrierFiltersCount} {plural(barrierFiltersCount, 'filtr', 'filtry', 'filtrów')}
+                </span>
+              )}
+            </summary>
+            <div className="feed-more__body">
+              <p className="feed-more__group">Tylko potwierdzone</p>
+              <div className="chip-row" role="group" aria-label="Filtry barier i dostępności">
+                <button
                   type="button"
                   className="chip"
-                  aria-pressed={filters.categories.has(category.id)}
-                  onClick={() => toggleCategory(category.id)}
+                  aria-pressed={Boolean(filters.stepFreeOnly)}
+                  onClick={() => patchFilters({ stepFreeOnly: !filters.stepFreeOnly })}
                 >
-                  {category.label}
+                  Bez schodów / dla wózków
                 </button>
-              ))}
-            </div>
-            <p className="feed-more__group">Miejsca</p>
-            <div className="chip-row" role="group" aria-label="Kategorie miejsc">
-              {placeCategories.map((category) => (
                 <button
-                  key={category.id}
                   type="button"
                   className="chip"
-                  aria-pressed={filters.categories.has(category.id)}
-                  onClick={() => toggleCategory(category.id)}
+                  aria-pressed={Boolean(filters.accessibleToiletOnly)}
+                  onClick={() => patchFilters({ accessibleToiletOnly: !filters.accessibleToiletOnly })}
                 >
-                  {category.label}
+                  Toaleta dla OzN
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={Boolean(filters.hearingLoopOnly)}
+                  onClick={() => patchFilters({ hearingLoopOnly: !filters.hearingLoopOnly })}
+                >
+                  Pętla indukcyjna
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={Boolean(filters.accessibleInfoOnly)}
+                  onClick={() => patchFilters({ accessibleInfoOnly: !filters.accessibleInfoOnly })}
+                >
+                  Z opisem dostępności
+                </button>
+              </div>
             </div>
-          </div>
-        </details>
+          </details>
+        </div>
       </div>
 
       {data.error && <p className="notice notice--warn">{data.error}</p>}
@@ -516,19 +555,33 @@ export function ProposalsFeed() {
           )}
 
           {filters.range === 'next30' ? (
-            sections.days.map(([day, events]) => (
+            <>
+              {sections.days.map(([day, events]) => (
+                <FeedSection
+                  key={day}
+                  id={`feed-day-${day}`}
+                  title={dateLong(day)}
+                  total={events.length}
+                  limit={LIMITS.day}
+                  expanded={isOpen(day)}
+                  onExpand={() => expand(day)}
+                >
+                  {limited(day, events, LIMITS.day).map((event) => renderEvent(event, { showDate: true }))}
+                </FeedSection>
+              ))}
               <FeedSection
-                key={day}
-                id={`feed-day-${day}`}
-                title={dateLong(day)}
-                total={events.length}
-                limit={LIMITS.day}
-                expanded={isOpen(day)}
-                onExpand={() => expand(day)}
+                id="feed-places-30"
+                title={`Miejsca otwarte ${dateShort(freeTime.date)} w Twoim czasie`}
+                hint="Miejsca nie zależą od zakresu dat wydarzeń — pokazujemy je dla dnia z paska u góry."
+                variant="place"
+                total={data.places.length}
+                limit={LIMITS.places}
+                expanded={isOpen('places')}
+                onExpand={() => expand('places')}
               >
-                {limited(day, events, LIMITS.day).map((event) => renderEvent(event, { showDate: true }))}
+                {limited('places', data.places, LIMITS.places).map(renderPlace)}
               </FeedSection>
-            ))
+            </>
           ) : (
             <>
               <FeedSection
@@ -566,7 +619,7 @@ export function ProposalsFeed() {
               </FeedSection>
               <FeedSection
                 id="feed-unknown"
-                title="Godzina nieznana — sprawdź w źródle"
+                title="Godzina nieznana — sprawdź na stronie"
                 total={sections.unknown.length}
                 limit={LIMITS.unknown}
                 expanded={isOpen('unknown')}

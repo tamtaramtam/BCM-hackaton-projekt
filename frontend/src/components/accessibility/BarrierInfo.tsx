@@ -107,26 +107,14 @@ export function BarrierSummary({
   const summary = accessibility ?? fallbackAccessibility(rawNotes, sourceName)
   const items = pickSummaryItems(summary)
 
-  if (items.length === 0) {
-    return (
-      <span className="barrier-summary" aria-label="Informacje o barierach: brak danych w źródle">
-        <span className="barrier-pill barrier-pill--unknown">
-          <span className="barrier-pill__icon" aria-hidden="true">
-            —
-          </span>
-          <span className="barrier-pill__text">
-            {verbose ? 'Bariery i dostępność: brak danych w źródle' : 'Bariery: brak danych'}
-          </span>
-        </span>
-      </span>
-    )
-  }
+  // Brak danych o udogodnieniach = nic nie pokazujemy (bez pustych „brak danych”).
+  if (items.length === 0) return null
 
   const visible = items.slice(0, maxPills)
   const rest = items.length - visible.length
 
   return (
-    <span className="barrier-summary" aria-label="Informacje o barierach ze źródła">
+    <span className="barrier-summary" aria-label="Udogodnienia i dostępność">
       {visible.map((item) => (
         <span
           key={item.key}
@@ -149,7 +137,7 @@ export function BarrierSummary({
   )
 }
 
-/** Pełna sekcja barier (schody, winda, toaleta, pętla + dodatkowe) w oknie szczegółów. */
+/** Sekcja „Udogodnienia” w oknie szczegółów — tylko znane informacje; brak danych = brak sekcji. */
 export function BarrierDetails({
   accessibility,
   rawNotes,
@@ -161,32 +149,36 @@ export function BarrierDetails({
 }) {
   const summary = accessibility ?? fallbackAccessibility(rawNotes, sourceName)
   const raw = summary.raw || rawNotes?.trim() || null
+  const knownCore = summary.core.filter((item) => item.status !== 'unknown')
+  const knownExtras = summary.extras.filter((item) => item.status !== 'unknown')
+
+  // Bez żadnych informacji o dostępności sekcji w ogóle nie pokazujemy.
+  if (knownCore.length === 0 && knownExtras.length === 0 && !raw) return null
 
   return (
-    <section className="barrier-card" aria-label="Bariery i dostępność według źródła">
+    <section className="barrier-card" aria-label="Udogodnienia">
       <div className="barrier-card__head">
-        <h3 className="barrier-card__title">Bariery i dostępność</h3>
-        {summary.source_name && (
-          <span className="barrier-card__source">wg {summary.source_name}</span>
-        )}
+        <h3 className="barrier-card__title">Udogodnienia</h3>
       </div>
 
-      <ul className="barrier-grid">
-        {summary.core.map((item) => (
-          <li key={item.key} className={`barrier-cell barrier-cell--${item.status}`}>
-            <span className="barrier-cell__label">{item.label}</span>
-            <span className="barrier-cell__value">
-              <span aria-hidden="true">{STATUS_ICON[item.status]}</span>
-              <span className="sr-only">{STATUS_SR[item.status]}</span>
-              <span>{item.text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      {knownCore.length > 0 && (
+        <ul className="barrier-grid">
+          {knownCore.map((item) => (
+            <li key={item.key} className={`barrier-cell barrier-cell--${item.status}`}>
+              <span className="barrier-cell__label">{item.label}</span>
+              <span className="barrier-cell__value">
+                <span aria-hidden="true">{STATUS_ICON[item.status]}</span>
+                <span className="sr-only">{STATUS_SR[item.status]}</span>
+                <span>{item.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {summary.extras.length > 0 && (
-        <div className="barrier-card__extras" aria-label="Dodatkowe informacje o dostępności">
-          {summary.extras.map((item) => (
+      {knownExtras.length > 0 && (
+        <div className="barrier-card__extras" aria-label="Dodatkowe udogodnienia">
+          {knownExtras.map((item) => (
             <span key={item.key} className={`barrier-pill barrier-pill--${item.status}`}>
               <span className="barrier-pill__icon" aria-hidden="true">
                 {STATUS_ICON[item.status]}
@@ -198,14 +190,10 @@ export function BarrierDetails({
         </div>
       )}
 
-      {raw ? (
+      {raw && (
         <p className="barrier-card__raw">
-          <span className="barrier-card__raw-label">Opis ze źródła (dosłownie):</span>
+          <span className="barrier-card__raw-label">Opis dostępności:</span>
           {raw}
-        </p>
-      ) : (
-        <p className="barrier-card__missing">
-          Źródło nie podaje szczegółów o schodach, windzie, toalecie ani pętli indukcyjnej — sprawdź bezpośrednio na stronie organizatora.
         </p>
       )}
     </section>

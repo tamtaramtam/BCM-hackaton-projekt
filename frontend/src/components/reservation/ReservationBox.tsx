@@ -88,7 +88,6 @@ export function ReservationPanel({
           <span aria-hidden="true">{reserved ? '✓' : STATUS_ICON[info.status]}</span>{' '}
           {reserved ? 'Oznaczono jako zarezerwowane' : info.label}
         </h3>
-        {info.basis && <span className="reservation-card__basis">{info.basis}</span>}
       </div>
 
       <p className="reservation-card__message">{info.message}</p>

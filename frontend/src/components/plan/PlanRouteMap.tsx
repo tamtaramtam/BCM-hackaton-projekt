@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { addLightTiles } from '../../lib/mapTiles'
 import type { PlanItem } from '../../types/dayPlan'
 
 type PlanRouteMapProps = {
@@ -88,7 +89,7 @@ function collectGeometry(items: PlanItem[], start?: PlanRouteMapProps['start']) 
           index,
           time: item.start,
           image: item.event.image_url ?? null,
-          blurb: plainText(item.event.description) ?? item.event.location.name ?? item.event.location.address,
+          blurb: plainText(item.event.description) ?? item.event.location.name ?? item.event.location.address ?? null,
         })
       }
     }
@@ -149,10 +150,7 @@ export function PlanRouteMap({ items, start }: PlanRouteMapProps) {
     })
     L.control.zoom({ position: 'topright' }).addTo(map)
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map)
+    addLightTiles(map)
 
     layerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map

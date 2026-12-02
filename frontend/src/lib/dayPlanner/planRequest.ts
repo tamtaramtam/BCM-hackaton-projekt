@@ -32,6 +32,7 @@ export function defaultFreeTime(): FreeTime {
     radiusKm: 5,
     budget: null,
     mobility: {},
+    withKids: false,
   }
 }
 
@@ -88,6 +89,7 @@ export function buildPlanRequest(
     exclude_event_ids: options.exclude,
   }
   if (freeTime.budget != null) body.budget = freeTime.budget
+  if (freeTime.withKids) body.audience = ['dzieci', 'rodziny']
   // tylko pola ustawione jawnie — inaczej nadpisałyby ustawienia wynikające z profilu
   if (freeTime.mobility.max_transfers != null) {
     body.mobility = { max_transfers: freeTime.mobility.max_transfers }

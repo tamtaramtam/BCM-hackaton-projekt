@@ -431,3 +431,28 @@
 .ctx-summary__a11y {
   font-size: var(--fs-sm);
 }
+
+/* kalendarz dnia: całe pole otwiera wybór daty */
+.ctx-date {
+  cursor: pointer;
+  min-width: 10.5rem;
+}
+
+.ctx-day-name {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--fog);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ctx-fields--stacked .ctx-field--day {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.ctx-fields--stacked .ctx-field--day > label {
+  grid-column: 1 / -1;
+}

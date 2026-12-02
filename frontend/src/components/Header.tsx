@@ -26,27 +26,25 @@ export function Header({ simplified = false, actions }: HeaderProps) {
         </Link>
 
         {!simplified && (
-          <div className="auth-actions">
-            {actions}
-            {!loading && !user && (
-              <>
-                <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>
-                  Zaloguj
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--compact auth-actions__register"
-                  onClick={openRegister}
-                >
-                  Utwórz konto
-                </button>
-              </>
-            )}
-            {!loading && user && (
-              <>
-                <span className="auth-user" title={user.email ?? ''}>
-                  {user.user_metadata?.nick ?? user.email}
-                </span>
+          <div className="auth-area">
+            <div className="auth-actions">
+              {actions}
+              {!loading && !user && (
+                <>
+                  <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>
+                    Zaloguj
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--compact auth-actions__register"
+                    onClick={openRegister}
+                  >
+                    Utwórz konto
+                  </button>
+                </>
+              )}
+              {!loading && user && (
+                <>
                 <button
                   type="button"
                   className="btn btn--ghost btn--compact"
@@ -61,9 +59,15 @@ export function Header({ simplified = false, actions }: HeaderProps) {
                 >
                   Wyloguj
                 </button>
-                {settingsOpen && <AccountSettings onClose={() => setSettingsOpen(false)} />}
-              </>
+                </>
+              )}
+            </div>
+            {!loading && user && (
+              <span className="auth-user" title={user.email ?? ''}>
+                Zalogowano: {user.user_metadata?.nick ?? user.email}
+              </span>
             )}
+            {settingsOpen && <AccountSettings onClose={() => setSettingsOpen(false)} />}
           </div>
         )}
       </div>

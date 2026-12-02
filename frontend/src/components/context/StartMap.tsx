@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { addLightTiles } from '../../lib/mapTiles'
 
 type StartMapProps = {
   lat: number
@@ -29,10 +30,7 @@ export function StartMap({ lat, lon, radiusKm, onPick }: StartMapProps) {
       zoom: 13,
       scrollWheelZoom: false,
     })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map)
+    addLightTiles(map)
     map.on('click', (event: L.LeafletMouseEvent) => {
       onPickRef.current?.({ lat: event.latlng.lat, lon: event.latlng.lng })
     })

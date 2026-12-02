@@ -95,7 +95,7 @@ export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
     switch (command.kind) {
       case 'autoplan': {
         setAgentState('thinking')
-        const response = await actions.autoPlan()
+        const response = plan.stops.length > 0 ? await actions.replan() : await actions.autoPlan()
         say(planReply(response, 'Gotowe.'))
         return
       }

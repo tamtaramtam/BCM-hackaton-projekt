@@ -623,9 +623,9 @@ def _fixed_reasons(c: Candidate) -> list[str]:
     """Powody niezależne od profilu, ze źródła: wstęp wolny, dostępność wg OSM."""
     reasons = []
     if c.event.price.is_free:
-        reasons.append("wstęp wolny (wg źródła)")
+        reasons.append("wstęp wolny")
     if c.attraction and c.attraction.wheelchair in ("yes", "limited"):
-        reasons.append("dostępne dla wózków (wg OpenStreetMap)")
+        reasons.append("dostępne dla wózków")
     return reasons
 
 

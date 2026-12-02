@@ -175,3 +175,15 @@
     gap: 0.05rem;
   }
 }
+
+/* Kluczowe fakty (kiedy / miejsce / adres / cena) jako wiersze z etykietami. */
+.event-sheet__facts {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-sheet__facts .event-sheet__row dd {
+  font-size: 1.02rem;
+  font-weight: 600;
+}

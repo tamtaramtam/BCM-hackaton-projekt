@@ -17,6 +17,8 @@ type StopCardProps = {
   onRemove: () => void
   onSwap: (alternative: PlanAlternative) => void
   onReplace: () => void
+  /** Dodaj propozycję z planu B jako dodatkowy punkt (bez usuwania obecnego). */
+  onAddAlternative?: (alternative: PlanAlternative) => void
 }
 
 function indoorText(indoor: boolean | null | undefined): string | null {
@@ -38,6 +40,7 @@ export function StopCard({
   onRemove,
   onSwap,
   onReplace,
+  onAddAlternative,
 }: StopCardProps) {
   const [swapOpen, setSwapOpen] = useState(false)
   const swapRef = useRef<HTMLDivElement | null>(null)
@@ -126,7 +129,7 @@ export function StopCard({
         showUnknown
       />
       {item.end_time_estimated && (
-        <p className="dayplan__note">* Koniec szacowany — źródło nie podaje godziny zakończenia.</p>
+        <p className="dayplan__note">* Koniec szacowany — brak godziny zakończenia.</p>
       )}
 
       <div className="dayplan__card-actions">
@@ -145,10 +148,10 @@ export function StopCard({
             <div className="swap__menu" id={menuId}>
               {alternatives.length > 0 ? (
                 <>
-                  <p className="swap__title">Plan B o podobnej porze, blisko:</p>
+                  <p className="swap__title">Plan B o podobnej porze, blisko — zamień albo dodaj:</p>
                   <ul>
                     {alternatives.map((alternative) => (
-                      <li key={alternative.id}>
+                      <li key={alternative.id} className="swap__row">
                         <button
                           type="button"
                           className="swap__option"
@@ -170,7 +173,23 @@ export function StopCard({
                                 .join(', ')}
                             </span>
                           </span>
+                          <span className="swap__option-action">Zamień</span>
                         </button>
+                        {onAddAlternative && (
+                          <button
+                            type="button"
+                            className="swap__add"
+                            aria-label={`Dodaj „${alternative.title}” do planu jako kolejny punkt`}
+                            title="Dodaj do planu (obecny punkt zostaje)"
+                            onClick={() => {
+                              setSwapOpen(false)
+                              onAddAlternative(alternative)
+                            }}
+                          >
+                            <span aria-hidden="true">+</span>
+                            <span className="swap__add-text">Dodaj</span>
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>

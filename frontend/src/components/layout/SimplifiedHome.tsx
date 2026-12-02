@@ -76,7 +76,7 @@ function plainTravelText(item: PlanTravelItem): string {
 
 function attractionPriceText(place: Attraction): string {
   if (place.is_free === true) return 'Wstęp wolny'
-  if (place.is_free === false) return 'Płatne (wg OpenStreetMap)'
+  if (place.is_free === false) return 'Płatne'
   return 'Cena: brak danych'
 }
 
@@ -424,7 +424,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
             type="button"
             className="btn btn--primary simple-cta"
             disabled={busy}
-            onClick={() => void actions.autoPlan()}
+            onClick={() => void (plan.stops.length > 0 ? actions.replan() : actions.autoPlan())}
           >
             {busy
               ? 'Układam plan…'
@@ -446,7 +446,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                     ? `znany koszt: ${formatZl(plan.totals.known_cost)}`
                     : plan.totals.unknown_cost_items === 0
                       ? 'wszystko za darmo'
-                      : 'część bez ceny w źródle'}
+                      : 'część bez podanej ceny'}
                 </p>
               )}
 
@@ -579,7 +579,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                         </button>
                         {sourceUrl && (
                           <a className="btn btn--ghost" href={sourceUrl} target="_blank" rel="noreferrer">
-                            Strona źródła
+                            Zobacz stronę
                           </a>
                         )}
                         {key && (
@@ -761,7 +761,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                         type="button"
                         className="btn btn--primary"
                         disabled={!stop}
-                        title={stop ? undefined : 'Źródło nie podaje lokalizacji — nie można dodać do trasy'}
+                        title={stop ? undefined : 'Brak lokalizacji — nie można dodać do trasy'}
                         onClick={() => {
                           if (stop) actions.addStop(stop)
                         }}
@@ -777,7 +777,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                       Szczegóły i bariery
                     </button>
                     <a className="btn btn--ghost" href={event.source_url} target="_blank" rel="noreferrer">
-                      Strona źródła
+                      Zobacz stronę
                     </a>
                   </div>
                 </li>
@@ -850,7 +850,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Strona źródła
+                      Zobacz stronę
                     </a>
                   </div>
                 </li>

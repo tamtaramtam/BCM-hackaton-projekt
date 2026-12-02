@@ -4,7 +4,7 @@ import type { Event } from '../../types/event'
 import { AUDIENCE_LABELS, EVENT_GENRE_LABELS, EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
 import { ReservationPanel } from '../reservation/ReservationBox'
-import { formatPlaceFull, formatPrice, formatWhenDetailed } from './eventFormat'
+import { formatPlaceParts, formatPrice, formatWhenDetailed } from './eventFormat'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -24,14 +24,14 @@ function DetailRow({
 }: {
   label: string
   value: string | null | undefined
-  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że źródło go nie podaje. */
+  /** Kluczowe pole: zamiast ukrywać, mówimy wprost, że brak danych. */
   always?: boolean
 }) {
   if (!value && !always) return null
   return (
     <div className="event-sheet__row">
       <dt>{label}</dt>
-      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych w źródle'}</dd>
+      <dd className={value ? undefined : 'is-missing'}>{value || 'brak danych'}</dd>
     </div>
   )
 }
@@ -91,6 +91,7 @@ export function EventDetailSheet({
   const genres = event.specification.genres
     .map((genre) => EVENT_GENRE_LABELS[genre] ?? genre)
     .filter(Boolean)
+  const place = formatPlaceParts(event)
   const audience = event.audience
     .map((tag) => AUDIENCE_LABELS[tag] ?? tag)
     .filter(Boolean)
@@ -136,13 +137,15 @@ export function EventDetailSheet({
           </figure>
         )}
 
-        <div className="event-sheet__hero-meta">
-          <p>
-            <strong>{formatWhenDetailed(event, focusDate)}</strong>
-          </p>
-          <p>{formatPlaceFull(event)}</p>
-          <p className="event-sheet__price">{formatPrice(event)}</p>
-        </div>
+        <dl className="event-sheet__grid event-sheet__facts">
+          <DetailRow label="Kiedy" value={formatWhenDetailed(event, focusDate)} always />
+          <DetailRow label="Miejsce" value={place.name} />
+          <DetailRow label="Adres" value={place.address} />
+          <DetailRow label="Okolica" value={place.area} />
+          {!place.name && !place.address && !place.area && <DetailRow label="Miejsce" value={null} always />}
+          <DetailRow label="Cena" value={formatPrice(event)} always />
+          {event.price.note && <DetailRow label="Cena — uwagi" value={event.price.note} />}
+        </dl>
 
         {event.description && (
           <p className="event-sheet__desc">{event.description}</p>
@@ -162,12 +165,11 @@ export function EventDetailSheet({
         />
 
         <dl className="event-sheet__grid">
-          <DetailRow label="Źródło" value={event.source_name} />
           <DetailRow label="Organizator" value={event.organizer} always />
           <DetailRow
-            label="Online"
+            label="Forma"
             value={
-              event.is_online == null ? null : event.is_online ? 'Tak' : 'Na miejscu'
+              event.is_online == null ? null : event.is_online ? 'Online' : 'Na miejscu'
             }
           />
           <DetailRow
@@ -187,7 +189,6 @@ export function EventDetailSheet({
           <DetailRow label="Parking" value={event.travel.parking} />
           <DetailRow label="Telefon" value={event.contact.phone} />
           <DetailRow label="E-mail" value={event.contact.email} />
-          {event.price.note && <DetailRow label="Cena — uwagi" value={event.price.note} />}
         </dl>
 
         <div className="event-sheet__actions">
@@ -212,7 +213,7 @@ export function EventDetailSheet({
             target="_blank"
             rel="noreferrer"
           >
-            Zobacz w źródle
+            Zobacz stronę
           </a>
           {event.ticket_url && (
             <a

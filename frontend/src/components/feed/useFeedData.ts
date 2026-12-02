@@ -16,6 +16,12 @@ import { resolveCategoryFilters } from '../../types/feedCategories'
 export type SourceFilter = 'all' | 'events' | 'attractions'
 export type RangeMode = 'day' | 'next30'
 
+/** Miejsca, w które warto iść z dziećmi (kategorie OSM). */
+const KIDS_PLACE_KINDS = [
+  'zoo', 'akwarium', 'trampoliny', 'park', 'basen', 'lodowisko', 'kregle', 'biblioteka',
+  'muzeum', 'kino', 'teatr', 'dom_kultury', 'punkt_widokowy', 'atrakcja',
+]
+
 export type FeedFilters = {
   query: string
   source: SourceFilter
@@ -62,6 +68,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
   const categoryKey = [...filters.categories].sort().join(',')
   const requestKey = JSON.stringify({
     date: freeTime.date,
+    kids: freeTime.withKids,
     from: freeTime.timeFrom,
     to: freeTime.timeTo,
     budget: freeTime.budget,
@@ -92,6 +99,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
   useEffect(() => {
     const params = JSON.parse(debouncedKey) as {
       date: string
+      kids: boolean
       from: string
       to: string
       budget: number | null
@@ -113,8 +121,8 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
     const { eventTypes, attractionKinds } = resolveCategoryFilters(categories)
     const categoriesActive = categories.size > 0
     const wantEvents = params.source !== 'attractions' && (!categoriesActive || eventTypes.length > 0)
+    // miejsca zależą od dnia z „Twojego wolnego czasu”, nie od zakresu dat wydarzeń
     const wantPlaces =
-      params.range === 'day' &&
       params.source !== 'events' &&
       (!categoriesActive || attractionKinds.length > 0)
     const free = params.onlyFree || params.budget === 0 || undefined
@@ -134,6 +142,7 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
             free,
             max_price: params.budget != null && params.budget > 0 ? params.budget : undefined,
             type: eventTypes.length > 0 ? eventTypes : undefined,
+            audience: params.kids ? ['dzieci', 'rodziny', 'wszyscy'] : undefined,
             time_from: dayOnly ? params.from : undefined,
             time_to: dayOnly ? params.to : undefined,
             accessible: params.accessibleInfo || undefined,
@@ -149,7 +158,12 @@ export function useFeedData(freeTime: FreeTime, filters: FeedFilters): FeedData 
             date: params.date,
             q: params.query || undefined,
             free,
-            kind: attractionKinds.length > 0 ? attractionKinds : undefined,
+            kind:
+              attractionKinds.length > 0
+                ? attractionKinds
+                : params.kids
+                  ? KIDS_PLACE_KINDS
+                  : undefined,
             indoor: params.indoor || undefined,
             accessible: params.stepFree || undefined,
             near_lat: params.lat,

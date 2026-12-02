@@ -25,6 +25,8 @@ export type AccessibilityDisplayApi = {
   setSimplified: (enabled: boolean) => void
   setTextScale: (scale: TextScale) => void
   cycleTextScale: () => void
+  /** A- / A+: o jeden stopień mniejszy lub większy tekst. */
+  stepTextScale: (direction: 1 | -1) => void
   setHighContrast: (enabled: boolean) => void
   setReducedMotion: (enabled: boolean) => void
   resetDisplay: () => void

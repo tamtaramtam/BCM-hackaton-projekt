@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { isValidResidence } from '../../data/gdanskDistricts'
+import { DistrictSelect } from './DistrictSelect'
 import { loadAccountDraft, saveAccountDraft, type AccountDraft } from '../../lib/accountProfile'
 import {
   ACCESSIBILITY_LABELS,
@@ -88,6 +90,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     if (!user || !draft) return
     setError(null)
     setInfo(null)
+    if (!isValidResidence(draft.residence.trim())) {
+      setError('Wybierz dzielnicę z listy.')
+      return
+    }
     setBusy(true)
     try {
       const preferences = await saveAccountDraft(
@@ -124,7 +130,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
           </button>
         </div>
         <p className="onboarding__lead">
-          Uzupełnij dane i to, co lubisz. Dzięki temu wydarzenia i miejsca będą lepiej dopasowane.
+          Uzupełnij dane i zainteresowania. Dzięki temu wydarzenia i miejsca będą lepiej dopasowane.
         </p>
 
         {loading && <p>Wczytuję ustawienia…</p>}
@@ -174,15 +180,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     autoComplete="tel"
                   />
                 </label>
-                <label className="field">
-                  <span>Miejsce zamieszkania</span>
-                  <input
-                    value={draft.residence}
-                    onChange={(event) => setDraft({ ...draft, residence: event.target.value })}
-                    placeholder="np. Zaspa, Wrzeszcz"
-                    autoComplete="address-level2"
-                  />
-                </label>
+                <DistrictSelect
+                  value={draft.residence}
+                  onChange={(residence) => setDraft({ ...draft, residence })}
+                />
               </div>
             </section>
 

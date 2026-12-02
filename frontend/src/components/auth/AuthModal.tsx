@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { isValidResidence } from '../../data/gdanskDistricts'
+import { DistrictSelect } from './DistrictSelect'
 
 const emptyRegister = {
   nick: '',
@@ -43,6 +45,9 @@ export function AuthModal() {
         }
         if (registerForm.password.length < 8) {
           throw new Error('Hasło musi mieć co najmniej 8 znaków.')
+        }
+        if (!isValidResidence(registerForm.residence)) {
+          throw new Error('Wybierz dzielnicę z listy.')
         }
 
         await register({
@@ -154,17 +159,10 @@ export function AuthModal() {
                     autoComplete="tel"
                   />
                 </label>
-                <label className="field">
-                  <span>Miejsce zamieszkania</span>
-                  <input
-                    value={registerForm.residence}
-                    onChange={(e) =>
-                      setRegisterForm({ ...registerForm, residence: e.target.value })
-                    }
-                    placeholder="np. Zaspa, Wrzeszcz"
-                    autoComplete="address-level2"
-                  />
-                </label>
+                <DistrictSelect
+                  value={registerForm.residence}
+                  onChange={(residence) => setRegisterForm({ ...registerForm, residence })}
+                />
               </div>
             </>
           )}

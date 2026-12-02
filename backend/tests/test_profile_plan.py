@@ -54,8 +54,8 @@ def test_reasons_come_only_from_source_data():
     effects = effects_from_profile(profile(age_range="60_plus", accessibility_needs=["sluch"],
                                            interests=["muzyka", "spotkania", "kultura"]))
     _, poetry = score_and_reasons(EVENTS[1], None, effects)
-    assert "dla seniorów (wg źródła)" in poetry
-    assert "pętla indukcyjna / PJM wg źródła" in poetry
+    assert "dla seniorów" in poetry
+    assert "pętla indukcyjna / PJM" in poetry
     assert any(r.startswith("pasuje do zainteresowań: spotkania") for r in poetry)
     _, jazz = score_and_reasons(EVENTS[0], None, effects)
     assert jazz == ["pasuje do zainteresowań: muzyka"]  # brak opisu dostępności w źródle -> brak powodu

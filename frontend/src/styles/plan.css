@@ -658,3 +658,135 @@
     transform: none;
   }
 }
+
+/* odcinek dojazdu w pasku: godziny u góry, środki transportu na środku, bez powtórzeń */
+.plan--band .dayplan__travel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.plan--band .dayplan__travel .dayplan__legs {
+  justify-content: center;
+}
+
+.plan--band .dayplan__travel-dur {
+  margin-left: 0;
+}
+
+/* plan B: „Zamień” albo „+ Dodaj” w jednym wierszu */
+.swap__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+}
+
+.swap__option-action {
+  grid-column: 2;
+  align-self: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--brick);
+}
+
+.swap__option {
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+}
+
+.swap__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--brick);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--brick);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.swap__add:hover {
+  background: var(--brick);
+  color: #fff;
+}
+
+.swap__add-text {
+  font-size: var(--fs-sm);
+}
+
+/* rady planu: jednakowe kartki z ikonką rodzaju */
+.tips {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tip {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--sea);
+  border-radius: 0 8px 8px 0;
+  background: var(--paper);
+}
+
+.tip__icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sea-soft);
+  color: var(--sea);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.tip__body {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.tip__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tip__text {
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.tip--time,
+.tip--dropped {
+  border-left-color: var(--brick);
+}
+
+.tip--time .tip__icon,
+.tip--dropped .tip__icon {
+  background: var(--brick-soft);
+  color: var(--brick);
+}
+
+.tip--price,
+.tip--weather {
+  border-left-color: var(--amber);
+}
+
+.tip--price .tip__icon,
+.tip--weather .tip__icon {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}

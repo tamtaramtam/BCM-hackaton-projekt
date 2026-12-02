@@ -66,36 +66,104 @@
   scroll-behavior: auto !important;
 }
 
-/* ---------- wysoki kontrast (WCAG AAA) ---------- */
+/* ---------- wysoki kontrast: żółty tekst na czarnym tle (jak serwisy publiczne, WCAG AAA) ---------- */
 
 :root[data-a11y-contrast='high'] {
-  --paper: #ffffff;
-  --fog: #f0f2f5;
-  --ink: #000000;
-  --ink-soft: #000000;
-  --muted: #1f2937;
-  --line: #111827;
-  --line-strong: #000000;
+  --hc-bg: #000000;
+  --hc-fg: #ffff00;
+  --hc-accent: #00ffff;
 
-  --brick: #a8001d;
-  --brick-deep: #7a0014;
-  --brick-soft: #ffe8ec;
-  --brick-line: #a8001d;
+  --paper: #000000;
+  --fog: #000000;
+  --ink: #ffff00;
+  --ink-soft: #ffff00;
+  --muted: #ffff00;
+  --line: #ffff00;
+  --line-strong: #ffff00;
 
-  --sea: #003a8c;
-  --sea-deep: #002359;
-  --sea-soft: #e6f0ff;
-  --sea-line: #003a8c;
+  --brick: #ffff00;
+  --brick-deep: #ffff00;
+  --brick-soft: #000000;
+  --brick-line: #ffff00;
 
-  --amber: #7a4f00;
-  --amber-bright: #f5c43d;
-  --amber-soft: #fff2cc;
-  --amber-ink: #000000;
+  --sea: #00ffff;
+  --sea-deep: #00ffff;
+  --sea-soft: #000000;
+  --sea-line: #00ffff;
+
+  --amber: #ffff00;
+  --amber-bright: #ffff00;
+  --amber-soft: #000000;
+  --amber-ink: #ffff00;
+
+  --shadow-card: none;
+  --shadow-float: none;
+  color-scheme: dark;
+  background: #000000;
+}
+
+/* wszystko czarne z żółtym tekstem i ramkami — poza mapami, zdjęciami i kulą asystenta */
+:root[data-a11y-contrast='high'] body,
+:root[data-a11y-contrast='high']
+  body
+  *:not(.leaflet-container, .leaflet-container *, .orb, .orb *, img, svg, svg *, [class*='icon']) {
+  background-color: var(--hc-bg) !important;
+  background-image: none !important;
+  color: var(--hc-fg) !important;
+  border-color: var(--hc-fg) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* elementy aktywne i główne akcje: odwrócone (czarny tekst na żółtym) */
+:root[data-a11y-contrast='high'] body .btn--primary,
+:root[data-a11y-contrast='high'] body .btn--primary *,
+:root[data-a11y-contrast='high'] body [aria-pressed='true'],
+:root[data-a11y-contrast='high'] body [aria-pressed='true'] *,
+:root[data-a11y-contrast='high'] body [aria-current='page'],
+:root[data-a11y-contrast='high'] body .line-badge,
+:root[data-a11y-contrast='high'] body .line-badge *,
+:root[data-a11y-contrast='high'] body .btn:hover:not(:disabled),
+:root[data-a11y-contrast='high'] body .btn:hover:not(:disabled) *,
+:root[data-a11y-contrast='high'] body .chip:hover:not(:disabled),
+:root[data-a11y-contrast='high'] body .feed-card__add:hover:not(:disabled),
+:root[data-a11y-contrast='high'] body .feed-card__add:hover:not(:disabled) * {
+  background-color: var(--hc-fg) !important;
+  color: var(--hc-bg) !important;
+}
+
+:root[data-a11y-contrast='high'] a,
+:root[data-a11y-contrast='high'] .link-button {
+  color: var(--hc-fg) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 0.2em;
 }
 
 :root[data-a11y-contrast='high'] :focus-visible {
-  outline: 4px solid #003a8c;
-  outline-offset: 2px;
+  outline: 4px solid var(--hc-accent) !important;
+  outline-offset: 3px;
+}
+
+:root[data-a11y-contrast='high'] ::placeholder {
+  color: #d6d600 !important;
+  opacity: 1;
+}
+
+:root[data-a11y-contrast='high'] input,
+:root[data-a11y-contrast='high'] select,
+:root[data-a11y-contrast='high'] textarea {
+  border-width: 2px !important;
+}
+
+:root[data-a11y-contrast='high'] input[type='checkbox'],
+:root[data-a11y-contrast='high'] input[type='radio'],
+:root[data-a11y-contrast='high'] input[type='range'] {
+  accent-color: var(--hc-fg);
+}
+
+:root[data-a11y-contrast='high'] ::-webkit-calendar-picker-indicator {
+  filter: invert(1) sepia(1) saturate(20) hue-rotate(10deg);
 }
 
 :root[data-a11y-contrast='high'] .btn,
@@ -104,17 +172,20 @@
 :root[data-a11y-contrast='high'] .feed-card,
 :root[data-a11y-contrast='high'] .a11y-option,
 :root[data-a11y-contrast='high'] .barrier-pill,
-:root[data-a11y-contrast='high'] .barrier-card {
-  border-width: 2px;
+:root[data-a11y-contrast='high'] .barrier-card,
+:root[data-a11y-contrast='high'] .dayplan__card {
+  border-width: 2px !important;
+  border-style: solid !important;
 }
 
-:root[data-a11y-contrast='high'] .feed-card--place {
-  border-style: solid;
+:root[data-a11y-contrast='high'] .btn:disabled {
+  opacity: 0.55;
 }
 
-:root[data-a11y-contrast='high'] a {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+/* miejsca (OSM) odróżnione kolorem turkusowym, jak drugi kolor w serwisach publicznych */
+:root[data-a11y-contrast='high'] body .feed-card--place .feed-card__kind,
+:root[data-a11y-contrast='high'] body .dayplan__item--attraction .dayplan__kind {
+  color: var(--hc-accent) !important;
 }
 
 /* ---------- przyciski dostępności w nagłówku (widoczne na komputerze i telefonie) ---------- */

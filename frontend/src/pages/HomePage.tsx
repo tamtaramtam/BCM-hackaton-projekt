@@ -21,7 +21,7 @@ export function HomePage() {
 
 function Home() {
   const { profile, freeTime, reloadProfile } = useDayPlanner()
-  const { settings, activeCount, setSimplified, cycleTextScale } = useAccessibilityDisplay()
+  const { settings, activeCount, setSimplified, stepTextScale } = useAccessibilityDisplay()
   const isDesktop = useMediaQuery('(min-width: 1100px)')
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
   const [onboardingKey, setOnboardingKey] = useState(0)
@@ -33,7 +33,7 @@ function Home() {
   const totalA11yCount = activeCount + planA11yCount
 
   const textBadge =
-    settings.textScale === 'xlarge' ? 'A++' : settings.textScale === 'large' ? 'A+' : 'Aa'
+    settings.textScale === 'xlarge' ? '150%' : settings.textScale === 'large' ? '120%' : '100%'
 
   function replaySurvey() {
     resetOnboarding()
@@ -53,21 +53,31 @@ function Home() {
       onReplaySurvey={replaySurvey}
       headerActions={
         <div className="header-a11y-group">
-          <button
-            type="button"
-            className={`btn btn--ghost btn--compact header-a11y-btn ${settings.textScale !== 'normal' ? 'is-active' : ''}`}
-            onClick={cycleTextScale}
-            aria-label={`Zmień rozmiar tekstu (teraz: ${
-              settings.textScale === 'normal'
-                ? 'normalny'
-                : settings.textScale === 'large'
-                  ? 'duży'
-                  : 'bardzo duży'
-            })`}
-            title="Powiększ lub zmniejsz tekst"
-          >
-            {textBadge}
-          </button>
+          <div className="header-text-size" role="group" aria-label="Rozmiar tekstu">
+            <button
+              type="button"
+              className="btn btn--ghost btn--compact header-a11y-btn"
+              onClick={() => stepTextScale(-1)}
+              disabled={settings.textScale === 'normal'}
+              aria-label="Zmniejsz tekst"
+              title="Zmniejsz tekst"
+            >
+              A−
+            </button>
+            <span className="header-text-size__value" aria-live="polite">
+              {textBadge}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--compact header-a11y-btn"
+              onClick={() => stepTextScale(1)}
+              disabled={settings.textScale === 'xlarge'}
+              aria-label="Powiększ tekst"
+              title="Powiększ tekst"
+            >
+              A+
+            </button>
+          </div>
           <button
             type="button"
             className={`btn btn--ghost btn--compact header-a11y-btn header-a11y-simple ${settings.simplified ? 'is-active' : ''}`}

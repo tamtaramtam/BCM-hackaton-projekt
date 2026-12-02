@@ -262,3 +262,8 @@
 .feed-map .leaflet-bottom {
   z-index: 1 !important;
 }
+
+/* jasny, wyciszony podkład: kolory trasy i przystanków wybijają się na pierwszy plan */
+.map--soft .leaflet-tile-pane {
+  filter: grayscale(0.9) brightness(1.06) contrast(0.88);
+}
