@@ -6,6 +6,7 @@ export type DisplayAccessibilitySettings = {
   simplified: boolean
   textScale: TextScale
   highContrast: boolean
+  darkMode: boolean
   reducedMotion: boolean
 }
 
@@ -15,6 +16,7 @@ export const DEFAULT_DISPLAY_A11Y: DisplayAccessibilitySettings = {
   simplified: false,
   textScale: 'normal',
   highContrast: false,
+  darkMode: false,
   reducedMotion: false,
 }
 
@@ -28,6 +30,7 @@ export type AccessibilityDisplayApi = {
   /** A- / A+: o jeden stopień mniejszy lub większy tekst. */
   stepTextScale: (direction: 1 | -1) => void
   setHighContrast: (enabled: boolean) => void
+  setDarkMode: (enabled: boolean) => void
   setReducedMotion: (enabled: boolean) => void
   resetDisplay: () => void
 }
@@ -45,6 +48,7 @@ export function loadDisplayA11y(): DisplayAccessibilitySettings {
       simplified: Boolean(parsed.simplified),
       textScale,
       highContrast: Boolean(parsed.highContrast),
+      darkMode: Boolean(parsed.darkMode),
       reducedMotion: Boolean(parsed.reducedMotion),
     }
   } catch {
@@ -64,6 +68,7 @@ export function applyDisplayA11yToDocument(settings: DisplayAccessibilitySetting
   const root = document.documentElement
   root.dataset.a11yText = settings.textScale
   root.dataset.a11yContrast = settings.highContrast ? 'high' : 'normal'
+  root.dataset.theme = settings.darkMode ? 'dark' : 'light'
   root.dataset.a11ySimple = settings.simplified ? 'true' : 'false'
   root.dataset.a11yMotion = settings.reducedMotion ? 'reduce' : 'normal'
 }

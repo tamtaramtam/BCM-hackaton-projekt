@@ -466,19 +466,35 @@
 .a11y-display-group {
   display: grid;
   gap: 0.6rem;
-  padding: 0.85rem;
-  border: 1.5px solid var(--sea-line);
-  border-radius: 12px;
-  background: var(--sea-soft);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .a11y-display-group legend {
-  margin-bottom: 0.15rem;
+  margin: 0 0 0.15rem;
+  padding: 0;
+}
+
+.a11y-contrast-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.a11y-contrast-icon {
+  flex: 0 0 auto;
+  color: var(--ink);
 }
 
 .a11y-scale-row {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
 }
 
 .a11y-scale-row__label {
@@ -1007,25 +1023,125 @@
 }
 
 .language-toggle {
+  position: relative;
   display: inline-flex;
-  align-items: center;
 }
 
-.language-toggle select {
-  min-width: 5.4rem;
-  height: 2.35rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
+.language-toggle__btn {
+  min-width: 3.1rem;
+  justify-content: center;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.language-toggle__menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  min-width: 4.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
   background: var(--paper);
+  box-shadow: var(--shadow-float);
+}
+
+.language-toggle__option {
+  display: block;
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  padding: 0 1.8rem 0 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
   cursor: pointer;
 }
 
-.language-toggle select:focus-visible {
-  outline: 2px solid var(--sea);
-  outline-offset: 2px;
+.language-toggle__option:hover,
+.language-toggle__option[aria-selected='true'] {
+  background: var(--sea-soft);
+  color: var(--sea-deep);
+}
+
+/* Tryb ciemny: wypełnienia marki zostają w oryginalnym kolorze, żeby biały napis na przycisku dało się czytać.
+   Jaśniejszy odcień z tokenów jest tylko dla ikon i tekstu leżącego na czarnym tle. */
+:root[data-theme='dark'] :is(
+  .btn--primary,
+  .btn--primary:hover,
+  .btn--primary:disabled,
+  .btn--primary:disabled:hover,
+  .seg button[aria-pressed='true'],
+  .chip[aria-pressed='true'],
+  .date-picker__day.is-selected,
+  .a11y-scale-btn[aria-pressed='true'],
+  .simple-choice[aria-pressed='true'],
+  .survey-chat__bubble--user,
+  .choice.is-active,
+  .agent-message--user .agent-message__content,
+  .ask-fab,
+  .ask-fab:hover,
+  .ask-fab.is-open,
+  .swap__add:hover,
+  .feed-card__add:hover:not(:disabled),
+  .dock__plan--empty,
+  .dock__flash,
+  .line-badge,
+  .feed-pager__btn[aria-current='page']
+) {
+  background-color: #c8102e;
+  border-color: #9e0c24;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .feed-section--place .feed-pager__btn[aria-current='page'] {
+  background-color: #15549a;
+  border-color: #0e3d73;
+  color: #fff;
+}
+
+:root[data-theme='dark'] :is(.seg.seg--sliding, .dock__line, .feed-section__head h3, .onboarding__progress li.is-done)::before {
+  background-color: #c8102e;
+}
+
+:root[data-theme='dark'] :is(
+  .line-badge--bus,
+  .feed-card--place .feed-card__add:not(.is-planned):hover:not(:disabled),
+  .header-a11y-badge,
+  .weather-pill__icon--rain
+) {
+  background-color: #15549a;
+  border-color: #0e3d73;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .feed-section--place .feed-section__head h3::before {
+  background-color: #15549a;
+}
+
+:root[data-theme='dark'] .dock__plan--empty .dock__sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme='dark'] .simple-card.is-planned {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+:root[data-theme='dark'] ::selection {
+  background: #3a4658;
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .brand__logo,
+:root[data-theme='dark'] .landing-logo img {
+  background: #fff;
+  border-radius: 8px;
 }

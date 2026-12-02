@@ -7,10 +7,13 @@ import { useLanguage } from '../context/language'
 
 type HeaderProps = {
   simplified?: boolean
+  /** Przyciski po lewej stronie konta (język). */
   actions?: ReactNode
+  /** Przycisk „Ustawienia” — tuż przed „Wyloguj”. */
+  besideLogout?: ReactNode
 }
 
-export function Header({ simplified = false, actions }: HeaderProps) {
+export function Header({ simplified = false, actions, besideLogout }: HeaderProps) {
   const { user, loading, openLogin, openRegister, logout } = useAuth()
   const { t } = useLanguage()
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -29,8 +32,10 @@ export function Header({ simplified = false, actions }: HeaderProps) {
           <div className="auth-area">
             <div className="auth-actions">
               {actions}
+              {loading && besideLogout}
               {!loading && !user && (
                 <>
+                  {besideLogout}
                   <button type="button" className="btn btn--ghost btn--compact" onClick={openLogin}>
                     <Icon name="login" />
                     {t('login')}
@@ -47,22 +52,22 @@ export function Header({ simplified = false, actions }: HeaderProps) {
               )}
               {!loading && user && (
                 <>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--compact"
-                  onClick={() => setSettingsOpen(true)}
-                >
-                  <Icon name="settings" />
-                  {t('settings')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--compact"
-                  onClick={() => void logout()}
-                >
-                  <Icon name="logout" />
-                  {t('logout')}
-                </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--compact"
+                    onClick={() => setSettingsOpen(true)}
+                  >
+                    {t('profile')}
+                  </button>
+                  {besideLogout}
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--compact"
+                    onClick={() => void logout()}
+                  >
+                    <Icon name="logout" />
+                    {t('logout')}
+                  </button>
                 </>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useLanguage } from '../../context/language'
 import { formatDistance } from '../../lib/geo'
 import type { PlanAlternative, PlanAttractionItem, PlanEventItem, PlanStop } from '../../types/dayPlan'
 import { asReservationInfo } from '../../types/reservation'
@@ -42,6 +43,7 @@ export function StopCard({
   onReplace,
   onAddAlternative,
 }: StopCardProps) {
+  const { t } = useLanguage()
   const [swapOpen, setSwapOpen] = useState(false)
   const swapRef = useRef<HTMLDivElement | null>(null)
   const menuId = useId()
@@ -128,9 +130,7 @@ export function StopCard({
         }
         showUnknown
       />
-      {item.end_time_estimated && (
-        <p className="dayplan__note">* Koniec szacowany — brak godziny zakończenia.</p>
-      )}
+      {item.end_time_estimated && <p className="dayplan__note">{t('estimatedEnd')}</p>}
 
       <div className="dayplan__card-actions">
         <div className="swap" ref={swapRef}>

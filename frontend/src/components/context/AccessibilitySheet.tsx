@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../../context/language'
 import { useAccessibilityDisplay, type TextScale } from '../../context/accessibilityDisplay'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import type { AccessibilityNeed } from '../../types/user'
@@ -27,8 +28,9 @@ type AccessibilitySheetProps = { open: boolean; onClose: () => void }
 
 export function AccessibilitySheet({ open, onClose }: AccessibilitySheetProps) {
   const { profile, freeTime, saveAccessibility } = useDayPlanner()
+  const { t } = useLanguage()
   return (
-    <Sheet open={open} onClose={onClose} title="Dostępność i ułatwienia" variant="auto">
+    <Sheet open={open} onClose={onClose} title={t('settings')} variant="auto">
       {open && (
         <AccessibilityForm
           initialNeeds={profile.profile_skipped ? [] : profile.accessibility_needs}
@@ -58,11 +60,13 @@ function AccessibilityForm({
     setSimplified,
     setTextScale,
     setHighContrast,
+    setDarkMode,
     setReducedMotion,
     resetDisplay,
   } = useAccessibilityDisplay()
   const [needs, setNeeds] = useState<Set<AccessibilityNeed>>(() => new Set(initialNeeds))
   const [noTransfers, setNoTransfers] = useState(initialNoTransfers)
+  const { t } = useLanguage()
 
   function toggle(id: AccessibilityNeed) {
     setNeeds((current) => {
@@ -94,7 +98,7 @@ function AccessibilityForm({
       }}
     >
       <fieldset className="a11y-display-group">
-        <legend>Wygląd i czytelność (działa od razu)</legend>
+        <legend>Wygląd i czytelność</legend>
 
         <label className="a11y-option">
           <input
@@ -136,10 +140,37 @@ function AccessibilityForm({
             onChange={(event) => setHighContrast(event.target.checked)}
           />
           <span>
-            <span className="a11y-option__label">Wysoki kontrast</span>
+            <span className="a11y-option__label a11y-contrast-label">
+              <svg className="a11y-contrast-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M12 2.5 21 21H3L12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M12 5.8 18.2 18.8H12V5.8Z" fill="currentColor" />
+                <path d="M12 18.8c-1.8 0-3.4.8-4.3 2.2h8.6c-.9-1.4-2.5-2.2-4.3-2.2Z" fill="currentColor" />
+              </svg>
+              {t('contrastChange')}
+            </span>
             <span className="a11y-option__hint">
               Czarny tekst na białym tle, grubsze ramki i mocniejsze zaznaczenie aktywnego pola.
             </span>
+          </span>
+        </label>
+
+        <label className="a11y-option">
+          <input
+            type="checkbox"
+            checked={settings.darkMode}
+            onChange={(event) => setDarkMode(event.target.checked)}
+          />
+          <span>
+            <span className="a11y-option__label a11y-contrast-label">
+              <svg className="a11y-contrast-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M15.2 3.1a8.4 8.4 0 1 0 5.7 14.6A8.7 8.7 0 0 1 15.2 3.1Z"
+                  fill="currentColor"
+                />
+              </svg>
+              {t('darkMode')}
+            </span>
+            <span className="a11y-option__hint">{t('darkModeHint')}</span>
           </span>
         </label>
 

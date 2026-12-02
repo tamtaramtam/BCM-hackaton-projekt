@@ -72,6 +72,11 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
     setAnnouncement(enabled ? 'Włączono wysoki kontrast' : 'Wyłączono wysoki kontrast')
   }, [])
 
+  const setDarkMode = useCallback((enabled: boolean) => {
+    setSettings((current) => ({ ...current, darkMode: enabled }))
+    setAnnouncement(enabled ? 'Włączono tryb ciemny' : 'Wyłączono tryb ciemny')
+  }, [])
+
   const setReducedMotion = useCallback((enabled: boolean) => {
     setSettings((current) => ({ ...current, reducedMotion: enabled }))
     setAnnouncement(enabled ? 'Wyłączono animacje' : 'Włączono animacje')
@@ -87,6 +92,7 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
     if (settings.simplified) count += 1
     if (settings.textScale !== 'normal') count += 1
     if (settings.highContrast) count += 1
+    if (settings.darkMode) count += 1
     if (settings.reducedMotion) count += 1
     return count
   }, [settings])
@@ -101,6 +107,7 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
       cycleTextScale,
       stepTextScale,
       setHighContrast,
+      setDarkMode,
       setReducedMotion,
       resetDisplay,
     }),
@@ -113,6 +120,7 @@ export function AccessibilityDisplayProvider({ children }: { children: ReactNode
       cycleTextScale,
       stepTextScale,
       setHighContrast,
+      setDarkMode,
       setReducedMotion,
       resetDisplay,
     ],

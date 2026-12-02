@@ -105,7 +105,9 @@ export function Sheet({
             onClick={onClose}
             aria-label="Zamknij"
           >
-            <span aria-hidden="true">×</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
           </button>
         </header>
         <div className="sheet__body">{children}</div>

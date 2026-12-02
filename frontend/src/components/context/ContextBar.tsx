@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
 import { useLanguage } from '../../context/language'
 import { tr } from '../../i18n/runtime'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
@@ -44,7 +43,6 @@ export function ContextBar() {
 export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: () => void }) {
   const { freeTime, weather } = useDayPlanner()
   const { t } = useLanguage()
-  const { setSimplified } = useAccessibilityDisplay()
   const [open, setOpen] = useState(false)
   const day = dayLabel(freeTime.date)
   const budget = budgetText(freeTime.budget)
@@ -65,16 +63,9 @@ export function ContextSummary({ onOpenAccessibility }: { onOpenAccessibility?: 
       <div className="ctx-summary__row">
         <WeatherPill weather={weather} freeTime={freeTime} />
         <div className="a11y-active-bar__actions">
-          <button
-            type="button"
-            className="link-button ctx-summary__a11y"
-            onClick={() => setSimplified(true)}
-          >
-            {t('simplifiedMode')}
-          </button>
           {onOpenAccessibility && (
             <button type="button" className="link-button ctx-summary__a11y" onClick={onOpenAccessibility}>
-              {t('accessibility')}
+              {t('settings')}
             </button>
           )}
         </div>

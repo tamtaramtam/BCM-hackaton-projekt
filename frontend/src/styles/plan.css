@@ -240,9 +240,63 @@
   color: var(--ink);
 }
 
-/* pasek planu na komputerze: oś w poziomie, reszta bez pionowego scrolla */
+/* pasek planu na komputerze: oś trasy w poziomie, a cały panel przewija się pionowo */
 .plan--band .plan__main {
   min-width: 0;
+}
+
+.dayplan__scroller {
+  position: relative;
+  min-width: 0;
+}
+
+.dayplan__scroll-bar {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.15rem 0.75rem 0.55rem;
+}
+
+.plan--band .dayplan__scroller.has-controls .dayplan__scroll-bar {
+  display: flex;
+}
+
+.dayplan__scroll-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 3.25rem;
+  width: 5.5rem;
+  height: 2.35rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.dayplan__scroll-btn:hover:not(:disabled) {
+  border-color: var(--brick);
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+}
+
+.dayplan__scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dayplan__scroll-btn:focus-visible {
+  outline: 2px solid var(--brick);
+  outline-offset: 2px;
 }
 
 .plan--band .dayplan__timeline {
@@ -251,10 +305,19 @@
   align-items: stretch;
   gap: 0;
   margin: 0;
-  padding: 0.35rem 0.75rem 0.75rem;
+  padding: 0.35rem 0.75rem 0.55rem;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
+  /* Bez paska: pionowy scroll strony nie ginie pod poziomym scrollbarem. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.plan--band .dayplan__timeline::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .plan--band .dayplan__item {

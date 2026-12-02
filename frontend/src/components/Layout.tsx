@@ -12,6 +12,8 @@ type LayoutProps = {
   onReplaySurvey?: () => void
   /** Dodatkowe przyciski w nagłówku (np. „Ułatwienia”). */
   headerActions?: ReactNode
+  /** Przycisk otwierający ustawienia wyglądu — stawiany tuż przed wylogowaniem. */
+  headerBesideLogout?: ReactNode
   className?: string
 }
 
@@ -21,6 +23,7 @@ export function Layout({
   fillViewport = false,
   onReplaySurvey,
   headerActions,
+  headerBesideLogout,
   className = '',
 }: LayoutProps) {
   const { t } = useLanguage()
@@ -29,7 +32,11 @@ export function Layout({
       <a className="skip-link" href="#main-content">
         {t('skipToContent')}
       </a>
-      <Header simplified={simplifiedHeader} actions={headerActions} />
+      <Header
+        simplified={simplifiedHeader}
+        actions={headerActions}
+        besideLogout={headerBesideLogout}
+      />
       <div id="main-content" className="app-shell__content" tabIndex={-1}>
         {children}
       </div>

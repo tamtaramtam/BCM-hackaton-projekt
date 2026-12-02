@@ -129,7 +129,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
     >
       <div className="auth-modal__panel account-settings__panel">
         <div className="auth-modal__head">
-          <h2 id="account-settings-title">{t('accountSettings')}</h2>
+          <h2 id="account-settings-title">{t('profile')}</h2>
           <button type="button" className="auth-modal__close" onClick={onClose} aria-label="Zamknij">
             ×
           </button>

@@ -13,7 +13,11 @@
   position: relative;
   flex: 0 0 auto;
   max-height: 40rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Na krawędzi pionowego scrolla łańcuchujemy na stronę (dopina JS w DesktopShell). */
+  overscroll-behavior-y: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--line);
   border-top: 4px solid var(--stripe);
   border-radius: var(--r-panel);
@@ -22,12 +26,12 @@
 }
 
 .home__plan-slide {
-  overflow: hidden;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home__plan.is-collapsed {
   max-height: 3.25rem;
+  overflow: hidden;
 }
 
 .home__plan.is-collapsed .home__plan-slide {

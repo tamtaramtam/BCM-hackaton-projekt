@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Children, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Attraction } from '../../api'
 import { formatDistance } from '../../lib/geo'
 import { isFlexibleEvent, planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
@@ -33,7 +33,7 @@ const BUDGETS: Array<{ value: string; label: string }> = [
   { value: '100', label: 'do 100 zł' },
 ]
 
-const LIMITS = { timed: 9, flexible: 6, unknown: 3, places: 6, day: 6 }
+const LIMITS = { timed: 8, flexible: 8, unknown: 4, places: 8, day: 8 }
 
 function attractionPrice(attraction: Attraction): string {
   if (attraction.is_free === true) return 'Wstęp wolny'
@@ -57,20 +57,54 @@ function sortByTime(a: FeedEvent, b: FeedEvent): number {
   return (eventTime(a) ?? '99').localeCompare(eventTime(b) ?? '99') || a.title.localeCompare(b.title, 'pl')
 }
 
+const PAGER_SLOTS = 5
+
+/** Okno numerów stron: najwyżej 5 pól, przesuwane wokół bieżącej strony. */
+function pageWindow(current: number, totalPages: number, maxSlots = PAGER_SLOTS): number[] {
+  if (totalPages <= maxSlots) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1)
+  }
+  const half = Math.floor(maxSlots / 2)
+  let start = Math.max(1, current - half)
+  let end = start + maxSlots - 1
+  if (end > totalPages) {
+    end = totalPages
+    start = end - maxSlots + 1
+  }
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index)
+}
+
 type SectionProps = {
   id: string
   title: string
   hint?: string
   variant?: 'event' | 'place'
-  total: number
-  limit: number
-  expanded: boolean
-  onExpand: () => void
+  pageSize: number
   children: ReactNode
 }
 
-function FeedSection({ id, title, hint, variant = 'event', total, limit, expanded, onExpand, children }: SectionProps) {
+function FeedSection({ id, title, hint, variant = 'event', pageSize, children }: SectionProps) {
+  const { t } = useLanguage()
+  const items = Children.toArray(children)
+  const total = items.length
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const [page, setPage] = useState(1)
+  const safePage = Math.min(page, totalPages)
+
+  useEffect(() => {
+    setPage(1)
+  }, [id, total, pageSize])
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages)
+  }, [page, totalPages])
+
   if (total === 0) return null
+
+  const visible = items.slice((safePage - 1) * pageSize, safePage * pageSize)
+  const padCount = totalPages > 1 ? Math.max(0, pageSize - visible.length) : 0
+  const slots = pageWindow(safePage, totalPages)
+
   return (
     <section className={`feed-section feed-section--${variant}`} aria-labelledby={id}>
       <header className="feed-section__head">
@@ -78,11 +112,45 @@ function FeedSection({ id, title, hint, variant = 'event', total, limit, expande
         <span className="feed-section__count">{total}</span>
       </header>
       {hint && <p className="feed-section__hint">{hint}</p>}
-      <ul className="feed-section__grid">{children}</ul>
-      {!expanded && total > limit && (
-        <button type="button" className="feed-section__more" onClick={onExpand}>
-          Pokaż wszystkie ({total})
-        </button>
+      <ul className="feed-section__grid">
+        {visible}
+        {Array.from({ length: padCount }, (_, index) => (
+          <li key={`pad-${id}-${index}`} className="feed-card feed-card--pad" aria-hidden="true" />
+        ))}
+      </ul>
+      {totalPages > 1 && (
+        <nav className="feed-pager" aria-label={t('feedPager')}>
+          <button
+            type="button"
+            className="feed-pager__btn feed-pager__btn--arrow"
+            disabled={safePage <= 1}
+            aria-label={t('feedPagerPrev')}
+            onClick={() => setPage(safePage - 1)}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          {slots.map((number) => (
+            <button
+              key={number}
+              type="button"
+              className="feed-pager__btn"
+              aria-label={t('feedPagerPage', { page: number })}
+              aria-current={number === safePage ? 'page' : undefined}
+              onClick={() => setPage(number)}
+            >
+              {number}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="feed-pager__btn feed-pager__btn--arrow"
+            disabled={safePage >= totalPages}
+            aria-label={t('feedPagerNext')}
+            onClick={() => setPage(safePage + 1)}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </nav>
       )}
     </section>
   )
@@ -111,14 +179,12 @@ export function ProposalsFeed() {
     range: 'day',
   })
   const [view, setView] = useState<'list' | 'map'>('list')
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const data = useFeedData(freeTime, filters)
   const closeSheet = useCallback(() => setSelectedId(null), [])
 
   function patchFilters(patch: Partial<FeedFilters>) {
     setFilters((current) => ({ ...current, ...patch }))
-    setExpanded(new Set())
   }
 
   function toggleCategory(id: string) {
@@ -240,10 +306,6 @@ export function ProposalsFeed() {
       />
     )
   }
-
-  const isOpen = (id: string) => expanded.has(id)
-  const expand = (id: string) => setExpanded((current) => new Set(current).add(id))
-  const limited = <T,>(id: string, rows: T[], limit: number) => (isOpen(id) ? rows : rows.slice(0, limit))
 
   const total = data.events.length + data.places.length
   const categoriesActive = filters.categories.size > 0
@@ -438,7 +500,7 @@ export function ProposalsFeed() {
           </div>
           {openPanel === 'events' && (
             <div className="feed-more__body">
-              <p className="feed-more__group">Które dni (dotyczy tylko wydarzeń — miejsca pokazujemy dla wybranego dnia)</p>
+              <p className="feed-more__group">{t('whichDays')}</p>
               <div className="seg seg--small" role="group" aria-label="Zakres dni wydarzeń" ref={rangeSeg}>
                 <button
                   type="button"
@@ -492,8 +554,7 @@ export function ProposalsFeed() {
 
           {openPanel === 'a11y' && (
             <div className="feed-more__body">
-              <p className="feed-more__group">Tylko potwierdzone</p>
-              <div className="chip-row" role="group" aria-label="Udogodnienia">
+              <div className="chip-row" role="group" aria-label={t('facilities')}>
                 <button
                   type="button"
                   className="chip"
@@ -590,12 +651,9 @@ export function ProposalsFeed() {
                   key={day}
                   id={`feed-day-${day}`}
                   title={dateLong(day)}
-                  total={events.length}
-                  limit={LIMITS.day}
-                  expanded={isOpen(day)}
-                  onExpand={() => expand(day)}
+                  pageSize={LIMITS.day}
                 >
-                  {limited(day, events, LIMITS.day).map((event) => renderEvent(event, { showDate: true }))}
+                  {events.map((event) => renderEvent(event, { showDate: true }))}
                 </FeedSection>
               ))}
               <FeedSection
@@ -603,12 +661,9 @@ export function ProposalsFeed() {
                 title={`Miejsca otwarte ${dateShort(freeTime.date)} w Twoim czasie`}
                 hint="Miejsca nie zależą od zakresu dat wydarzeń — pokazujemy je dla dnia z paska u góry."
                 variant="place"
-                total={data.places.length}
-                limit={LIMITS.places}
-                expanded={isOpen('places')}
-                onExpand={() => expand('places')}
+                pageSize={LIMITS.places}
               >
-                {limited('places', data.places, LIMITS.places).map(renderPlace)}
+                {data.places.map(renderPlace)}
               </FeedSection>
             </>
           ) : (
@@ -616,45 +671,33 @@ export function ProposalsFeed() {
               <FeedSection
                 id="feed-timed"
                 title="Zaczynają się w Twoim czasie"
-                total={sections.timed.length}
-                limit={LIMITS.timed}
-                expanded={isOpen('timed')}
-                onExpand={() => expand('timed')}
+                pageSize={LIMITS.timed}
               >
-                {limited('timed', sections.timed, LIMITS.timed).map((event) => renderEvent(event))}
+                {sections.timed.map((event) => renderEvent(event))}
               </FeedSection>
               <FeedSection
                 id="feed-flexible"
                 title="Możesz wpaść w dowolnej chwili"
                 hint="Wystawy i wydarzenia trwające cały dzień — najbliższe pierwsze."
-                total={sections.flexible.length}
-                limit={LIMITS.flexible}
-                expanded={isOpen('flexible')}
-                onExpand={() => expand('flexible')}
+                pageSize={LIMITS.flexible}
               >
-                {limited('flexible', sections.flexible, LIMITS.flexible).map((event) => renderEvent(event))}
+                {sections.flexible.map((event) => renderEvent(event))}
               </FeedSection>
               <FeedSection
                 id="feed-places"
                 title="Miejsca otwarte w tym czasie"
                 hint={`Muzea, parki, kawiarnie, restauracje, baseny do ${freeTime.radiusKm} km od startu — najbliższe pierwsze.`}
                 variant="place"
-                total={data.places.length}
-                limit={LIMITS.places}
-                expanded={isOpen('places')}
-                onExpand={() => expand('places')}
+                pageSize={LIMITS.places}
               >
-                {limited('places', data.places, LIMITS.places).map(renderPlace)}
+                {data.places.map(renderPlace)}
               </FeedSection>
               <FeedSection
                 id="feed-unknown"
                 title="Godzina nieznana — sprawdź na stronie"
-                total={sections.unknown.length}
-                limit={LIMITS.unknown}
-                expanded={isOpen('unknown')}
-                onExpand={() => expand('unknown')}
+                pageSize={LIMITS.unknown}
               >
-                {limited('unknown', sections.unknown, LIMITS.unknown).map((event) => renderEvent(event))}
+                {sections.unknown.map((event) => renderEvent(event))}
               </FeedSection>
             </>
           )}

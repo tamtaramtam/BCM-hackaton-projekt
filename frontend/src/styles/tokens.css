@@ -63,3 +63,39 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Tryb ciemny: białe tła → czerń, czarny i szary tekst → biel.
+   Czerwień, błękit i złoto zostają kolorami Gdańska, tylko jaśniejsze tam, gdzie leżą na ciemnym tle. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #141a22;
+  --fog: #0b0f14;
+  --ink: #f5f7fa;
+  --ink-soft: #d5deea;
+  --muted: #b7c2d0;
+  --line: #2c3644;
+  --line-strong: #8e9bab;
+
+  --brick: #ff8b9c;
+  --brick-deep: #ffc1cb;
+  --brick-soft: #2a151b;
+  --brick-line: #6a303c;
+  --stripe: #c8102e;
+
+  --sea: #9ec5f5;
+  --sea-deep: #d7e7fb;
+  --sea-soft: #152433;
+  --sea-line: #2d5278;
+
+  --amber: #f5c43d;
+  --amber-bright: #f8d56a;
+  --amber-soft: #2a2412;
+  --amber-ink: #f6e7b2;
+
+  --shadow-card: 0 8px 22px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  color: var(--ink);
+  background: var(--fog);
+}

@@ -114,9 +114,12 @@
   border-radius: 50%;
   background: var(--paper);
   color: var(--ink);
-  font-size: 1.5rem;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
+}
+
+.sheet__close svg {
+  display: block;
 }
 
 .sheet__close:hover {

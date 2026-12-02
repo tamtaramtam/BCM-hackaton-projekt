@@ -201,17 +201,23 @@
 }
 
 .feed-section__grid {
+  /* Stała wysokość rzędu = pager nie skacze; wnętrze karty ma spokojny rytm. */
+  --feed-media-h: 9rem;
+  /* Wyższe o zdjęcie + 2 rzędy pilli dostępności — bez +1 / +2. */
+  --feed-row-h: 30.5rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--feed-row-h);
+  align-items: stretch;
   gap: 0.75rem;
   margin: 0;
   padding: 0.35rem 1rem 0.5rem;
   list-style: none;
 }
 
-@container (min-width: 1120px) {
+@container (max-width: 900px) {
   .feed-section__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -227,30 +233,73 @@
   }
 }
 
-.feed-section__more {
-  margin: 0.35rem 1rem 0.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brick);
+.feed-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  margin: 0.55rem 1rem 0.85rem;
+}
+
+.feed-pager__btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.35rem;
+  height: 2.35rem;
+  padding: 0 0.45rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.18em;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-.feed-section__more:hover {
+.feed-pager__btn:hover:not(:disabled) {
+  border-color: var(--brick);
+  background: var(--brick-soft);
   color: var(--brick-deep);
 }
 
-/* karta propozycji (jak w oryginale + przycisk „+”) */
+.feed-pager__btn[aria-current='page'] {
+  border-color: var(--brick);
+  background: var(--brick);
+  color: #fff;
+}
+
+.feed-pager__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.feed-pager__btn--arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.feed-section--place .feed-pager__btn:hover:not(:disabled) {
+  border-color: var(--sea);
+  background: var(--sea-soft);
+  color: var(--sea-deep);
+}
+
+.feed-section--place .feed-pager__btn[aria-current='page'] {
+  border-color: var(--sea);
+  background: var(--sea);
+  color: #fff;
+}
+
+/* karta propozycji — wypełnia równy rząd siatki, treść czytelna i bez nachodzenia */
 .feed-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  height: 100%;
   border: 1.5px solid var(--line);
   border-top: 3px solid var(--stripe);
   border-radius: 12px;
@@ -258,14 +307,27 @@
   overflow: hidden;
   transition:
     border-color 150ms ease,
-    transform 150ms ease,
     box-shadow 150ms ease,
     background-color 150ms ease;
 }
 
+/* Wypełniacze ostatniej strony: zajmują pełny rząd siatki. */
+.feed-card--pad {
+  visibility: hidden;
+  pointer-events: none;
+  border-color: transparent;
+  border-top-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.feed-card--pad:hover {
+  box-shadow: none;
+  border-color: transparent;
+}
+
 .feed-card:hover {
   border-color: var(--stripe);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-card);
 }
 
@@ -320,12 +382,18 @@
 
 .feed-card__media {
   display: block;
+  flex: 0 0 var(--feed-media-h);
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 9.5rem;
+  height: var(--feed-media-h);
   overflow: hidden;
   background: var(--fog);
   border-bottom: 1px solid var(--line);
+}
+
+.feed-card__media.is-empty {
+  background:
+    linear-gradient(135deg, rgba(18, 35, 56, 0.04), rgba(18, 35, 56, 0.08)),
+    var(--fog);
 }
 
 .feed-card__media img {
@@ -336,7 +404,7 @@
   transition: transform 220ms ease;
 }
 
-.feed-card:hover .feed-card__media img {
+.feed-card:hover .feed-card__media:not(.is-empty) img {
   transform: scale(1.03);
 }
 
@@ -346,30 +414,35 @@
   align-items: stretch;
   gap: 0.45rem;
   flex: 1 1 auto;
-  padding: 0.8rem 0.85rem 0.65rem;
+  min-height: 0;
+  padding: 0.8rem 0.85rem 0.55rem;
 }
 
 .feed-card__top {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
 .feed-card__kind {
-  display: inline-block;
-  max-width: 65%;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 4.5rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0.12rem 0.5rem;
+  padding: 0.14rem 0.55rem;
   border-radius: 999px;
   background: var(--brick-soft);
   color: var(--brick-deep);
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: 1.3;
 }
 
 .feed-card--place .feed-card__kind {
@@ -379,12 +452,16 @@
 
 .feed-card__time {
   flex: 0 0 auto;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 1rem;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  text-align: right;
 }
 
 .feed-card__time small {
@@ -399,47 +476,94 @@
 
 .feed-card__title {
   display: -webkit-box;
+  flex: 0 0 auto;
   overflow: hidden;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
-  min-height: 2.56em;
-  font-size: 0.98rem;
+  min-height: calc(3 * 1.3em);
+  font-size: 0.95rem;
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.3;
   color: var(--ink);
+  word-break: break-word;
 }
 
 .feed-card__details {
   display: grid;
-  gap: 0.12rem;
-  margin-top: auto;
+  flex: 0 0 auto;
+  align-content: start;
+  gap: 0.28rem;
+  min-height: calc(2 * 1.45em);
   min-width: 0;
+  font-size: var(--fs-xs);
 }
 
 .feed-card__meta {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: var(--fs-xs);
+  font-size: inherit;
   color: var(--muted);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .feed-card__distance {
-  font-size: var(--fs-xs);
+  font-size: inherit;
   font-weight: 600;
   color: var(--sea);
   font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.feed-card__extras {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 0.35rem;
+  /* Stały slot na ~2 rzędy pilli — karty równe, pager nie skacze. */
+  min-height: 4.1rem;
+  margin-top: 0.1rem;
+  padding-top: 0.1rem;
+}
+
+.feed-card__extras .barrier-summary {
+  display: inline-flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-width: 100%;
+  margin-top: 0;
+}
+
+.feed-card__extras .barrier-pill {
+  max-width: 100%;
+}
+
+.feed-card__extras .barrier-pill__text {
+  max-width: none;
+  white-space: nowrap;
+}
+
+.feed-card__extras .reservation-pill {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-top: 0;
+  white-space: nowrap;
 }
 
 .feed-card__foot {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  min-height: 3rem;
   padding: 0.55rem 0.85rem 0.65rem;
   border-top: 1px solid var(--line);
   background: var(--paper);
+  box-sizing: border-box;
 }
 
 .feed-card.is-active .feed-card__foot {
@@ -578,7 +702,7 @@
     gap: 0.65rem;
   }
 
-  .feed-section__more {
+  .feed-pager {
     margin-inline: var(--gutter);
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../context/language'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { useAgentSurface } from '../assistant/agentSurface'
@@ -12,13 +12,45 @@ export function DesktopShell() {
   const { t } = useLanguage()
   const { openDesk } = useAgentSurface()
   const [planCollapsed, setPlanCollapsed] = useState(false)
+  const planRef = useRef<HTMLElement>(null)
   const stopsCount = plan.stops.length
+
+  // Gdy panel planu dobije do góry/dołu, dalsze kółko ma przewijać stronę —
+  // w przeciwną stronę priorytet ma nadal scroll wewnątrz „Twój plan”.
+  useEffect(() => {
+    const el = planRef.current
+    if (!el) return
+
+    const onWheel = (event: WheelEvent) => {
+      if (planCollapsed) return
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+
+      const maxScroll = el.scrollHeight - el.clientHeight
+      if (maxScroll <= 1) return
+
+      const atTop = el.scrollTop <= 0
+      const atBottom = el.scrollTop >= maxScroll - 1
+      const goingDown = event.deltaY > 0
+      const goingUp = event.deltaY < 0
+
+      if ((goingUp && atTop) || (goingDown && atBottom)) {
+        window.scrollBy({ top: event.deltaY, left: 0 })
+        event.preventDefault()
+      }
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [planCollapsed])
 
   return (
     <>
       <ContextBar />
       <main className={`home home--desktop ${planCollapsed ? 'is-plan-collapsed' : ''}`}>
-        <aside className={`home__plan ${planCollapsed ? 'is-collapsed' : ''}`}>
+        <aside
+          ref={planRef}
+          className={`home__plan ${planCollapsed ? 'is-collapsed' : ''}`}
+        >
           <div className="home__plan-slide" inert={planCollapsed} aria-hidden={planCollapsed}>
             <PlanPanel
               onOpenAssistant={openDesk}

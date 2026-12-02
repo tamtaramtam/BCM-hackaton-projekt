@@ -19,12 +19,12 @@
   left: 0.6rem;
   top: 0.6rem;
   padding: 0.3rem 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid #e2e6ed;
   border-radius: var(--r-ctl);
   background: rgba(255, 255, 255, 0.95);
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--muted);
+  color: #516075;
   pointer-events: none;
 }
 
@@ -43,7 +43,8 @@
   box-shadow: 0 1px 4px rgba(18, 35, 56, 0.12);
   font-size: 0.72rem;
   font-weight: 650;
-  color: var(--ink);
+  /* Stały ciemny tekst: panel mapy jest zawsze jasny, także w trybie ciemnym. */
+  color: #122338;
   pointer-events: none;
 }
 
@@ -155,6 +156,7 @@
   padding: 0.55rem;
   border-radius: 14px;
   background: #fff;
+  color: #122338;
   box-shadow: 0 8px 28px rgba(18, 35, 56, 0.18);
 }
 
@@ -164,7 +166,7 @@
   height: 4.6rem;
   object-fit: cover;
   border-radius: 8px;
-  background: var(--fog);
+  background: #f7f8fa;
 }
 
 .route-card__body {
@@ -174,7 +176,7 @@
 
 .route-card__kicker {
   margin: 0;
-  color: var(--muted);
+  color: #516075;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -183,13 +185,14 @@
 
 .route-card h3 {
   margin: 0.15rem 0 0;
+  color: #122338;
   font-size: 0.95rem;
   line-height: 1.25;
 }
 
 .route-card__body p:last-child {
   margin: 0.25rem 0 0;
-  color: var(--muted);
+  color: #516075;
   font-size: 0.78rem;
   line-height: 1.35;
 }
@@ -202,7 +205,7 @@
   height: 1.6rem;
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: #516075;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;

@@ -59,8 +59,8 @@ export function FeedRow({
   return (
     <li className={`feed-card feed-card--${variant} ${active ? 'is-active' : ''} ${planned ? 'is-planned' : ''}`}>
       <button type="button" className="feed-card__open" onClick={onOpen} aria-expanded={active}>
-        {showImage && (
-          <span className="feed-card__media">
+        <span className={`feed-card__media${showImage ? '' : ' is-empty'}`}>
+          {showImage && (
             <img
               src={imageUrl ?? undefined}
               alt=""
@@ -69,31 +69,31 @@ export function FeedRow({
               referrerPolicy="no-referrer"
               onError={() => setFailedUrl(imageUrl ?? null)}
             />
-          </span>
-        )}
+          )}
+        </span>
         <span className="feed-card__content">
           <span className="feed-card__top">
             <span className="feed-card__kind">{kind}</span>
             <span className="feed-card__time">{time}</span>
           </span>
           <span className="feed-card__title">{title}</span>
-          {(metaLines.length > 0 || distance) && (
-            <span className="feed-card__details">
-              {metaLines.map((line, index) => (
-                <span key={index} className="feed-card__meta">
-                  {line}
-                </span>
-              ))}
-              {distance && <span className="feed-card__distance">{distance}</span>}
-            </span>
-          )}
-          <BarrierSummary
-            accessibility={accessibility}
-            rawNotes={accessibilityNotes}
-            sourceName={sourceName}
-            maxPills={2}
-          />
-          <ReservationBadge itemKey={itemKey} reservation={reservation} />
+          <span className="feed-card__details">
+            {metaLines[0] && <span className="feed-card__meta">{metaLines[0]}</span>}
+            {distance ? (
+              <span className="feed-card__distance">{distance}</span>
+            ) : (
+              metaLines[1] && <span className="feed-card__meta">{metaLines[1]}</span>
+            )}
+          </span>
+          <span className="feed-card__extras">
+            <BarrierSummary
+              accessibility={accessibility}
+              rawNotes={accessibilityNotes}
+              sourceName={sourceName}
+              maxPills={8}
+            />
+            <ReservationBadge itemKey={itemKey} reservation={reservation} />
+          </span>
         </span>
       </button>
       <div className="feed-card__foot">
