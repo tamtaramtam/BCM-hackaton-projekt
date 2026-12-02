@@ -320,7 +320,19 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
   }, [date, startLat, startLon])
 
   const reloadProfile = useCallback(() => {
-    setProfile(loadGuestProfile().preferences)
+    const guest = loadGuestProfile()
+    setProfile(guest.preferences)
+    // „Bez przesiadek” z ustawień konta trafia od razu do ustawień trasy
+    const current = freeTimeRef.current
+    const has = current.mobility.max_transfers === 0
+    if (Boolean(guest.no_transfers) !== has) {
+      const mobility = { ...current.mobility }
+      if (guest.no_transfers) mobility.max_transfers = 0
+      else delete mobility.max_transfers
+      const next = { ...current, mobility }
+      freeTimeRef.current = next
+      setFreeTimeState(next)
+    }
   }, [])
 
   useEffect(() => {
@@ -336,7 +348,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
       accessibility_needs: needs,
       profile_skipped: needs.length > 0 ? false : stored.preferences.profile_skipped,
     }
-    saveGuestProfile({ ...stored, preferences })
+    saveGuestProfile({ ...stored, preferences, no_transfers: noTransfers })
     setProfile(preferences)
     const current = freeTimeRef.current
     const mobility = { ...current.mobility }

@@ -261,3 +261,15 @@
 .header-text-size .btn:disabled {
   opacity: 0.4;
 }
+
+
+/* ikonki w przyciskach (konto w nagłówku) */
+.btn .ui-icon {
+  flex: 0 0 auto;
+}
+
+.site-header .auth-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}

@@ -67,6 +67,8 @@ export type GuestProfileCookie = {
   preferences: ProfilePreferences
   first_name?: string | null
   residence?: string | null
+  /** „Bez przesiadek” — trasy tylko jednym tramwajem / autobusem. */
+  no_transfers?: boolean
 }
 
 /** Konto w bazie. */
