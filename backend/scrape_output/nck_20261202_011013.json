@@ -1,0 +1,1226 @@
+{
+  "source_id": "nck",
+  "source_name": "Nadbałtyckie Centrum Kultury",
+  "scraped_at": "2026-12-02T01:10:13",
+  "count": 13,
+  "logs": [
+    "NCK strona 0: kart 15, aktualnych 14",
+    "NCK strona 1: kart 15, aktualnych 2",
+    "NCK strona 2: kart 15, aktualnych 0",
+    "NCK: pominięto 3 (poza Gdańskiem / już minęły)",
+    "Żądań HTTP: 19",
+    "Geokodowanie: znaleziono 12, brak 1, zapytań do Nominatim 0"
+  ],
+  "events": [
+    {
+      "title": "Wojtek Mazolewski „Solo” | Pomorski Jazz",
+      "description": "Kontrabas w roli głównego narratora — subtelny, melodyjny, odsłaniający bogactwo swojego brzmienia. 29 grudnia w NCK - Centrum św. Jana wystąpi Wojtek Mazolewski z projektem „Solo”. Koncert odbędzie się w ramach cyklu Pomorski Jazz. Lider Pink Freud i Wojtek Mazolewski Quintet pokaże kameralną, osobistą stronę swojej twórczości. W „Solo” na pierwszy plan wysuwają się melodia, przestrzeń i emocje. Zamiast popisu wirtuozerii artysta proponuje muzyczną opowieść, w której kontrabas staje się głosem — czułym, wyrazistym i pełnym niuansów. O projekcie „Solo” „Solo” to nastrojowa, niemal filmowa historia bez słów. Mazolewski odkrywa w niej melodyczne możliwości kontrabasu, budując kompozycje, które rozwijają się niespiesznie i stopniowo odsłaniają kolejne brzmieniowe szczegóły. Akustyczne brzmienie instrumentu spotyka się z delikatną elektroniką, harfą, fletem, instrumentami perkusyjnymi i szeptem. Płytę współprodukowali Wojtek Mazolewski i Wojtek Urbański, a za mastering odpowiada Ben Rawlins. Gościnnie pojawia się na niej harfistka Marysia Osu. Różnorodność tego muzycznego świata pokazują single „My Works Of Art” i „Dark Ecology”. Pierwszy łączy szeptaną poezję z subtelną melodią kontrabasu, drugi przyciąga hipnotycznym pulsem i nawiązuje do refleksji Timothy’ego Mortona nad współzależnością ludzi i środowiska. Grudniowy koncert będzie okazją do spotkania z tą odsłoną twórczości Mazolewskiego na żywo — w gotyckim wnętrzu NCK - Centrum św. Jana. Posłuchaj przed koncertem „Dark Ecology” — oficjalny teledysk „Dark Ecology” — oficjalny teledysk „My Works Of Art” — oficjalny teledysk „My Works Of Art” — oficjalny teledysk",
+      "start_date": "2026-12-29",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "19:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Centrum św. Jana",
+        "address": "ul. Świętojańska 50, 80-840 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.351952,
+        "longitude": 18.657046,
+        "raw": "NCK – Centrum św. Jana"
+      },
+      "price": {
+        "amount_min": 80.0,
+        "amount_max": 100.0,
+        "currency": "PLN",
+        "is_free": false,
+        "missing": false,
+        "note": "bilety 80/100 zł do nabycia online"
+      },
+      "specification": {
+        "event_type": "koncert",
+        "genres": [],
+        "tags": [
+          "wydarzenia płatne",
+          "Koncerty",
+          "Pomorski Jazz"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7301/wojtek-mazolewski-solo-pomorski-jazz",
+      "category": "Koncerty",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/media/image_events/2026/zdjecie_w_tle_fb_-_profilowe_1.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7301",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7301/wojtek-mazolewski-solo-pomorski-jazz",
+          "title": "Wojtek Mazolewski „Solo” | Pomorski Jazz",
+          "date_text": "29/12/2026",
+          "end_date": "2026-12-29",
+          "tags": [
+            "wydarzenia płatne",
+            "Koncerty"
+          ],
+          "place": "NCK - Centrum św. Jana",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2026/grafika_do_wydarzenia_na_fb_10.png?itok=dmjzudZx"
+        },
+        "date": [
+          "2026-12-29"
+        ],
+        "fields": {
+          "Termin": "29 grudnia 2026, godz. 19:00",
+          "Miejsce wydarzenia": "NCK – Centrum św. Jana",
+          "Wstęp": "bilety 80/100 zł do nabycia online",
+          "Cykl": "Pomorski Jazz"
+        },
+        "geocoded_from": {
+          "query": "Świętojańska 50, Gdańsk",
+          "match": "50, Świętojańska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-840, Polska"
+        }
+      }
+    },
+    {
+      "title": "263. Krakowski Salon Poezji w Gdańsku | „Kiedy ucho robi oko”",
+      "description": "Grudniowy Krakowski Salon Poezji w Gdańsku poświęcimy twórczości Stanisława Barańczaka — jego poezji, przekładom i wierszowanym żartom. W programie „Kiedy ucho robi oko” usłyszymy teksty w interpretacji Doroty Lulki i Piotra Michalskiego. Muzykę zapewni Zbigniew Kosmalski. Twórcy programu zapraszają do odkrywania muzyczności wierszy Barańczaka, finezji jego przekładów oraz wirtuozerii w operowaniu formą. Przyjrzymy się także tłumaczeniu jako aktowi interpretacji — tak bowiem postrzegał je sam poeta. Nie zabraknie humoru, językowych niespodzianek i okazji do uważnego słuchania. Jak zapowiadają twórcy spotkania, chcą „dotrzeć przez ucho słuchacza do jego serca”. Czytają: Dorota Lulka, Piotr Michalski Muzyka: Zbigniew Kosmalski Dorota Lulka Aktorka teatralna i filmowa, wokalistka, autorka scenariuszy oraz reżyserka słuchowisk radiowych i widowisk teatralnych. Nagrała pięć płyt i zagrała ponad 160 ról. Występowała w teatrach Nowym, Polskim, Muzycznym i Wielkim w Poznaniu, Teatrze Współczesnym we Wrocławiu, Teatrze Na Woli w Warszawie, Teatrze Wybrzeże w Gdańsku oraz Teatrze Miejskim im. Witolda Gombrowicza w Gdyni. Odznaczona Medalem „Zasłużony Kulturze Gloria Artis”. Piotr Michalski Aktor teatralny i filmowy, lektor audiobooków. Publiczności Teatru Miejskiego im. Witolda Gombrowicza w Gdyni znany m.in. z ról hrabiego de Valmont, Casanovy, Salieriego, McMurphy’ego, Gustawa-Konrada i Franza Kafki. Występował także w produkcjach filmowych i telewizyjnych, m.in. „Kler”, „Perfumer”, „Jeziorak”, „Czarny czwartek” oraz „Misja Afganistan”. Obecnie występuje w Teatrze Miejskim im. Witolda Gombrowicza w Gdyni.",
+      "start_date": "2026-12-20",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "11:00:00",
+      "end_time": "12:30:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Ratusz Staromiejski, Sala Mieszczańska",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK – Ratusz Staromiejski, Sala Mieszczańska"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "wydarzenia bezpłatne",
+          "Spotkania"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7302/263-krakowski-salon-poezji-w-gdansku-kiedy-ucho-robi-oko",
+      "category": "Spotkania",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/media/image_events/2026/grafika_do_wydarzenia_na_fb_4.jpg",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7302",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7302/263-krakowski-salon-poezji-w-gdansku-kiedy-ucho-robi-oko",
+          "title": "263. Krakowski Salon Poezji w Gdańsku | „Kiedy ucho robi oko”",
+          "date_text": "20/12/2026",
+          "end_date": "2026-12-20",
+          "tags": [
+            "wydarzenia bezpłatne",
+            "Spotkania"
+          ],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image_events/2026/grafika_do_wydarzenia_na_fb_4.jpg?itok=ijfEjadf"
+        },
+        "date": [
+          "2026-12-20"
+        ],
+        "fields": {
+          "Termin": "20.12.2026, godz. 11:00–12:30",
+          "Miejsce wydarzenia": "NCK – Ratusz Staromiejski, Sala Mieszczańska",
+          "Wstęp": "wolny",
+          "Udogodnienia": "pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "panel \"Maskowanie na pełen etat. O spektrum autyzmu\"",
+      "description": "Kolejnym, a zarazem ostatnim w tym roku wydarzeniem do wystawy \"Auty-Biografia. Rysunki Katarzyny Mazur\" będzie panel dyskusyjny z udziałem ekspertek — Idy Tyminy i Małgorzata Lipowska. Spotkanie połączy dwie perspektywy: dorosłej osoby w spektrum autyzmu oraz osoby, która na co dzień pracuje z dziećmi w spektrum. Punktem wyjścia do rozmowy będzie pytanie: jak diagnoza i doświadczenia z dzieciństwa wpływają na późniejsze życie dorosłe osoby w spektrum autyzmu? Porozmawiamy o tym, jak funkcjonujący w społeczeństwie stereotyp „niegrzecznego dziecka” może wpływać na sposób postrzegania siebie i innych w dorosłym życiu. Przyjrzymy się również zjawisku maskowania, czyli ukrywania lub tłumienia swoich naturalnych zachowań i potrzeb w celu dopasowania się do społecznych oczekiwań. Nie zabraknie także rozmowy o stereotypach dotyczących autyzmu oraz o pozornie pozytywnych komentarzach, takich jak „w ogóle nie widać, że masz autyzm”. Zastanowimy się, co takie słowa naprawdę komunikują i dlaczego mogą być problematyczne. Będzie to rozmowa o dorastaniu, dorosłości, społecznych oczekiwaniach i o tym, jak lepiej rozumieć osoby w spektrum autyzmu — niezależnie od ich wieku. Ida Tymina - (w sieci znana również jako @idatymina lub z dawnego profilu @ida_ma_autyzm).Polska samorzeczniczka osób w spektrum autyzmu oraz z ADHD (AuDHD), edukatorka, anglistka i popularyzatorka wiedzy o neuroróżnorodności. Inicjatorka grupy konwersacyjnej Neurotalks. Małgorzata Lipowska – Związana z Uniwersytetem Gdańskim, gdzie stara się budować mosty pomiędzy wiedzą naukową a codzienną praktyką psychologów, psychoterapeutów i nauczycieli. Wykładowczyni uniwersytecka, konsultantka wojewódzka w dziedzinie psychologii klinicznej. Pracuje ze zdiagnozowanymi dziećmi w spektrum autyzmu. Aneta Lehmann - prowadząca spotkanie. Z wykształcenia kulturoznawczyni, architektka wnętrz i gedanistka. W praktyce skupia się przede wszystkim na edukacji architektonicznej, badaniach miejskiej tkanki, kuratorowaniu i realizacj",
+      "start_date": "2026-12-18",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK - Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "wydarzenia bezpłatne",
+          "wydarzenie dostępne",
+          "Spotkania",
+          "Edukacja"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7321/panel-maskowanie-na-pelen-etat-o-spektrum-autyzmu",
+      "category": "wydarzenie dostępne",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/header/public/media/image/2026/projekt_bez_nazwy_4.png?itok=bjJqFCzv",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: tłumaczenie PJM, pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7321",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7321/panel-maskowanie-na-pelen-etat-o-spektrum-autyzmu",
+          "title": "panel \"Maskowanie na pełen etat. O spektrum autyzmu\"",
+          "date_text": "18/12/2026",
+          "end_date": "2026-12-18",
+          "tags": [
+            "wydarzenia bezpłatne",
+            "wydarzenie dostępne",
+            "Spotkania",
+            "Edukacja"
+          ],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2026/projekt_bez_nazwy_4.png?itok=vjM1H8Qp"
+        },
+        "date": [
+          "2026-12-18",
+          "2026-12-18"
+        ],
+        "fields": {
+          "Termin": "18.12.2026, godz. 18:00-20:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski",
+          "Wstęp": "wolny",
+          "Udogodnienia": "tłumaczenie PJM, pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "Jarmarki świąteczne w dawnym Gdańsku | wykład z cyklu „Historia mieści się...”",
+      "description": "Grudniowy Gdańsk kojarzy się dziś z jarmarkiem bożonarodzeniowym na Targu Węglowym: iluminacjami, karuzelą, grzańcem i straganami pełnymi ozdób. Czy jednak ta tradycja ma w naszym mieście dawne korzenie, czy jest raczej współczesnym zapożyczeniem, wzorowanym na słynnych jarmarkach niemieckich takich jak drezdeński Striezelmarkt czy norymberski Christkindlesmarkt? Podczas spotkania przyjrzymy się przedświątecznemu handlowi w dawnym Gdańsku: gdzie i czym handlowano przed Bożym Narodzeniem, co trafiało na świąteczne stoły gdańszczan, jakie panowały zwyczaje targowe i jak władze miejskie regulowały handel. Porównamy przedświąteczne targi z najsłynniejszym gdańskim jarmarkiem sierpniowym Jarmarkiem św. Dominika. Opowieść oparta na dawnych źródłach: kronikach, przepisach miejskich, prasie i ilustracjach, pełna ciekawostek o świątecznych przysmakach, kupcach i straganiarzach oraz o gwarze przedświątecznego miasta. Prowadzenie: Michał Ślubowski",
+      "start_date": "2026-12-16",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "18:00:00",
+      "end_time": "19:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Ratusz Staromiejski, Sala Mieszczańska",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK – Ratusz Staromiejski, Sala Mieszczańska"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "Dziedzictwo kulturowe",
+          "wydarzenia bezpłatne"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7323/jarmarki-swiateczne-w-dawnym-gdansku-wyklad-z-cyklu-historia-miesci-sie",
+      "category": "Dziedzictwo kulturowe",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/media/image_events/2026/grafika_do_wydarzenia_na_fb_6.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7323",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7323/jarmarki-swiateczne-w-dawnym-gdansku-wyklad-z-cyklu-historia-miesci-sie",
+          "title": "Jarmarki świąteczne w dawnym Gdańsku | wykład z cyklu „Historia mieści się...”",
+          "date_text": "16/12/2026",
+          "end_date": "2026-12-16",
+          "tags": [
+            "Dziedzictwo kulturowe",
+            "wydarzenia bezpłatne"
+          ],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image_events/2026/grafika_do_wydarzenia_na_fb_6.png?itok=FkpD6vjQ"
+        },
+        "date": [
+          "2026-12-16"
+        ],
+        "fields": {
+          "Termin": "16.12.2026, godz. 18:00-19:00",
+          "Miejsce wydarzenia": "NCK – Ratusz Staromiejski, Sala Mieszczańska",
+          "Wstęp": "wolny",
+          "Udogodnienia": "pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "Historia Dotyku | koncert dyplomowy Anny Wiosny Rogowskiej",
+      "description": "Magisterski koncert dyplomowy Anny Wiosny Rogowskiej z klasy Agnieszki Wilczyńskiej to improwizowane widowisko łączące muzykę z opowieścią o różnych kolorach miłości i dotyku. Wokalistka w towarzystwie instrumentalistów podejmuje się dwóch zadań naraz: interpretacji muzycznej i katalogowania rodzajów dotyku. Mapuje momenty, w których ze zmysłu, którego działania jesteśmy nieświadomi, przechodzimy do nadmiernego, niemal bolesnego uświadomienia sobie jego oddziaływania. Muzycy próbują przybliżyć słuchaczom te krótkie, wspaniałe momenty, gdy dotyk znaczy dla nas więcej niż myślimy, a muzyka dotyka nas bardziej niż chcemy. Scena NCK - Centrum św. Jana staje się kartą papieru: jasna przestrzeń i efekty świetlne. Artystka prowadzi widza przez historię opowiadaną głosem, dźwiękiem i ciszą. Na scenie: Anna Wiosna Rogowska (wokal, kalimba), Jan Jarecki (fortepian, Hammond), Filip Arasimowicz (kontrabas), Jakub Szwemin (gitara basowa), Filip Żółtowski (trąbka, synth), Szymon Kowalik (saksofon), Maksymilian Kref (perkusja), Mateusz Gierc (sampler, światła, produkcja). Anna Wiosna Rogowska - wokalistka i kompozytorka, animatorka kultury, studentka Akademii Muzycznej w Gdańsku, autorka wielu koncertów łączących jazz, soul i muzykę improwizowaną. Wielokrotna stypendystka miasta Sopotu, wokalistka, która zaśpiewała w nagrodzonym Złotym Lewem na Festiwalu Filmów Fabularnych w Gdyni filmie Przez ścianę w reżyserii Macieja Sobieszczańskiego. Współorganizator: Akademia Muzyczna im. Stanisława Moniuszki w Gdańsku",
+      "start_date": "2026-12-12",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "17:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Centrum św. Jana",
+        "address": "ul. Świętojańska 50, 80-840 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.351952,
+        "longitude": 18.657046,
+        "raw": "NCK - Centrum św. Jana"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "Bezpłatne bilety"
+      },
+      "specification": {
+        "event_type": "koncert",
+        "genres": [],
+        "tags": [
+          "Wydarzenie zewnętrzne",
+          "Koncerty"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7327/historia-dotyku-koncert-dyplomowy-anny-wiosny-rogowskiej",
+      "category": "Wydarzenie zewnętrzne",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/header/public/media/image/2026/wiosna_koncer_dyplomowy.jpg?itok=oU6fW8ls",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: parter, pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7327",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7327/historia-dotyku-koncert-dyplomowy-anny-wiosny-rogowskiej",
+          "title": "Historia Dotyku | koncert dyplomowy Anny Wiosny Rogowskiej",
+          "date_text": "12/12/2026",
+          "end_date": "2026-12-12",
+          "tags": [
+            "Wydarzenie zewnętrzne",
+            "Koncerty"
+          ],
+          "place": "NCK - Centrum św. Jana",
+          "image_url": null
+        },
+        "date": [
+          "2026-12-12"
+        ],
+        "fields": {
+          "Termin": "12.12.2026, godz. 17:00",
+          "Miejsce wydarzenia": "NCK - Centrum św. Jana",
+          "Wstęp": "Bezpłatne bilety",
+          "Udogodnienia": "parter, pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Świętojańska 50, Gdańsk",
+          "match": "50, Świętojańska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-840, Polska"
+        }
+      }
+    },
+    {
+      "title": "Podwieczorek noblowski z Anne Carson",
+      "description": "NCK Gdańsk i Części Proste, gdański wydawca Anne Carson, zapraszają na wspólne fetowanie tegorocznej laureatki Nagrody Nobla w dziedzinie literatury. Włączymy transmisję live ze Sztokholmu. Przeczytamy niejeden wiersz. Przy herbacie i słodkościach porozmawiamy o literaturze. Obowiązuje strój stosowny do czytania poezji i pory roku.",
+      "start_date": "2026-12-10",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "16:00:00",
+      "end_time": "18:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK – Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "spotkanie",
+        "genres": [],
+        "tags": [
+          "Literatura",
+          "wydarzenia bezpłatne",
+          "Spotkania"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7329/podwieczorek-noblowski-z-anne-carson",
+      "category": "Literatura",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/media/image_events/2026/grafika_do_wydarzenia_na_fb_12.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: parter Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7329",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7329/podwieczorek-noblowski-z-anne-carson",
+          "title": "Podwieczorek noblowski z Anne Carson",
+          "date_text": "10/12/2026",
+          "end_date": "2026-12-10",
+          "tags": [
+            "Literatura",
+            "wydarzenia bezpłatne",
+            "Spotkania"
+          ],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image_events/2026/grafika_do_wydarzenia_na_fb_12.png?itok=1VaRibZ5"
+        },
+        "date": [
+          "2026-12-10"
+        ],
+        "fields": {
+          "Termin": "10 grudnia 2026, godz. 16:00-18:00",
+          "Miejsce wydarzenia": "NCK – Ratusz Staromiejski",
+          "Wstęp": "wolny",
+          "Udogodnienia": "parter"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "Actus Humanus Nativitas 2026",
+      "description": "Grudniowa edycja Actus Humanus Nativitas 2026 obejmuje dziesięć koncertów w pięć dni: codziennie popołudniowy występ o 17:30 oraz wieczorny o 20:00. Festiwal wykorzystuje historyczne wnętrza Gdańska, w tym Dwór Artusa, NCK - Ratusz Staromiejski, Ratusz Głównego Miasta i NCK - Centrum św. Jana. Program koncertów w NCK Gdańsk: 09.12.2026, godz. 17:30, NCK - Ratusz Staromiejski OH, MA BELLE BRUNETTE REINOUD VAN MECHELEN / ANNA BESSON / A NOCTE TEMPORIS 11.12.2026 godz. 20:00, NCK - Centrum św. Jana SECRET BYRD OWAIN PARK / THE GESUALDO SIX / FRETWORK 13.12.2026, godz. 17:30, NCK - Ratusz Staromiejski RÉCITS DE L'ÉTERNITÉ PABLO VALETTI / CÉLINE FRISCH / CLAIRE LEFILLIÂTRE / CAFÉ ZIMMERMANN",
+      "start_date": "2026-12-09",
+      "end_date": "2026-12-13",
+      "duration_days": 5,
+      "start_time": "18:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski i NCK - Centrum św. Jana",
+        "address": null,
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": null,
+        "longitude": null,
+        "raw": "NCK - Ratusz Staromiejski i NCK - Centrum św. Jana"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": "bilety www.actushumanus.com"
+      },
+      "specification": {
+        "event_type": "festiwal",
+        "genres": [],
+        "tags": [
+          "Festiwal",
+          "Wydarzenie zewnętrzne"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7324/actus-humanus-nativitas-2026",
+      "category": "Festiwal",
+      "ticket_url": "https://www.actushumanus.com/",
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: parter, pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7324",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7324/actus-humanus-nativitas-2026",
+          "title": "Actus Humanus Nativitas 2026",
+          "date_text": "09-13/12/2026",
+          "end_date": "2026-12-13",
+          "tags": [
+            "Festiwal",
+            "Wydarzenie zewnętrzne"
+          ],
+          "place": "NCK - Centrum św. Jana, NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd"
+        },
+        "date": [
+          "2026-12-09",
+          "2026-12-13"
+        ],
+        "fields": {
+          "Termin": "9-13.12.2026, godz. 18:00 i 20:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski i NCK - Centrum św. Jana",
+          "Wstęp": "bilety www.actushumanus.com",
+          "Udogodnienia": "parter, pętla indukcyjna"
+        }
+      }
+    },
+    {
+      "title": "Prawo w kulturze - nie musisz być prawnikiem | Umowy, wizerunek, RODO i odpowiedzialność organizatora | 2. spotkanie cyklu pn. Kultura: instrukacja obsługi",
+      "description": "Prawne ABC pracy w kulturze: jak podejmować bezpieczne decyzje, przygotowywać dokumenty i rozpoznawać sytuacje, w których warto skonsultować się ze specjalistą? Jeśli pracujesz w instytucjach kultury, organizacjach pozarządowych lub działasz w sektorze kultury niezależnie, serdecznie zapraszamy Cię na pierwsze spotkanie z cyklu Kultura: instrukcja obsługi – cykl praktycznych spotkań, które ułatwiają codzienną pracę w kulturze. W szczególności zachęcamy do udziału osoby odpowiedzialne za organizację wydarzeń, realizację projektów, współpracę z twórcami, kwestie administracyjne i organizacyjne oraz zarządzanie zespołami. Każde spotkanie poświęcone jest zagadnieniom prawnym, organizacyjnym lub formalnym, takim, które towarzyszą nam w codziennej pracy, ale nie zawsze są oczywiste. Podczas grudniowego spotkania omówimy takie zagadnienia, jak: Prawa autorskie w codziennej pracy Umowy z twórcami, trenerami i wykonawcami Wizerunek i dokumentowanie wydarzeń Organizacja wydarzeń i odpowiedzialność organizatora Będzie także czas na pytania od uczestników Prowadzący: Marcin Kieszkowski - adwokat, specjalista z zakresu prawa cywilnego, prawa administracyjnego oraz prawa zamówień publicznych. Ma doświadczenie w stałej obsłudze prawnej samorządowych instytucji kultury.",
+      "start_date": "2026-12-08",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "11:00:00",
+      "end_time": "14:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK - Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny. Obowiązują zapisy"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": []
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7313/prawo-w-kulturze-nie-musisz-byc-prawnikiem-umowy-wizerunek-rodo-i-odpowiedzialnosc",
+      "category": null,
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/header/public/media/image/2026/miesiace_ik_grafika_1.png?itok=x9rp9Qn7",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7313",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7313/prawo-w-kulturze-nie-musisz-byc-prawnikiem-umowy-wizerunek-rodo-i-odpowiedzialnosc",
+          "title": "Prawo w kulturze - nie musisz być prawnikiem | Umowy, wizerunek, RODO i odpowiedzialność organizatora | 2. spotkanie cyklu pn. Kultura: instrukacja obsługi",
+          "date_text": "08/12/2026",
+          "end_date": "2026-12-08",
+          "tags": [],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2026/miesiace_ik_grafika_1.png?itok=ne3Dehl9"
+        },
+        "date": [
+          "2026-12-08"
+        ],
+        "fields": {
+          "Termin": "8.12.2026, godz. 11:00-14:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski",
+          "Wstęp": "wolny. Obowiązują zapisy"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "bešeda | koncert z dźwiękami jedzenia | Bałtyckie Rewizje Soniczne",
+      "description": "*Autorką zdjęcia jest Sonia Górecka. Zdjęcie zostało wykonane podczas święta Równonocy w Nowogrodzie w 2025r. Autorkami rzeźby są Panie z Koła Gospodyń Wiejskich z Nowogrodu bešeda to koncert z dźwiękami jedzenia: field recording, zamplifikowane dźwięki produktów i gotowania, głosy, historie, wróżby i zabawy. Wydarzenie zamyka pierwszą edycję Bałtyckich Rewizji Sonicznych. Wystąpią Agata Dyczko i Krzysztof Topolski. Koncert z dźwiękami jedzenia. Field recordingi, zamplifikowane dźwięki produktów i gotowania, głosy, historie. Ludzie, zwierzęta i zabłąkani wędrowcy proszeni są do wspólnego stołu na uroczystość zamykająca pierwszą edycję Bałtyckich Rewizji Sonicznych. Przyglądając się kaszubskim biesiadom, własnym nawykom żywieniowym i figurom zwierzęcym w folklorze kaszubskim artyści zaproponują wydarzenie dźwiękowe przy wspólnym stole. Pogadają, pogotują i pograją: Krzysztof Topolski i Agata Dyczko. Gdyby próbować nadać mijającemu rokowi jakiś podtytuł, to, pomijając wiele wątków i istotnych wydarzeń, można zaryzykować stwierdzenie, że 2026 był rokiem jedzenia. Bogactwo refleksji obejmowało wątki ekologiczne i tożsamościowe, tworzono krajobrazy jedzenia, krytycznie rekonstruowano historie PGRów, opisywano zalążki wspólnot tworzących się wokół uprawy żywności i gotowania. Społeczna Farma MOST stała się areną działań tegorocznej edycji festiwalu Warszawa w Budowie, we Wrocławiu w przestrzeni dawnych ogródków działkowych kolektyw artystów otworzył galerię. Przyglądaliśmy się sobie w tabelach wartości odżywczych, w przekąskach z Żabki i tekstach o jedzeniu (np. w zbiorze opowiadań Girl Dinner Justyny Hrycyk i numerze drugim czasopisma Autoportret). Towarzyszyły nam emocje zapisane w zapachach i obrazach jedzenia, byliśmy zarazem głodni i obrzydzeni. Obok nas stawali Ci, z którymi wspólnie żeśmy gotowali i jedli. Teraz i kiedyś. Ważne miejsce w rozmowach o jedzeniu zajmowała krytyka kapitalizmu. Wracał temat produkcji żywności, łańcuchów dostaw, drążących planetę i społec",
+      "start_date": "2026-12-06",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "19:00:00",
+      "end_time": null,
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK - Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "Bałtyk"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7328/beseda-koncert-z-dzwiekami-jedzenia-baltyckie-rewizje-soniczne",
+      "category": "Bałtyk",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/header/public/media/image/2026/beseda_koncert.6.12_0.jpeg?itok=ihJvIGVl",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7328",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7328/beseda-koncert-z-dzwiekami-jedzenia-baltyckie-rewizje-soniczne",
+          "title": "bešeda | koncert z dźwiękami jedzenia | Bałtyckie Rewizje Soniczne",
+          "date_text": "06/12/2026",
+          "end_date": "2026-12-06",
+          "tags": [
+            "Bałtyk"
+          ],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2026/beseda_koncert.6.12.jpeg?itok=VFvmG8Vw"
+        },
+        "date": [
+          "2026-12-06"
+        ],
+        "fields": {
+          "Termin": "6 grudnia 2026, godz. 19:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski",
+          "Wstęp": "wolny",
+          "Udogodnienia": "pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "Finał 35. Międzynarodowego Festiwalu Filmowego EUROSHORTS Młodzi Filmowcy 2026",
+      "description": "Festiwal EUROSHORTS od 1992 roku promuje młodych filmowców i robi to z właściwą sobie energią. W programie znajdą się: polska premiera pokazu „Amerykański Film Reklamowy 2026” – półtoragodzinny wybór najlepszych reklam filmowych i teledysków z całego świata. Jest to spotkanie z gwiazdami światowego kina, tym razem w innej roli, bo w reklamie. Aktorka Emma Stone, laureatka dwóch Oscarów (za filmy „La La Land” i „Biedne istoty”), z przerażeniem stwierdza, że ktoś przejął jej domenę internetową (to reklama firmy Squarespace nakręcona przez zdobywcę Złotego Lwa w Wenecji, Jorgosa Lantimosa). Kilkuminutowy musical firmy Apple, w reżyserii Kim Gehrig, najczęściej nagradzanej reżyserki reklamowej na świecie, mówi o tym, że osoby z niepełnosprawnościami mają szanse studiować i rozwijać się. Filmy reklamowe i teledyski stwarzają twórcom wyjątkowe szanse na tworzenie wizjonerskich dzieł, oferując duży budżet i dostęp do najnowszych technologii.Filmy z pokazu pochodzą z kolekcji Muzeum Sztuki Nowoczesnej w Nowym Jorku. Pokaz jest z polskimi napisami dialogowymi. polska premiera pokazu „Amerykański Film Reklamowy 2026” – półtoragodzinny wybór najlepszych reklam filmowych i teledysków z całego świata. Jest to spotkanie z gwiazdami światowego kina, tym razem w innej roli, bo w reklamie. Aktorka Emma Stone, laureatka dwóch Oscarów (za filmy „La La Land” i „Biedne istoty”), z przerażeniem stwierdza, że ktoś przejął jej domenę internetową (to reklama firmy Squarespace nakręcona przez zdobywcę Złotego Lwa w Wenecji, Jorgosa Lantimosa). Kilkuminutowy musical firmy Apple, w reżyserii Kim Gehrig, najczęściej nagradzanej reżyserki reklamowej na świecie, mówi o tym, że osoby z niepełnosprawnościami mają szanse studiować i rozwijać się. Filmy reklamowe i teledyski stwarzają twórcom wyjątkowe szanse na tworzenie wizjonerskich dzieł, oferując duży budżet i dostęp do najnowszych technologii.Filmy z pokazu pochodzą z kolekcji Muzeum Sztuki Nowoczesnej w Nowym Jorku. Pokaz jest z polskimi napis",
+      "start_date": "2026-12-05",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK - Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": []
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7331/final-35-miedzynarodowego-festiwalu-filmowego-euroshorts-mlodzi-filmowcy-2026",
+      "category": null,
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: pętla indukcyjna Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7331",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7331/final-35-miedzynarodowego-festiwalu-filmowego-euroshorts-mlodzi-filmowcy-2026",
+          "title": "Finał 35. Międzynarodowego Festiwalu Filmowego EUROSHORTS Młodzi Filmowcy 2026",
+          "date_text": "05/12/2026",
+          "end_date": "2026-12-05",
+          "tags": [],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd"
+        },
+        "date": [
+          "2026-12-05"
+        ],
+        "fields": {
+          "Termin": "5.12.2026, godz. 18:00-20:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski",
+          "Wstęp": "wolny",
+          "Udogodnienia": "pętla indukcyjna"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "Gala Wolontariatu „Aktywni w Mieście”",
+      "description": "Gdańsk ma tysiąc powodów, by docenić ludzi, którzy każdego dnia współtworzą wolontariat. Okazją do wyrażenia wdzięczności będzie gala „Aktywni w Mieście”, która odbędzie się w piątek, 4 grudnia, w NCK - Centrum św. Jana, w ramach Gdańskiego Tygodnia Wolontariatu. Wydarzenie zgromadzi wolontariuszy, koordynatorów, przedstawicieli organizacji i instytucji zaangażowanych w rozwój wolontariatu w Gdańsku. Będzie to czas podsumowań, wspomnień i rozmów o inicjatywach, które w mijającym roku łączyły ludzi wokół wspólnych celów. Przede wszystkim jednak gala stanie się okazją do podziękowania wszystkim, którzy swoim zaangażowaniem, energią i gotowością do działania zmieniają lokalną rzeczywistość. Podczas wieczoru przypomniane zostaną najważniejsze działania minionego roku oraz osoby, które stoją za ich realizacją. Tegoroczna odsłona gali przyniesie również wyjątkową opowieść o wolontariacie, która wykraczać będzie poza granice Gdańska. Ważnym punktem programu będzie ogłoszenie laureatek i laureatów konkursu „Aktywni w Mieście 2026”. Statuetki zostaną przyznane wolontariuszom, koordynatorom, grupom i kołom wolontariackim, a także miejscom przyjaznym wolontariuszom. Każde wyróżnienie to historia zaangażowania, współpracy i ludzi, których codzienna działalność zasługuje na uznanie. Gala „Aktywni w Mieście” będzie wieczorem wspólnego świętowania, doceniania i podkreślania, jak wielką wartość dla miasta mają ludzie, którzy działają na rzecz innych. Organizator: Regionalne Centrum Wolontariatu w Gdańsku Partner: Nadbałtyckie Centrum Kultury w Gdańsku",
+      "start_date": "2026-12-04",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "18:00:00",
+      "end_time": "20:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Centrum św. Jana",
+        "address": "ul. Świętojańska 50, 80-840 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.351952,
+        "longitude": 18.657046,
+        "raw": "NCK – Centrum św. Jana"
+      },
+      "price": {
+        "amount_min": null,
+        "amount_max": null,
+        "currency": "PLN",
+        "is_free": null,
+        "missing": true,
+        "note": "zapisy online"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": [
+          "Wydarzenie zewnętrzne"
+        ]
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7322/gala-wolontariatu-aktywni-w-miescie",
+      "category": "Wydarzenie zewnętrzne",
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7322",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7322/gala-wolontariatu-aktywni-w-miescie",
+          "title": "Gala Wolontariatu „Aktywni w Mieście”",
+          "date_text": "04/12/2026",
+          "end_date": "2026-12-04",
+          "tags": [
+            "Wydarzenie zewnętrzne"
+          ],
+          "place": "NCK - Centrum św. Jana",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd"
+        },
+        "date": [
+          "2026-12-04"
+        ],
+        "fields": {
+          "Termin": "4.12.2026, godz. 18:00-20:00",
+          "Miejsce wydarzenia": "NCK – Centrum św. Jana",
+          "Wstęp": "zapisy online"
+        },
+        "geocoded_from": {
+          "query": "Świętojańska 50, Gdańsk",
+          "match": "50, Świętojańska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-840, Polska"
+        }
+      }
+    },
+    {
+      "title": "Kultura tworzona wspólnie. Spotkanie o potrzebach osób z niepełnosprawnościami",
+      "description": "Dla kogo: dorosłe osoby z niepełnosprawnościami, samorzeczniczki i samorzecznicy, osoby wspierające oraz osoby pracujące w fundacjach i placówkach opiekuńczych Jakie wydarzenia chcielibyście znaleźć w programie NCK Gdańsk? Co ułatwia Wam udział w kulturze, a co stanowi przeszkodę? Jak możemy lepiej odpowiadać na Wasze potrzeby? 3 grudnia, w Międzynarodowym Dniu Osób z Niepełnosprawnościami, zapraszamy na pierwsze spotkanie poświęcone współtworzeniu oferty kulturalnej NCK z osobami z niepełnosprawnościami. Po pilotażowej odsłonie projektu „Warsztaty Dostępne” przygotowujemy kolejne działania. W 2027 roku planujemy cykl spotkań i warsztatów, których program powstanie na podstawie potrzeb, zainteresowań i pomysłów osób uczestniczących. Wasze doświadczenia — wspólny program Do rozmowy zapraszamy dorosłe osoby z niepełnosprawnościami, samorzeczniczki i samorzeczników oraz osoby wspierające, w tym pracowniczki i pracowników fundacji oraz placówek opiekuńczych z Trójmiasta. Chcemy poznać Wasze oczekiwania wobec instytucji kultury i wspólnie zastanowić się, jakie działania warto zaplanować. Wnioski ze spotkania pomogą nam przygotować program na 2027 rok. Może on obejmować m.in. warsztaty artystyczne, taneczne i muzyczne, wykłady oraz panele dyskusyjne. Ostateczny kształt działań będzie wynikał z rozmowy o tym, co jest dla Was ważne i interesujące. Zależy nam, aby osoby odwiedzające NCK Gdańsk czuły się mile widziane i miały realny wpływ na ofertę instytucji. Co planujemy w 2027 roku? Projekt będzie realizowany od stycznia do grudnia 2027 roku w formie regularnych cykli spotkań z wybraną grupą dorosłych osób z niepełnosprawnościami. Oprócz udziału w zajęciach uczestniczki i uczestnicy będą mogli zwiedzać aktualne wystawy prezentowane w NCK: Ratuszu Staromiejskim i Centrum św. Jana. Grudniowe spotkanie będzie pierwszym krokiem do wspólnego zaplanowania tych działań. Zgłoszenia Udział w spotkaniu jest bezpłatny. Chęć uczestnictwa prosimy zgłaszać mailowo: wiktoria.maniecka@nck",
+      "start_date": "2026-12-03",
+      "end_date": null,
+      "duration_days": null,
+      "start_time": "12:00:00",
+      "end_time": "15:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK – Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK – Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny, obowiązują zapisy na adres: wiktoria.maniecka@nck.org.pl"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": []
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": "wiktoria.maniecka@nck.org.pl",
+        "missing": false
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7303/kultura-tworzona-wspolnie-spotkanie-o-potrzebach-osob-z-niepelnosprawnosciami",
+      "category": null,
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/styles/header/public/media/image/2026/grafika_bez_nazwy_6.jpg?itok=w174xcis",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7303",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7303/kultura-tworzona-wspolnie-spotkanie-o-potrzebach-osob-z-niepelnosprawnosciami",
+          "title": "Kultura tworzona wspólnie. Spotkanie o potrzebach osób z niepełnosprawnościami",
+          "date_text": "03/12/2026",
+          "end_date": "2026-12-03",
+          "tags": [],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image/2019/news_sygnet_v2.png?itok=8wHeEDTd"
+        },
+        "date": [
+          "2026-12-03"
+        ],
+        "fields": {
+          "Termin": "03.12.2026, godz. 12:00–15:00",
+          "Miejsce wydarzenia": "NCK – Ratusz Staromiejski",
+          "Wstęp": "wolny, obowiązują zapisy na adres: wiktoria.maniecka@nck.org.pl"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    },
+    {
+      "title": "AUTY-BIOGRAFIA. Rysunki Kasi Mazur | Wystawa",
+      "description": "Wernisaż: 19.11.2026, godz. 18:00 *Prace prezentowane na wystawie mogą zawierać treści nieodpowiednie dla młodszych widzów. Decyzję o zwiedzaniu wystawy przez osoby małoletnie pozostawiamy rodzicom lub opiekunom.",
+      "start_date": "2026-11-19",
+      "end_date": "2027-01-24",
+      "duration_days": 67,
+      "start_time": "09:00:00",
+      "end_time": "18:00:00",
+      "opening_hours": [],
+      "schedule_missing": false,
+      "location": {
+        "name": "NCK - Ratusz Staromiejski",
+        "address": "ul. Korzenna 33/35, 80-851 Gdańsk",
+        "district": null,
+        "city": "Gdańsk",
+        "latitude": 54.353964,
+        "longitude": 18.648018,
+        "raw": "NCK - Ratusz Staromiejski"
+      },
+      "price": {
+        "amount_min": 0.0,
+        "amount_max": 0.0,
+        "currency": "PLN",
+        "is_free": true,
+        "missing": false,
+        "note": "wolny"
+      },
+      "specification": {
+        "event_type": "inne",
+        "genres": [],
+        "tags": []
+      },
+      "audience": [],
+      "attractions": [],
+      "organizer": "Nadbałtyckie Centrum Kultury",
+      "travel": {
+        "how_to_get": null,
+        "parking": null,
+        "return_options": null,
+        "public_transport_hint": null,
+        "missing": true
+      },
+      "contact": {
+        "phone": null,
+        "email": null,
+        "missing": true
+      },
+      "external_ratings": [],
+      "app_rating": {
+        "average": null,
+        "ratings_count": 0,
+        "scale_max": 5.0
+      },
+      "source_name": "Nadbałtyckie Centrum Kultury",
+      "source_url": "https://www.nck.org.pl/pl/wydarzenie/7297/auty-biografia-rysunki-kasi-mazur-wystawa",
+      "category": null,
+      "ticket_url": null,
+      "registration_url": null,
+      "image_url": "https://www.nck.org.pl/sites/default/files/media/image_events/2026/strona-wystawa.png",
+      "all_day": false,
+      "is_online": null,
+      "indoor": null,
+      "accessibility_notes": "Udogodnienia: parter Osoby ze szczególnymi potrzebami, proszone są o wcześniejsze zgłoszenie chęci udziału w wydarzeniu oraz kontakt na adres mailowy: anna-maria.piotrowska@nck.org.pl lub sekretariat@nck.org.pl , a także bezpośrednio w siedzibie organizatora (ul. Korzenna 33/35, Gdańsk) od pon. do pt., w godz. 9:00-14:00 lub pod numerem telefonu 58 326 10 10 oraz 696 141 674 (kontakt możliwy również za pomocą SMS-ów i MMS-ów). Deklaracja dostępności Wydarzenie odbędzie się z udziałem fotografa i/lub ekipy filmowej, którzy zrealizują reportaż w celach dokumentacyjnych i promocyjnych. Uczestnictwo w wydarzeniach oznacza zgodę na wykorzystanie wizerunku do ww celów.",
+      "external_id": "7297",
+      "raw": {
+        "card": {
+          "url": "https://www.nck.org.pl/pl/wydarzenie/7297/auty-biografia-rysunki-kasi-mazur-wystawa",
+          "title": "AUTY-BIOGRAFIA. Rysunki Kasi Mazur | Wystawa",
+          "date_text": "19.11-24.01/2026",
+          "end_date": "2027-01-24",
+          "tags": [],
+          "place": "NCK - Ratusz Staromiejski",
+          "image_url": "https://www.nck.org.pl/sites/default/files/styles/project_front/public/media/image_events/2026/strona-wystawa.png?itok=HKn_cj62"
+        },
+        "date": [
+          "2026-11-19",
+          "2027-01-24"
+        ],
+        "fields": {
+          "Termin": "20.11.2026-24.01.2027, godz. 9:00-18:00",
+          "Miejsce wydarzenia": "NCK - Ratusz Staromiejski",
+          "Wstęp": "wolny",
+          "Udogodnienia": "parter"
+        },
+        "geocoded_from": {
+          "query": "Korzenna 33/35, Gdańsk",
+          "match": "Ratusz Starego Miasta, 33/35, Korzenna, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-851, Polska"
+        }
+      }
+    }
+  ]
+}
