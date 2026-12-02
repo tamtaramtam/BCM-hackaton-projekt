@@ -560,7 +560,7 @@
   gap: 0.9rem;
   padding: 1.15rem 1.2rem;
   border: 2px solid var(--line-strong);
-  border-top: 5px solid var(--brick);
+  border-top: 5px solid var(--stripe);
   border-radius: 14px;
   background: var(--paper);
 }
@@ -672,7 +672,7 @@
   gap: 0.6rem;
   padding: 1rem 1.05rem;
   border: 2px solid var(--line-strong);
-  border-left: 6px solid var(--brick);
+  border-left: 6px solid var(--stripe);
   border-radius: 12px;
   background: var(--paper);
 }
@@ -929,7 +929,7 @@
   margin: 0 1rem 0.75rem;
   padding: 0.75rem 0.9rem;
   border: 1.5px solid var(--amber);
-  border-left: 5px solid var(--brick);
+  border-left: 5px solid var(--stripe);
   border-radius: 10px;
   background: var(--amber-soft);
   color: var(--ink);

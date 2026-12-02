@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { AssistantDrawer } from '../assistant/AssistantDrawer'
+import { useAgentSurface } from '../assistant/agentSurface'
 import { ContextBar } from '../context/ContextBar'
 import { ProposalsFeed } from '../feed/ProposalsFeed'
 import { PlanPanel } from '../plan/PlanPanel'
@@ -8,7 +8,7 @@ import { PlanPanel } from '../plan/PlanPanel'
 /** Komputer: plan jako pasek u góry, propozycje pod nim. Pasek chowa się do góry. */
 export function DesktopShell() {
   const { plan } = useDayPlanner()
-  const [assistantOpen, setAssistantOpen] = useState(false)
+  const { openDesk } = useAgentSurface()
   const [planCollapsed, setPlanCollapsed] = useState(false)
   const stopsCount = plan.stops.length
 
@@ -19,7 +19,7 @@ export function DesktopShell() {
         <aside className={`home__plan ${planCollapsed ? 'is-collapsed' : ''}`}>
           <div className="home__plan-slide" inert={planCollapsed} aria-hidden={planCollapsed}>
             <PlanPanel
-              onOpenAssistant={() => setAssistantOpen(true)}
+              onOpenAssistant={openDesk}
               onCollapse={() => setPlanCollapsed(true)}
             />
           </div>
@@ -59,7 +59,6 @@ export function DesktopShell() {
           <ProposalsFeed />
         </div>
       </main>
-      <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </>
   )
 }

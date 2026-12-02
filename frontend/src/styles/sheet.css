@@ -36,7 +36,7 @@
 .sheet--auto .sheet__panel {
   width: min(640px, 100%);
   max-height: calc(100dvh - 2.5rem);
-  border-top: 6px solid var(--brick);
+  border-top: 6px solid var(--stripe);
   border-radius: 18px 18px 0 0;
   transform: translateY(28px);
 }
@@ -45,6 +45,12 @@
 .sheet--full.sheet--auto .sheet__panel {
   height: calc(100dvh - 0.75rem);
   max-height: none;
+}
+
+.sheet.assistant.sheet--bottom .sheet__panel,
+.sheet.assistant.sheet--auto .sheet__panel,
+.sheet.assistant.sheet--full .sheet__panel {
+  width: 100%;
 }
 
 /* szuflada z prawej */
@@ -56,7 +62,7 @@
 .sheet--side .sheet__panel {
   width: min(460px, 100%);
   height: 100%;
-  border-left: 6px solid var(--brick);
+  border-left: 6px solid var(--stripe);
   transform: translateX(28px);
 }
 
@@ -72,9 +78,14 @@
     height: 100%;
     max-height: none;
     border-top: 0;
-    border-left: 6px solid var(--brick);
+    border-left: 6px solid var(--stripe);
     border-radius: 0;
     transform: translateX(28px);
+  }
+
+  .sheet.assistant.sheet--auto .sheet__panel,
+  .sheet.assistant.sheet--full.sheet--auto .sheet__panel {
+    width: 100%;
   }
 }
 
@@ -141,7 +152,7 @@
   width: min(56rem, calc(100vw - 2rem));
   height: min(36rem, calc(100dvh - 3rem));
   max-height: none;
-  border-top: 6px solid var(--brick);
+  border-top: 6px solid var(--stripe);
   border-left: 0;
   border-radius: 16px;
 }

@@ -41,7 +41,7 @@
   bottom: 0;
   left: 50%;
   width: 6px;
-  background: var(--brick);
+  background: var(--stripe);
   transform: translateX(-50%);
 }
 

@@ -4,6 +4,7 @@ import { useTimeRangeDraft } from '../../lib/useTimeRangeDraft'
 import { dayLabel } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { DatePicker } from './DatePicker'
+import { MyPlansButton } from './MyPlansButton'
 import { StartPointPicker } from './StartPointPicker'
 
 type ContextFieldsProps = {
@@ -35,6 +36,7 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
           onChange={(value) => setFreeTime({ date: value < today ? today : value })}
         />
         <span className="ctx-day-name">{dayLabel(freeTime.date, today)}</span>
+        <MyPlansButton />
       </div>
 
       <div className="ctx-field ctx-field--time">

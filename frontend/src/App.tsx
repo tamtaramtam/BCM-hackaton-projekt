@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import { LanguageProvider } from './context/LanguageProvider'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { HomePage } from './pages/HomePage'
+import { LandingPage } from './pages/LandingPage'
 
 // Scraper Lab to narzędzie zespołu — ładowane dopiero po wejściu na /lab
 const ScraperLabPage = lazy(() =>
@@ -19,7 +20,8 @@ function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/plan" element={<HomePage />} />
               <Route
                 path="/lab"
                 element={

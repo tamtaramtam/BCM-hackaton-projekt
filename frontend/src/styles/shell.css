@@ -30,7 +30,7 @@
   z-index: 1300;
   flex: 0 0 auto;
   background: var(--paper);
-  border-bottom: 3px solid var(--brick);
+  border-bottom: 3px solid var(--stripe);
   color: var(--ink);
 }
 
@@ -77,7 +77,7 @@
   bottom: 0;
   width: 0.3rem;
   border-radius: 0.15rem;
-  background: var(--brick);
+  background: var(--stripe);
   transform: translateX(-50%);
 }
 

@@ -190,17 +190,15 @@ export async function rebuildPlanTimeline(options: {
     const arriveMin = parseHm(route.arrive) ?? departMin + route.duration_min
     let startMin = arriveMin + breakBefore
 
-    if (preferred != null) {
-      if (!stop.flexible && arriveMin > preferred) {
-        // Stała godzina ze źródła: nie przesuwamy jej, tylko ostrzegamy o spóźnieniu
-        startMin = preferred
-        warnings.push(
-          `„${stop.title}”: przyjazd ${formatHm(arriveMin)}, a start o ${formatHm(preferred)} — spóźnienie ${arriveMin - preferred} min. Wyjdź wcześniej albo wybierz inny punkt.`,
-        )
-      } else {
-        // Przyjazd przed startem — przerwa na miejscu; przy oknie (wystawa) wchodzimy po przyjeździe
-        startMin = Math.max(startMin, preferred)
-      }
+    if (preferred != null && startMin < preferred) {
+      // Przyjazd przed startem — czekamy na miejscu; przy oknie (wystawa) wchodzimy po przyjeździe
+      startMin = preferred
+    } else if (preferred != null && !stop.flexible && startMin > preferred) {
+      // Wcześniejszy pobyt albo dojazd wychodzi za stałą godzinę. Start jedzie do przodu,
+      // żeby ten punkt nie nachodził na poprzedni.
+      warnings.push(
+        `„${stop.title}”: wcześniejszy punkt kończy się o ${formatHm(prevEnd)}, więc start przesunięto z ${formatHm(preferred)} na ${formatHm(startMin)}, żeby punkty się nie nakładały.`,
+      )
     }
     const windowEnd = parseHm(stop.windowEnd ?? undefined)
 

@@ -116,11 +116,10 @@ export function PlanPanel({
               <button
                 type="button"
                 className="btn btn--ghost btn--compact"
-                disabled={busy}
-                onClick={() => void actions.replan()}
-                title="Nowy plan z innymi propozycjami; to, co dodałeś sam, zostaje"
+                disabled={!onOpenAssistant}
+                onClick={onOpenAssistant}
               >
-                Ułóż od nowa
+                Ułóż z asystentem
               </button>
               <button type="button" className="link-button" disabled={busy} onClick={actions.clear}>
                 Wyczyść plan
@@ -184,16 +183,15 @@ export function PlanPanel({
             <div className="plan__empty">
               <p className="plan__empty-title">Twój plan jest pusty</p>
               <p>
-                Ułożymy dzień z Twoich godzin i miejsca startu, z dojazdem tramwajem i autobusem. Możesz też
-                dodawać propozycje przyciskiem +.
+                Dzień układasz w rozmowie z asystentem. Możesz pisać albo mówić, a plan pojawi się też na tej osi.
               </p>
               <button
                 type="button"
                 className="btn btn--primary plan__cta"
-                disabled={busy}
-                onClick={() => void actions.autoPlan()}
+                onClick={onOpenAssistant}
+                disabled={!onOpenAssistant}
               >
-                {busy ? 'Układam plan…' : 'Ułóż plan za mnie'}
+                Ułóż mój plan
               </button>
             </div>
           ) : (

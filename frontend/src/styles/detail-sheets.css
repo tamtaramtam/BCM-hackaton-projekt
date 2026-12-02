@@ -21,7 +21,7 @@
   max-height: min(92dvh, 900px);
   overflow: auto;
   padding: 1.1rem 1.25rem 1.35rem;
-  border-top: 6px solid var(--brick);
+  border-top: 6px solid var(--stripe);
   border-radius: 18px 18px 0 0;
   background: var(--paper);
   box-shadow: var(--shadow-float);

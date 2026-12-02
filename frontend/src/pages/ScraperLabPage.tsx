@@ -215,7 +215,7 @@ export function ScraperLabPage() {
             Odpalaj scrapery (w tym nowe: link preview) i oglądaj dane z bazy / OSM.
           </p>
           <p className="nav-links">
-            <Link to="/">← Wróć do aplikacji</Link>
+            <Link to="/plan">← Wróć do aplikacji</Link>
           </p>
         </header>
 

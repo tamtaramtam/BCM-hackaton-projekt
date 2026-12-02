@@ -47,7 +47,7 @@ export function AuthCallbackPage() {
         if (cancelled) return
         setOk(true)
         setMessage('Konto potwierdzone. Możesz korzystać z aplikacji.')
-        window.setTimeout(() => navigate('/', { replace: true }), 1200)
+        window.setTimeout(() => navigate('/plan', { replace: true }), 1200)
       } catch (err) {
         if (cancelled) return
         setOk(false)

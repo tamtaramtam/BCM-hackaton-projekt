@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <defs>
+    <g id="gdansk-tech-crest">
+      <path d="M -19 -23 H 19 V 12 L 0 25 L -19 12 Z" fill="none" stroke="#1a3358" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" />
+      <path fill="#1a3358" fill-rule="evenodd" d="
+        M -14.5 -18.5 H 14.5 V 9.5 L 0 19.5 L -14.5 9.5 Z
+        M -8 -14.5 L -4.5 -10.5 L 0 -15.5 L 4.5 -10.5 L 8 -14.5 V -7.5 H -8 Z
+        M -1.6 -5 H 1.6 V -2.2 H 4.5 V 1 H 1.6 V 3.8 H -1.6 V 1 H -4.5 V -2.2 H -1.6 Z
+        M -1.6 5.5 H 1.6 V 8.3 H 4.5 V 11.5 H 1.6 V 14.3 H -1.6 V 11.5 H -4.5 V 8.3 H -1.6 Z
+      " />
+      <g fill="none" stroke="#1a3358" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M -29 -29 V -25 H -22 L -20 -19 H -25 L -27 -16" />
+        <path d="M -29 -25 L -41 -13" />
+        <path d="M -26 -21 L -38 -9" />
+        <path d="M -24 -17 L -35 -6" />
+        <path d="M -25 -14 L -22 -11 L -19 -14" />
+        <path d="M -26 -13 L -34 -4 L -26 2 L -19 -4" />
+        <path d="M -28 1 L -22 6 H -19" />
+        <path d="M -33 -3 L -41 7 L -35 15 L -41 24 H -33 L -30 18 L -27 24 H -21 L -26 13 L -29 7" />
+        <path d="M -38 11 L -44 6 V -3 L -49 -7 L -53 -3 L -49 1" />
+        <path d="M -36 7 L -40 3 V -2" />
+      </g>
+      <g transform="scale(-1, 1)" fill="none" stroke="#1a3358" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M -29 -29 V -25 H -22 L -20 -19 H -25 L -27 -16" />
+        <path d="M -29 -25 L -41 -13" />
+        <path d="M -26 -21 L -38 -9" />
+        <path d="M -24 -17 L -35 -6" />
+        <path d="M -25 -14 L -22 -11 L -19 -14" />
+        <path d="M -26 -13 L -34 -4 L -26 2 L -19 -4" />
+        <path d="M -28 1 L -22 6 H -19" />
+        <path d="M -33 -3 L -41 7 L -35 15 L -41 24 H -33 L -30 18 L -27 24 H -21 L -26 13 L -29 7" />
+        <path d="M -38 11 L -44 6 V -3 L -49 -7 L -53 -3 L -49 1" />
+        <path d="M -36 7 L -40 3 V -2" />
+      </g>
+    </g>
+  </defs>
+  <g opacity="0.5">
+    <use href="#gdansk-tech-crest" transform="translate(56, 2) rotate(-18) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(152, -3) rotate(22) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(248, 4) rotate(-14) scale(0.44)" />
+    <use href="#gdansk-tech-crest" transform="translate(42, 62) rotate(19) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(114, 56) rotate(-24) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(188, 64) rotate(14) scale(0.47)" />
+    <use href="#gdansk-tech-crest" transform="translate(260, 58) rotate(-21) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(2, 120) rotate(-15) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(302, 120) rotate(-15) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(76, 124) rotate(26) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(150, 116) rotate(-19) scale(0.47)" />
+    <use href="#gdansk-tech-crest" transform="translate(224, 122) rotate(17) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(44, 182) rotate(-22) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(116, 178) rotate(15) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(190, 184) rotate(-26) scale(0.47)" />
+    <use href="#gdansk-tech-crest" transform="translate(262, 178) rotate(20) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(-3, 240) rotate(23) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(297, 240) rotate(23) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(74, 244) rotate(-16) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(148, 236) rotate(21) scale(0.47)" />
+    <use href="#gdansk-tech-crest" transform="translate(222, 242) rotate(-18) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(56, 302) rotate(-18) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(152, 297) rotate(22) scale(0.46)" />
+    <use href="#gdansk-tech-crest" transform="translate(248, 304) rotate(-14) scale(0.44)" />
+    <use href="#gdansk-tech-crest" transform="translate(0, 0) rotate(12) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(300, 0) rotate(12) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(0, 300) rotate(12) scale(0.45)" />
+    <use href="#gdansk-tech-crest" transform="translate(300, 300) rotate(12) scale(0.45)" />
+  </g>
+</svg>

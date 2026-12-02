@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, type ReactNode } from 'react'
 import {
   ConversationProvider,
-  useConversation,
   useConversationClientTool,
 } from '@elevenlabs/react'
 import {
@@ -14,8 +13,11 @@ import { loadGuestProfile } from '../../lib/profileCookie'
 import { planStopFromAttraction, planStopFromEvent } from '../../lib/planStops'
 import { formatPlanForAgent } from '../../lib/planSchedule'
 import { isFarWalk } from '../../lib/walkRoute'
+import type { FreeTime } from '../../lib/dayPlanner/types'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { fetchPlaces, type Attraction } from '../../api'
+import { requestPlanDesk } from '../../components/assistant/agentSurface'
+import { fetchPlaces, toLocalIsoDate, type Attraction } from '../../api'
+import { parsePlanDate } from '../../lib/planDate'
 import type { Event } from '../../types/event'
 import type { PlanStop } from '../../types/dayPlan'
 import type { AgeRange, Interest } from '../../types/user'
@@ -35,10 +37,20 @@ function visitOverrides(raw: unknown): Map<string, number> {
 }
 
 function withEstimate(stop: PlanStop, overrides: Map<string, number>): PlanStop {
-  if (stop.visitUserSet || stop.visitKnown !== false) return stop
   const minutes = overrides.get(stop.key)
-  if (minutes == null) return stop
-  return { ...stop, visitMinutes: minutes, visitEstimated: true, visitKnown: false }
+  if (minutes == null || minutes === stop.visitMinutes) return stop
+  const fillingGap = stop.visitKnown === false && !stop.visitUserSet
+  if (fillingGap) {
+    return { ...stop, visitMinutes: minutes, visitEstimated: true, visitKnown: false }
+  }
+  return {
+    ...stop,
+    visitMinutes: minutes,
+    visitEstimated: false,
+    visitKnown: true,
+    visitUserSet: true,
+    visitBaseline: stop.visitBaseline ?? stop.visitMinutes,
+  }
 }
 
 function keepUserEdit(fresh: PlanStop, prior: PlanStop | undefined): PlanStop {
@@ -100,10 +112,65 @@ export function isElevenLabsConfigured(): boolean {
   return AGENT_ID.length > 0
 }
 
+/** Zmienne sesji: ten sam mózg przy pisaniu i przy głosie. */
+export async function agentDynamicVariables(here: FreeTime): Promise<Record<string, string>> {
+  const profile = loadGuestProfile()
+  const interests = profile.preferences.interests as Interest[]
+  const ageRange = (profile.preferences.age_range ?? null) as AgeRange | null
+  let weatherSummary =
+    'Prognoza niedostępna przy starcie — użyj get_weather, jeśli potrzebujesz aktualizacji.'
+  try {
+    weatherSummary = await getWeatherSummary({
+      date: here.date,
+      lat: here.start.lat,
+      lon: here.start.lon,
+    })
+  } catch {
+    // zostaw fallback
+  }
+  return {
+    user_district: here.start.name || profile.residence || 'Centrum Gdańska',
+    user_street: '',
+    user_interests: interests.join(', '),
+    user_age_range: ageRange || '',
+    search_radius_km: String(here.radiusKm ?? 5),
+    include_paid: 'true',
+    user_transport: profile.preferences.preferred_transport || '',
+    user_accessibility: profile.preferences.accessibility_needs.join(', '),
+    weather_summary: weatherSummary,
+    user_lat: String(here.start.lat),
+    user_lon: String(here.start.lon),
+    today_date: toLocalIsoDate(),
+    plan_date: here.date,
+    survey_mode: 'nie',
+    survey_greeting:
+      'Cześć! Pytaj o Gdańsk na dziś — o stronę, miejsca i wydarzenia. Jak chcesz, ułożę też plan dnia.',
+  }
+}
+
+export function beginAgentSession(
+  startSession: (options: {
+    agentId: string
+    connectionType: 'websocket'
+    textOnly?: boolean
+    dynamicVariables: Record<string, string>
+  }) => void,
+  here: FreeTime,
+  textOnly: boolean,
+  extra?: Record<string, string>,
+): Promise<void> {
+  return agentDynamicVariables(here).then((dynamicVariables) => {
+    startSession({
+      agentId: AGENT_ID,
+      connectionType: 'websocket',
+      textOnly,
+      dynamicVariables: { ...dynamicVariables, ...extra },
+    })
+  })
+}
+
 function ElevenLabsSession() {
   const { freeTime, plan, setFreeTime, actions } = useDayPlanner()
-  const [error, setError] = useState<string | null>(null)
-  const [lastAgentLine, setLastAgentLine] = useState<string | null>(null)
   const catalogRef = useRef<{
     candidates: CatalogCandidate[]
     events: Event[]
@@ -118,19 +185,33 @@ function ElevenLabsSession() {
   actionsRef.current = actions
   setFreeTimeRef.current = setFreeTime
 
-  const profile = useMemo(() => loadGuestProfile(), [])
-  const ageRange = (profile.preferences.age_range ?? null) as AgeRange | null
-  const interests = profile.preferences.interests as Interest[]
+  const openPlanDate = (raw: unknown): string | null => {
+    if (raw == null || String(raw).trim() === '') return null
+    const parsed = parsePlanDate(raw)
+    if ('error' in parsed) return parsed.error
+    if (parsed.date === freeTimeRef.current.date) return null
+    catalogRef.current = { candidates: [], events: [], attractions: [] }
+    setFreeTimeRef.current({ date: parsed.date })
+    return null
+  }
 
   useConversationClientTool('get_weather', async (params: Record<string, unknown>) => {
     try {
-      return await getWeatherSummary({
-        date: freeTimeRef.current.date,
-        lat: freeTimeRef.current.start.lat,
-        lon: freeTimeRef.current.start.lon,
+      const here = freeTimeRef.current
+      let date = here.date
+      if (typeof params.date === 'string' && params.date.trim()) {
+        const parsed = parsePlanDate(params.date)
+        if ('error' in parsed) return parsed.error
+        date = parsed.date
+      }
+      const summary = await getWeatherSummary({
+        date,
+        lat: here.start.lat,
+        lon: here.start.lon,
         timeFrom: typeof params.time_from === 'string' ? params.time_from : undefined,
         timeTo: typeof params.time_to === 'string' ? params.time_to : undefined,
       })
+      return `Pogoda na ${date}, bez zmiany dnia planu. ${summary}`
     } catch (err) {
       return `Błąd pogody: ${err instanceof Error ? err.message : 'nieznany'}`
     }
@@ -182,13 +263,36 @@ function ElevenLabsSession() {
     })
   })
 
+  useConversationClientTool('set_plan_date', async (params: Record<string, unknown>) => {
+    if (params.date == null || String(params.date).trim() === '') {
+      return 'Podaj datę YYYY-MM-DD. Bez daty zostaje dzień już otwarty.'
+    }
+    const error = openPlanDate(params.date)
+    if (error) return error
+    requestPlanDesk()
+    const window = freeTimeRef.current
+    const current = planRef.current
+    const readout = formatPlanForAgent({
+      date: window.date,
+      timeFrom: window.timeFrom,
+      timeTo: window.timeTo,
+      stops: current.stops,
+      items: current.items,
+    })
+    const where = window.start.name ? ` Start: ${window.start.name}.` : ''
+    return `Otwarto dzień planu.${where}\n${readout}\nKolejne search_ideas i update_plan zapisują na tym dniu. Jeśli są punkty, dopisuj do nich.`
+  })
+
   useConversationClientTool('search_ideas', async (params: Record<string, unknown>) => {
+    requestPlanDesk()
     try {
+      const dateError = openPlanDate(params.date)
+      if (dateError) return dateError
       const radiusRaw = params.radius_km
       const lat = coordinate(params.lat)
       const lon = coordinate(params.lon)
-      const currentPlan = planRef.current
       const here = freeTimeRef.current
+      const currentPlan = planRef.current
       const lastStop = currentPlan.stops[currentPlan.stops.length - 1]
       const origin = lastStop
         ? { lat: lastStop.lat, lon: lastStop.lon, label: `ostatniego punktu (${lastStop.title})` }
@@ -231,13 +335,17 @@ function ElevenLabsSession() {
         return bits.join(' | ')
       })
       const route = result.walkRoute ? `${result.walkRoute}\n` : ''
-      return `${result.summary}\n${route}${lines.join('\n') || 'Brak wyników w tych ramach.'}`
+      const dayNote = params.date != null && String(params.date).trim() ? `Dzień planu: ${here.date}.\n` : ''
+      return `${dayNote}${result.summary}\n${route}${lines.join('\n') || 'Brak wyników w tych ramach.'}`
     } catch (err) {
       return `Błąd search_ideas: ${err instanceof Error ? err.message : 'nieznany'}`
     }
   })
 
   useConversationClientTool('update_plan', async (params: Record<string, unknown>) => {
+    requestPlanDesk()
+    const dateError = openPlanDate(params.date)
+    if (dateError) return dateError
     const currentPlan = planRef.current
     const window = freeTimeRef.current
     let stops = [...currentPlan.stops]
@@ -309,6 +417,9 @@ function ElevenLabsSession() {
       else if (!stops.some((stop) => stop.key === timed.key)) stops.push(timed)
     }
 
+    const afterId = typeof params.after_id === 'string' ? params.after_id.trim() : ''
+    let insertAt = afterId ? stops.findIndex((stop) => stop.key === afterId) : -1
+    const afterMissing = Boolean(afterId) && insertAt < 0
     for (const id of idList(params.add_ids)) {
       if (stops.some((stop) => stop.key === id)) continue
       const next = resolve(id)
@@ -321,7 +432,12 @@ function ElevenLabsSession() {
         needEstimate.push(id)
         continue
       }
-      stops.push(timed)
+      if (insertAt >= 0) {
+        insertAt += 1
+        stops.splice(insertAt, 0, timed)
+      } else {
+        stops.push(timed)
+      }
     }
 
     stops = stops.map((stop) => withEstimate(stop, overrides))
@@ -334,128 +450,31 @@ function ElevenLabsSession() {
       stops,
       items: saved?.items,
     })
+    const shifted = (saved?.warnings ?? []).filter((line) => line.includes('przesunięto'))
     const notes = [
+      ...shifted,
       needEstimate.length
         ? `Brak czasu pobytu dla ${needEstimate.join(', ')}. Oszacuj minuty i podaj visit_minutes, np. ${needEstimate[0]}=60.`
         : null,
       missing.length ? `Nie znaleziono id (najpierw search_ideas): ${missing.join(', ')}.` : null,
+      afterMissing ? `Nie ma punktu ${afterId}. Dziurę wstaw z after_id z get_current_plan.` : null,
     ].filter(Boolean)
     if (notes.length === 0) return readout
-    return `${readout} ${notes.join(' ')}`
+    return `${readout}\n${notes.join('\n')}`
   })
 
-  const { startSession, endSession, status, isSpeaking, isListening, isMuted, setMuted } =
-    useConversation({
-      onConnect: () => setError(null),
-      onDisconnect: () => setLastAgentLine(null),
-      onError: (err) => {
-        setError(typeof err === 'string' ? err : 'Błąd połączenia z ElevenLabs')
-      },
-      onMessage: (msg) => {
-        const line =
-          msg && typeof msg === 'object' && 'message' in msg && typeof (msg as { message: unknown }).message === 'string'
-            ? (msg as { message: string; source?: string }).message
-            : null
-        const source =
-          msg && typeof msg === 'object' && 'source' in msg
-            ? String((msg as { source?: string }).source ?? '')
-            : ''
-        if (line && (source === 'ai' || source === 'assistant' || !source)) {
-          setLastAgentLine(line)
-        }
-      },
-    })
-
-  const statusLabel = useMemo(() => {
-    if (status === 'connected') {
-      if (isSpeaking) return 'Mówi…'
-      if (isListening) return 'Słucha…'
-      return 'Połączono'
-    }
-    if (status === 'connecting') return 'Łączenie…'
-    return 'Rozłączono'
-  }, [status, isSpeaking, isListening])
-
-  const busy = status === 'connecting'
-
-  return (
-    <div className="el-assistant">
-      <div className="el-assistant__row">
-        <p className="el-assistant__status">{statusLabel}</p>
-        <div className="el-assistant__actions">
-          {status !== 'connected' ? (
-            <button
-              type="button"
-              className="btn btn--primary btn--compact"
-              disabled={busy}
-              onClick={() => {
-                setError(null)
-                void (async () => {
-                  const here = freeTimeRef.current
-                  let weatherSummary =
-                    'Prognoza niedostępna przy starcie — użyj get_weather, jeśli potrzebujesz aktualizacji.'
-                  try {
-                    weatherSummary = await getWeatherSummary({
-                      date: here.date,
-                      lat: here.start.lat,
-                      lon: here.start.lon,
-                    })
-                  } catch {
-                    // zostaw fallback
-                  }
-                  startSession({
-                    agentId: AGENT_ID,
-                    connectionType: 'websocket',
-                    dynamicVariables: {
-                      user_district: here.start.name || profile.residence || 'Centrum Gdańska',
-                      user_street: '',
-                      user_interests: interests.join(', '),
-                      user_age_range: ageRange || '',
-                      search_radius_km: String(here.radiusKm ?? 5),
-                      include_paid: 'true',
-                      user_transport: profile.preferences.preferred_transport || '',
-                      user_accessibility: profile.preferences.accessibility_needs.join(', '),
-                      weather_summary: weatherSummary,
-                      user_lat: String(here.start.lat),
-                      user_lon: String(here.start.lon),
-                    },
-                  })
-                })()
-              }}
-            >
-              {busy ? 'Łączenie…' : 'Rozpocznij rozmowę'}
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="btn btn--ghost btn--compact"
-                onClick={() => setMuted(!isMuted)}
-              >
-                {isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
-              </button>
-              <button type="button" className="btn btn--ghost btn--compact" onClick={() => endSession()}>
-                Zakończ
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-      {error && <p className="el-assistant__error">{error}</p>}
-      {lastAgentLine && <p className="el-assistant__line">{lastAgentLine}</p>}
-      <p className="el-assistant__hint">
-        Głos: odczyt planu → pomysły w ramach (czas, kategoria, okrąg) → zapis na osi czasu. Rozmowa nadpisuje profil.
-      </p>
-    </div>
-  )
+  return null
 }
 
-export function ElevenLabsAssistant() {
-  if (!isElevenLabsConfigured()) return null
+export function ElevenLabsAssistant({ children }: { children?: ReactNode }) {
+  if (!isElevenLabsConfigured()) {
+    return <p className="notice notice--error">Asystent nie jest skonfigurowany.</p>
+  }
 
   return (
     <ConversationProvider>
       <ElevenLabsSession />
+      {children}
     </ConversationProvider>
   )
 }

@@ -9,7 +9,11 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100dvh;
-  background: var(--fog);
+  background-color: var(--fog);
+  background-image: url('/gdansk-crest-pattern.svg?v=4');
+  background-repeat: repeat;
+  background-attachment: fixed;
+  background-size: 600px 600px;
 }
 
 #root {

@@ -21,11 +21,14 @@ import {
 } from '../../lib/onboarding'
 import { useAuth } from '../../context/AuthContext'
 import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
+import { SurveyBot } from './SurveyBot'
 
-type Step = 'welcome' | 'age' | 'interests' | 'extras' | 'account'
+type Step = 'welcome' | 'choose' | 'bot' | 'matched' | 'age' | 'interests' | 'extras' | 'account'
 
 type OnboardingFlowProps = {
   onFinished: () => void
+  /** Wejście ze strony startowej pomija planszę powitalną i zaczyna od ankiety. */
+  initialStep?: Step
 }
 
 const AGE_OPTIONS = Object.entries(AGE_RANGE_LABELS) as [AgeRange, string][]
@@ -52,11 +55,11 @@ function Progress({ step }: { step: number }) {
   )
 }
 
-export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
+export function OnboardingFlow({ onFinished, initialStep = 'welcome' }: OnboardingFlowProps) {
   const { openRegister } = useAuth()
   const { setSimplified } = useAccessibilityDisplay()
   const initial = useMemo(() => loadGuestProfile(), [])
-  const [step, setStep] = useState<Step>('welcome')
+  const [step, setStep] = useState<Step>(initialStep)
   const [prefs, setPrefs] = useState<ProfilePreferences>(initial.preferences)
   const [error, setError] = useState<string | null>(null)
 
@@ -95,7 +98,16 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
   function goSurvey() {
     setError(null)
-    setStep('age')
+    setStep('choose')
+  }
+
+  function acceptBotProfile(next: ProfilePreferences) {
+    persistPrefs(next)
+    persistOnboarding({
+      survey_done: true,
+      survey_skipped: false,
+    })
+    setStep('matched')
   }
 
   function chooseAge(age: AgeRange) {
@@ -138,7 +150,7 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
 
   return (
     <div className="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-      <div className="onboarding__panel">
+      <div className={`onboarding__panel${step === 'bot' ? ' onboarding__panel--chat' : ''}`}>
         {step === 'welcome' && (
           <>
             <h2 id="onboarding-title">Masz wolny czas? Sprawdź, co dziś w Gdańsku.</h2>
@@ -165,6 +177,67 @@ export function OnboardingFlow({ onFinished }: OnboardingFlowProps) {
                 }}
               >
                 Włącz tryb uproszczony
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'choose' && (
+          <>
+            <h2 id="onboarding-title">Jak chcesz wypełnić ankietę?</h2>
+            <p className="onboarding__lead">
+              Możesz zaznaczyć odpowiedzi sam albo opowiedzieć asystentowi, co lubisz. On dopasuje
+              to do kategorii, których używa aplikacja.
+            </p>
+            <div className="survey-paths">
+              <button type="button" className="choice survey-path" onClick={() => setStep('age')}>
+                <strong>Wypełnię sam</strong>
+                <span>Trzy krótkie pytania, krok po kroku.</span>
+              </button>
+              <button type="button" className="choice survey-path" onClick={() => setStep('bot')}>
+                <strong>Porozmawiam z asystentem</strong>
+                <span>Piszesz albo mówisz, a on wybiera kategorie za Ciebie.</span>
+              </button>
+            </div>
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--ghost" onClick={skipAll}>
+                Pomiń ankietę
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'bot' && (
+          <>
+            <h2 id="onboarding-title">Ankieta z asystentem</h2>
+            <p className="onboarding__lead">
+              Napisz albo powiedz, co lubisz robić. Asystent dopyta o wiek i dojazd, a potem zapisze
+              to jako kategorie aplikacji.
+            </p>
+            <SurveyBot onSaved={acceptBotProfile} onManual={() => setStep('age')} />
+          </>
+        )}
+
+        {step === 'matched' && (
+          <>
+            <h2 id="onboarding-title">Dopasowane zainteresowania</h2>
+            <p className="onboarding__lead">
+              {prefs.age_range ? `${AGE_RANGE_LABELS[prefs.age_range]}. ` : ''}
+              Tak zapisaliśmy to, co powiedziałeś.
+            </p>
+            <div className="choice-grid choice-grid--wrap" aria-label="Dopasowane kategorie">
+              {prefs.interests.map((interest) => (
+                <span key={interest} className="choice is-active">
+                  {INTEREST_LABELS[interest]}
+                </span>
+              ))}
+            </div>
+            <div className="onboarding__actions">
+              <button type="button" className="btn btn--primary" onClick={() => setStep('account')}>
+                Dalej
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => setStep('interests')}>
+                Popraw ręcznie
               </button>
             </div>
           </>

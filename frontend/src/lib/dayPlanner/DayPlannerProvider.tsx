@@ -9,7 +9,18 @@ import { dateLong, describeError } from '../text'
 import { buildPlanRequest, defaultFreeTime, defaultWindow, mobilityForRoutes } from './planRequest'
 import { alternativesByStop, prepareItems, stopsFromItems } from './planResponse'
 import { computeTotals, localWarnings } from './planTotals'
-import type { DayPlannerApi, FreeTime, PlanSnapshot, PlanState, WeatherState } from './types'
+import {
+  flushAccountPlans,
+  loadAccountPlans,
+  loadGuestPlans,
+  mergePlans,
+  queueAccountPlans,
+  saveAccountPlans,
+  saveGuestPlans,
+  withDay,
+} from './savedDays'
+import { useAuth } from '../../context/AuthContext'
+import type { DayPlannerApi, FreeTime, PlanSnapshot, PlanState, SavedDay, WeatherState } from './types'
 import { DayPlannerContext } from './useDayPlanner'
 
 const EMPTY_PLAN: PlanState = {
@@ -72,14 +83,29 @@ type ServerOptions = {
   titles?: Record<string, string>
 }
 
+function initialFreeTime(): FreeTime {
+  const base = defaultFreeTime()
+  const saved = loadGuestPlans().find((day) => day.date === base.date)
+  if (!saved) return base
+  return {
+    ...base,
+    timeFrom: saved.timeFrom,
+    timeTo: saved.timeTo,
+    start: saved.start,
+    windowTouched: true,
+  }
+}
+
 export function DayPlannerProvider({ children }: { children: ReactNode }) {
-  const [freeTime, setFreeTimeState] = useState<FreeTime>(defaultFreeTime)
+  const [freeTime, setFreeTimeState] = useState<FreeTime>(initialFreeTime)
   const [plan, setPlan] = useState<PlanState>(EMPTY_PLAN)
+  const [savedDays, setSavedDays] = useState<SavedDay[]>(loadGuestPlans)
   const [weather, setWeather] = useState<WeatherState>({ status: 'idle', forecast: null })
   const [profile, setProfile] = useState(() => loadGuestProfile().preferences)
 
   const freeTimeRef = useRef(freeTime)
   const planRef = useRef(plan)
+  const savedDaysRef = useRef(savedDays)
   const profileRef = useRef(profile)
   const weatherRef = useRef(weather)
   const seqRef = useRef(0)
@@ -93,6 +119,9 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     planRef.current = plan
   }, [plan])
+  useEffect(() => {
+    savedDaysRef.current = savedDays
+  }, [savedDays])
   useEffect(() => {
     profileRef.current = profile
   }, [profile])
@@ -245,6 +274,105 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  // ---------- zapis planów: baza dla konta, ciasteczko dla gościa ----------
+
+  const { user, loading: authLoading } = useAuth()
+  const persistTarget = useRef<'blocked' | 'guest' | string>('blocked')
+  const seenIdentity = useRef<string | null>(null)
+
+  const persistLibrary = useCallback((days: SavedDay[]) => {
+    const target = persistTarget.current
+    if (target === 'blocked') return
+    if (target === 'guest') {
+      saveGuestPlans(days)
+      return
+    }
+    queueAccountPlans(target, days)
+  }, [])
+
+  const applyLibrary = useCallback((days: SavedDay[], clearIfMissing: boolean) => {
+    savedDaysRef.current = days
+    setSavedDays(days)
+    const saved = days.find((day) => day.date === freeTimeRef.current.date)
+    if (saved && saved.stops.length > 0) {
+      const next: FreeTime = {
+        ...freeTimeRef.current,
+        timeFrom: saved.timeFrom,
+        timeTo: saved.timeTo,
+        start: saved.start,
+        windowTouched: true,
+      }
+      freeTimeRef.current = next
+      setFreeTimeState(next)
+      const label = `Przywrócono plan na ${dateLong(saved.date)}`
+      const opened: PlanState = { ...EMPTY_PLAN, mode: 'manual', stops: saved.stops, lastChange: label }
+      planRef.current = opened
+      setPlan(opened)
+      void rebuildLocal(saved.stops, label, next)
+      return
+    }
+    if (!clearIfMissing) return
+    planRef.current = EMPTY_PLAN
+    setPlan(EMPTY_PLAN)
+  }, [rebuildLocal])
+
+  useEffect(() => {
+    if (authLoading) return
+    let cancelled = false
+    const userId = user?.id ?? null
+    persistTarget.current = 'blocked'
+    const switching = seenIdentity.current != null && seenIdentity.current !== (userId ?? 'guest')
+
+    async function hydrate() {
+      try {
+        if (!userId) {
+          const days = loadGuestPlans()
+          if (cancelled) return
+          persistTarget.current = 'guest'
+          applyLibrary(days, switching)
+          seenIdentity.current = 'guest'
+          return
+        }
+        const remote = await loadAccountPlans(userId)
+        if (cancelled) return
+        const guest = loadGuestPlans()
+        let days = remote
+        if (guest.length > 0) {
+          const merged = mergePlans(remote, guest)
+          const guestAdds = guest.some((day) => !remote.some((row) => row.date === day.date))
+          if (guestAdds) {
+            await saveAccountPlans(userId, merged)
+            if (cancelled) return
+            days = merged
+          }
+          saveGuestPlans([])
+        }
+        persistTarget.current = userId
+        applyLibrary(days, true)
+        seenIdentity.current = userId
+      } catch (err) {
+        if (cancelled) return
+        console.warn('Nie udało się odczytać planów z konta. Zostają plany z ciasteczka.', err)
+        persistTarget.current = 'guest'
+        applyLibrary(loadGuestPlans(), switching)
+        seenIdentity.current = 'guest'
+      }
+    }
+
+    void hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [authLoading, user?.id, applyLibrary])
+
+  useEffect(() => {
+    const flush = () => {
+      void flushAccountPlans()
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
+
   // ---------- kontekst „Twój wolny czas” ----------
 
   const setFreeTime = useCallback((patch: Partial<FreeTime>): boolean => {
@@ -253,22 +381,45 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
     if (patch.timeFrom !== undefined || patch.timeTo !== undefined) next.windowTouched = true
 
     if (patch.date && patch.date !== current.date) {
-      const currentPlan = planRef.current
-      if (currentPlan.stops.length > 0) {
-        const ok = window.confirm(
-          `Zmienić dzień? Plan na ${dateLong(current.date)} zostanie wyczyszczony.`,
-        )
-        if (!ok) return false
-        seqRef.current += 1
-        abortRef.current?.abort()
-        setPlan({ ...EMPTY_PLAN, lastChange: 'Wyczyszczono plan po zmianie dnia' })
+      const leaving: SavedDay = {
+        date: current.date,
+        timeFrom: current.timeFrom,
+        timeTo: current.timeTo,
+        start: current.start,
+        stops: planRef.current.stops,
       }
-      if (!next.windowTouched) Object.assign(next, defaultWindow(patch.date))
+      const library = withDay(savedDaysRef.current, current.date, leaving.stops.length > 0 ? leaving : null)
+      savedDaysRef.current = library
+      setSavedDays(library)
+      persistLibrary(library)
+
+      const saved = library.find((day) => day.date === patch.date)
+      if (saved) {
+        next.timeFrom = saved.timeFrom
+        next.timeTo = saved.timeTo
+        next.start = saved.start
+        next.windowTouched = true
+      } else if (!next.windowTouched) {
+        Object.assign(next, defaultWindow(patch.date))
+      }
+      freeTimeRef.current = next
+      setFreeTimeState(next)
+      const stops = saved?.stops ?? []
+      const opened: PlanState = {
+        ...EMPTY_PLAN,
+        mode: stops.length > 0 ? 'manual' : 'empty',
+        stops,
+        lastChange: stops.length > 0 ? `Otwarto plan na ${dateLong(patch.date)}` : null,
+      }
+      planRef.current = opened
+      setPlan(opened)
+      if (stops.length > 0) void rebuildLocal(stops, opened.lastChange ?? 'Otwarto plan', next)
+      return true
     }
     freeTimeRef.current = next
     setFreeTimeState(next)
     return true
-  }, [])
+  }, [rebuildLocal, persistLibrary])
 
   // Zmiana godzin, startu, budżetu albo ułatwień przelicza istniejący plan
   const mobilityKey = JSON.stringify(freeTime.mobility)
@@ -430,17 +581,14 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
 
       addStop: (stop, options) => {
         let ft = freeTimeRef.current
-        let dayChanged = false
         if (options?.date && options.date !== ft.date) {
           if (!setFreeTime({ date: options.date })) return
           ft = freeTimeRef.current
-          dayChanged = true
         }
         const current = planRef.current
-        if (!dayChanged && current.stops.some((row) => row.key === stop.key)) return
-        const base = dayChanged ? [] : current.stops
+        if (current.stops.some((row) => row.key === stop.key)) return
         void rebuildLocal(
-          insertChronologically(base, { ...stop, origin: 'manual' }),
+          insertChronologically(current.stops, { ...stop, origin: 'manual' }),
           `Dodano „${stop.title}”`,
           ft,
         )
@@ -524,10 +672,28 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
 
   const planStopKeys = useMemo(() => new Set(plan.stops.map((stop) => stop.key)), [plan.stops])
 
+  useEffect(() => {
+    if (persistTarget.current === 'blocked') return
+    const entry: SavedDay = {
+      date: freeTime.date,
+      timeFrom: freeTime.timeFrom,
+      timeTo: freeTime.timeTo,
+      start: freeTime.start,
+      stops: plan.stops,
+    }
+    setSavedDays((prev) => {
+      const next = withDay(prev, freeTime.date, plan.stops.length > 0 ? entry : null)
+      if (next === prev) return prev
+      persistLibrary(next)
+      return next
+    })
+  }, [freeTime.date, freeTime.timeFrom, freeTime.timeTo, freeTime.start, plan.stops, persistLibrary])
+
   const value = useMemo<DayPlannerApi>(
     () => ({
       freeTime,
       setFreeTime,
+      savedDays,
       plan,
       weather,
       profile,
@@ -536,7 +702,7 @@ export function DayPlannerProvider({ children }: { children: ReactNode }) {
       planStopKeys,
       actions,
     }),
-    [freeTime, setFreeTime, plan, weather, profile, reloadProfile, saveAccessibility, planStopKeys, actions],
+    [freeTime, setFreeTime, savedDays, plan, weather, profile, reloadProfile, saveAccessibility, planStopKeys, actions],
   )
 
   return <DayPlannerContext.Provider value={value}>{children}</DayPlannerContext.Provider>

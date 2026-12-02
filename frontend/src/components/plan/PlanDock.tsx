@@ -6,11 +6,12 @@ import { Orb } from '../agent/Orb'
 type PlanDockProps = {
   onOpenPlan: () => void
   onOpenAssistant: () => void
+  onOpenAsk: () => void
 }
 
 /** Dolny pasek na telefonie: mini-linia planu (otwiera plan) i przycisk asystenta. */
-export function PlanDock({ onOpenPlan, onOpenAssistant }: PlanDockProps) {
-  const { plan, actions } = useDayPlanner()
+export function PlanDock({ onOpenPlan, onOpenAssistant, onOpenAsk }: PlanDockProps) {
+  const { plan } = useDayPlanner()
   const busy = plan.status === 'loading'
   const count = plan.stops.length
   const stopItems = plan.items.filter((item) => item.kind === 'event' || item.kind === 'attraction')
@@ -40,11 +41,10 @@ export function PlanDock({ onOpenPlan, onOpenAssistant }: PlanDockProps) {
         <button
           type="button"
           className="dock__plan dock__plan--empty"
-          disabled={busy}
-          onClick={() => void actions.autoPlan().then(onOpenPlan)}
+          onClick={onOpenAssistant}
         >
-          <span className="dock__title">{busy ? 'Układam plan…' : 'Ułóż plan za mnie'}</span>
-          <span className="dock__sub">albo dodawaj propozycje przyciskiem +</span>
+          <span className="dock__title">Ułóż mój plan</span>
+          <span className="dock__sub">pisz albo mów z asystentem</span>
         </button>
       ) : (
         <button type="button" className="dock__plan" onClick={onOpenPlan}>
@@ -69,7 +69,7 @@ export function PlanDock({ onOpenPlan, onOpenAssistant }: PlanDockProps) {
           <span className="dock__chevron" aria-hidden="true" />
         </button>
       )}
-      <button type="button" className="dock__assistant" onClick={onOpenAssistant} aria-label="Asystent">
+      <button type="button" className="dock__assistant" onClick={onOpenAsk} aria-label="Zapytaj asystenta">
         <span className="dock__orb">
           <Orb agentState={null} colors={['#c8102e', '#d4a017']} />
         </span>

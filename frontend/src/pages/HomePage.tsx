@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { AccessibilitySheet } from '../components/context/AccessibilitySheet'
 import { DesktopShell } from '../components/layout/DesktopShell'
 import { MobileShell } from '../components/layout/MobileShell'
 import { SimplifiedHome } from '../components/layout/SimplifiedHome'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
+import { AgentChrome } from '../components/assistant/AssistantDrawer'
 import { useAccessibilityDisplay } from '../context/accessibilityDisplay'
 import { useLanguage } from '../context/language'
 import { LanguageToggle } from '../components/accessibility/LanguageToggle'
@@ -22,12 +24,23 @@ export function HomePage() {
   )
 }
 
+type PlanEntryState = {
+  survey?: boolean
+}
+
 function Home() {
+  const location = useLocation()
+  const fromLanding = Boolean((location.state as PlanEntryState | null)?.survey)
   const { profile, freeTime, reloadProfile } = useDayPlanner()
   const { settings, activeCount, setSimplified, stepTextScale } = useAccessibilityDisplay()
   const { t } = useLanguage()
   const isDesktop = useMediaQuery('(min-width: 1100px)')
-  const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().finished)
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => fromLanding || !loadOnboarding().finished,
+  )
+  const [entryStep, setEntryStep] = useState<'welcome' | 'choose'>(() =>
+    fromLanding ? 'choose' : 'welcome',
+  )
   const [onboardingKey, setOnboardingKey] = useState(0)
   const [accessibilityOpen, setAccessibilityOpen] = useState(false)
 
@@ -41,6 +54,7 @@ function Home() {
 
   function replaySurvey() {
     resetOnboarding()
+    setEntryStep('welcome')
     setOnboardingKey((key) => key + 1)
     setShowOnboarding(true)
   }
@@ -111,9 +125,11 @@ function Home() {
         </div>
       }
     >
+      <AgentChrome>
       {showOnboarding && (
         <OnboardingFlow
           key={onboardingKey}
+          initialStep={entryStep}
           onFinished={() => {
             setShowOnboarding(false)
             reloadProfile()
@@ -128,6 +144,7 @@ function Home() {
         <MobileShell onOpenAccessibility={() => setAccessibilityOpen(true)} />
       )}
       <AccessibilitySheet open={accessibilityOpen} onClose={() => setAccessibilityOpen(false)} />
+      </AgentChrome>
     </Layout>
   )
 }

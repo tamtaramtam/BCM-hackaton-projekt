@@ -59,6 +59,15 @@ export type PlanState = PlanSnapshot & {
   lastChange: string | null
 }
 
+/** Dzień z niepustym planem: konto w bazie, gość w ciasteczku. */
+export type SavedDay = {
+  date: string
+  timeFrom: string
+  timeTo: string
+  start: StartPoint
+  stops: PlanStop[]
+}
+
 export type WeatherState = {
   status: 'idle' | 'loading' | 'ready' | 'error'
   forecast: WeatherForecast | null
@@ -66,8 +75,10 @@ export type WeatherState = {
 
 export type DayPlannerApi = {
   freeTime: FreeTime
-  /** Zmienia kontekst; przy zmianie dnia z niepustym planem pyta o zgodę (false = anulowano). */
+  /** Zmienia kontekst. Zmiana dnia odkłada bieżący plan i otwiera plan wybranego dnia. */
   setFreeTime: (patch: Partial<FreeTime>) => boolean
+  /** Dni, które mają zapisany plan. */
+  savedDays: SavedDay[]
   plan: PlanState
   weather: WeatherState
   profile: ProfilePreferences

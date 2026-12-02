@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Strona startowa
+   Lewa kolumna: logo, tytuł, logowanie, start ankiety.
+   Prawa: kolaż miejsc na zdjęcia (pliki w public/landing/).
+   ========================================================================== */
+
+.landing {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(320px, 34rem) minmax(0, 1fr);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.landing__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 100dvh;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 2.75rem);
+  background: var(--paper);
+}
+
+.landing__copy {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-bottom: 0.5rem;
+}
+
+.landing__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.landing__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.landing-logo {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  flex: 0 0 auto;
+  padding: 0.2rem;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.landing-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.landing__brand-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.landing__brand-name span {
+  color: var(--brick);
+}
+
+.landing__auth {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.landing__user {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.landing__eyebrow {
+  color: var(--sea);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing__copy h1 {
+  font-size: clamp(2.35rem, 4.6vw, 3.7rem);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.landing__copy h1 span {
+  display: block;
+  color: var(--brick);
+}
+
+.landing__lead {
+  max-width: 36ch;
+  color: var(--ink-soft);
+  font-size: 1.12rem;
+  line-height: 1.45;
+}
+
+.landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.15rem;
+  margin-top: 0.45rem;
+}
+
+.landing__cta {
+  min-height: 3.35rem;
+  padding: 0.75rem 1.45rem;
+  font-size: 1.08rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(200, 16, 46, 0.22);
+}
+
+.landing__login-link,
+.landing__simple {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sea);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.landing__login-link:hover,
+.landing__simple:hover {
+  color: var(--brick);
+}
+
+.landing__simple {
+  justify-self: start;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.landing__stage {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--sea-deep);
+}
+
+.landing__mosaic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.9fr 1fr;
+  grid-template-rows: 1.15fr 0.95fr 1fr;
+  gap: 0.7rem;
+  padding: 0.7rem;
+}
+
+.landing-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  min-height: 0;
+}
+
+.landing-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 0.8rem;
+  bottom: 0.7rem;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 10px rgba(18, 35, 56, 0.55);
+}
+
+.landing-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(180deg, transparent, rgba(18, 35, 56, 0.55));
+  pointer-events: none;
+}
+
+.landing-photo.is-empty figcaption {
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+.landing-photo.is-empty::before {
+  content: "Miejsce na zdjęcie";
+  position: absolute;
+  z-index: 1;
+  top: 0.85rem;
+  left: 0.9rem;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing-photo.is-empty::after {
+  display: none;
+}
+
+.landing-photo--dlugi {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  background:
+    linear-gradient(145deg, rgba(18, 35, 56, 0.15), rgba(18, 35, 56, 0.28)),
+    linear-gradient(160deg, #e7c9a4 0%, #c8102e 58%, #9e0c24 100%);
+}
+
+.landing-photo--zuraw {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(18, 35, 56, 0.2)),
+    linear-gradient(180deg, #8d5a32 0%, #3d2418 55%, #15549a 100%);
+}
+
+.landing-photo--motlawa {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%),
+    linear-gradient(165deg, #7eb6d6 0%, #15549a 48%, #0e3d73 100%);
+}
+
+.landing-photo--plaza {
+  grid-column: 2;
+  grid-row: 2;
+  background: linear-gradient(160deg, #f6e2b3 0%, #d4a017 42%, #15549a 100%);
+}
+
+.landing-photo--oliwa {
+  grid-column: 2;
+  grid-row: 3;
+  background: linear-gradient(165deg, #d7e4c8 0%, #3f6b45 45%, #163024 100%);
+}
+
+.landing-photo--neptun {
+  grid-column: 3;
+  grid-row: 3;
+  background: linear-gradient(155deg, #f5c43d 0%, #d4a017 35%, #122338 100%);
+}
+
+@media (max-width: 899px) {
+  .landing {
+    grid-template-columns: 1fr;
+  }
+
+  .landing__panel {
+    min-height: 0;
+    order: 2;
+  }
+
+  .landing__stage {
+    order: 1;
+    height: 30vh;
+    min-height: 11.5rem;
+  }
+
+  .landing__mosaic {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .landing-photo--dlugi {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .landing-photo--zuraw {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .landing-photo--motlawa {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .landing-photo--plaza {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .landing-photo--oliwa,
+  .landing-photo--neptun {
+    display: none;
+  }
+
+  .landing__copy h1 {
+    font-size: clamp(2.15rem, 10vw, 3rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .landing__top {
+    align-items: center;
+  }
+
+  .landing-logo {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .landing__auth .btn {
+    white-space: nowrap;
+    padding-inline: 0.7rem;
+  }
+
+  .landing__user {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AssistantDrawer } from '../assistant/AssistantDrawer'
+import { useAgentSurface } from '../assistant/agentSurface'
 import { ContextSummary } from '../context/ContextBar'
 import { ProposalsFeed } from '../feed/ProposalsFeed'
 import { PlanDock } from '../plan/PlanDock'
@@ -9,18 +9,23 @@ import { Sheet } from '../ui/Sheet'
 /** Telefon: podsumowanie wolnego czasu, lista propozycji, plan i asystent w dolnym doku. */
 export function MobileShell({ onOpenAccessibility }: { onOpenAccessibility: () => void }) {
   const [planOpen, setPlanOpen] = useState(false)
-  const [assistantOpen, setAssistantOpen] = useState(false)
+  const { openAsk, openDesk } = useAgentSurface()
   return (
     <>
       <ContextSummary onOpenAccessibility={onOpenAccessibility} />
       <main className="home home--mobile">
         <ProposalsFeed />
       </main>
-      <PlanDock onOpenPlan={() => setPlanOpen(true)} onOpenAssistant={() => setAssistantOpen(true)} />
+      <PlanDock onOpenPlan={() => setPlanOpen(true)} onOpenAssistant={openDesk} onOpenAsk={openAsk} />
       <Sheet open={planOpen} onClose={() => setPlanOpen(false)} title="Twój plan" variant="bottom" size="full">
-        <PlanPanel inSheet />
+        <PlanPanel
+          inSheet
+          onOpenAssistant={() => {
+            setPlanOpen(false)
+            openDesk()
+          }}
+        />
       </Sheet>
-      <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </>
   )
 }

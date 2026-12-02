@@ -18,6 +18,7 @@ import {
   ReservationBadge,
   type PlanReservationAlertItem,
 } from '../reservation/ReservationBox'
+import { useAgentSurface } from '../assistant/agentSurface'
 import { StartPointPicker } from '../context/StartPointPicker'
 import { WeatherPill } from '../context/WeatherPill'
 import { AttractionDetailSheet } from '../feed/AttractionDetailSheet'
@@ -92,6 +93,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
     (range) => setFreeTime({ timeFrom: range.from, timeTo: range.to }),
   )
 
+  const { openDesk } = useAgentSurface()
   const today = toLocalIsoDate()
   const quickDays = [today, shiftIsoDate(today, 1), shiftIsoDate(today, 2)]
   const [startPickerOpen, setStartPickerOpen] = useState(false)
@@ -416,21 +418,16 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
             <span className="simple-step__kicker">Krok 2 z 3</span>
             <h2 id="simple-step-2">Twój plan dnia</h2>
             <p className="simple-step__lead">
-              Kliknij przycisk poniżej, a ułożymy gotowy harmonogram z godzinami i dojazdem komunikacją miejską.
+              Otwórz asystenta i opowiedz, jaki dzień chcesz. Plan ułoży się w trakcie rozmowy.
             </p>
           </header>
 
           <button
             type="button"
             className="btn btn--primary simple-cta"
-            disabled={busy}
-            onClick={() => void (plan.stops.length > 0 ? actions.replan() : actions.autoPlan())}
+            onClick={openDesk}
           >
-            {busy
-              ? 'Układam plan…'
-              : plan.stops.length > 0
-                ? 'Ułóż plan dnia od nowa'
-                : 'Ułóż plan dnia za mnie'}
+            Ułóż mój plan
           </button>
 
           {plan.error && <p className="notice notice--error">{plan.error}</p>}

@@ -1,154 +1,239 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { COMMAND_HELP, parseCommand } from '../../lib/dayPlanner/commands'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { MessagePayload } from '@elevenlabs/client'
+import { useConversation } from '@elevenlabs/react'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
-import { useModifiers } from '../../lib/dayPlanner/useModifiers'
-import { countLabel } from '../../lib/text'
-import type { DayPlanResponse, ModifierId } from '../../types/dayPlan'
-import { Message, MessageContent } from '../agent/Message'
-import { Orb, type AgentState } from '../agent/Orb'
-import { Response } from '../agent/Response'
+import { PlanRouteMap } from '../plan/PlanRouteMap'
 import { Sheet } from '../ui/Sheet'
-import { ElevenLabsAssistant } from '../workspace/ElevenLabsAssistant'
+import { Orb, type AgentState } from '../agent/Orb'
+import { Message, MessageContent } from '../agent/Message'
+import { Response } from '../agent/Response'
+import { beginAgentSession, ElevenLabsAssistant, isElevenLabsConfigured } from '../workspace/ElevenLabsAssistant'
+import { PlanSketch } from './PlanSketch'
+import {
+  AgentSurfaceProvider,
+  setPlanExpandHandler,
+  type AgentSurface,
+} from './agentSurface'
 
-type ChatMessage = { id: string; role: 'assistant' | 'user'; text: string; streaming?: boolean }
+type ChatMessage = { id: string; role: 'assistant' | 'user'; text: string }
 
-const WELCOME =
-  'Dzień dobry! Ułożę plan na Twój wolny czas i zmienię go na polecenie. Napisz na przykład „ułóż plan”, „coś bliżej” albo „bez wieczoru”.'
+/** Jedna rozmowa: małe okno do pytań i duże okno planu, bez rozłączania agenta. */
+export function AgentChrome({ children }: { children: ReactNode }) {
+  const [surface, setSurface] = useState<AgentSurface>('closed')
+  const api = useMemo(
+    () => ({
+      surface,
+      openAsk: () => setSurface('ask'),
+      openDesk: () => setSurface('desk'),
+      close: () => setSurface('closed'),
+    }),
+    [surface],
+  )
 
-const QUICK = ['Ułóż plan', 'Coś bliżej', 'Bez wieczoru', 'Pod dachem', 'Taniej', 'Cofnij']
+  useEffect(() => {
+    setPlanExpandHandler(() => setSurface('desk'))
+    return () => setPlanExpandHandler(null)
+  }, [])
 
-type AssistantDrawerProps = { open: boolean; onClose: () => void }
+  return (
+    <AgentSurfaceProvider value={api}>
+      {isElevenLabsConfigured() && (
+        <ElevenLabsAssistant>
+          <AgentRuntime surface={surface} setSurface={setSurface} />
+        </ElevenLabsAssistant>
+      )}
+      {children}
+    </AgentSurfaceProvider>
+  )
+}
 
-/** Asystent w szufladzie: polecenia tekstowe zamieniane na zmiany planu (bez modelu językowego). */
-export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
-  const { plan, actions } = useDayPlanner()
-  const modifiers = useModifiers()
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 'welcome', role: 'assistant', text: WELCOME },
-  ])
+function AgentRuntime({
+  surface,
+  setSurface,
+}: {
+  surface: AgentSurface
+  setSurface: (next: AgentSurface) => void
+}) {
+  const { plan, freeTime } = useDayPlanner()
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
-  const [agentState, setAgentState] = useState<AgentState>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [voice, setVoice] = useState(false)
+  const [waiting, setWaiting] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null)
-  const streamTimer = useRef<number | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const queueRef = useRef<string[]>([])
+  const pendingMode = useRef<'text' | 'voice' | null>(null)
+  const booted = useRef(false)
+  const freeTimeRef = useRef(freeTime)
   const inputId = useId()
+  freeTimeRef.current = freeTime
+
+  const { startSession, endSession, status, isSpeaking, isListening, isMuted, setMuted, sendUserMessage } =
+    useConversation({
+      onConnect: () => setError(null),
+      onDisconnect: () => {
+        const next = pendingMode.current
+        pendingMode.current = null
+        if (!next) return
+        void beginAgentSession(startSession, freeTimeRef.current, next === 'text').catch(() => {
+          setError('Nie udało się przełączyć rozmowy.')
+        })
+      },
+      onError: (err) => {
+        const text = typeof err === 'string' ? err : 'Błąd połączenia z asystentem'
+        if (voice) {
+          setVoice(false)
+          pendingMode.current = 'text'
+          endSession()
+          setError('Mikrofon niedostępny. Zostało pisanie.')
+          return
+        }
+        setError(text)
+      },
+      onMessage: (msg: MessagePayload) => {
+        const text = msg.message?.trim()
+        if (!text) return
+        const fromAgent = msg.role === 'agent' || msg.source === 'ai'
+        if (!fromAgent) return
+        const id = `e-${msg.event_id}`
+        setWaiting(false)
+        setMessages((current) => {
+          const index = current.findIndex((item) => item.id === id)
+          const next = { id, role: 'assistant' as const, text }
+          if (index === -1) return [...current, next]
+          const copy = current.slice()
+          copy[index] = next
+          return copy
+        })
+      },
+    })
+
+  const startRef = useRef(startSession)
+  const sendRef = useRef(sendUserMessage)
+  startRef.current = startSession
+  sendRef.current = sendUserMessage
+
+  useEffect(() => {
+    if (surface === 'closed' || booted.current) return
+    booted.current = true
+    void beginAgentSession(startRef.current, freeTimeRef.current, true).catch(() => {
+      booted.current = false
+      setError('Nie udało się połączyć z asystentem.')
+    })
+  }, [surface])
+
+  useEffect(() => {
+    if (status !== 'connected') return
+    const queued = queueRef.current.splice(0)
+    for (const text of queued) sendRef.current(text)
+  }, [status])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
-  }, [messages, open])
+  }, [messages, waiting, surface])
 
-  useEffect(
-    () => () => {
-      if (streamTimer.current) window.clearInterval(streamTimer.current)
-    },
-    [],
-  )
+  useEffect(() => {
+    if (surface === 'closed') return
+    const focus = window.setTimeout(() => inputRef.current?.focus(), 60)
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' && surface === 'ask') setSurface('closed')
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(focus)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [surface, setSurface])
 
-  function say(text: string) {
-    if (streamTimer.current) window.clearInterval(streamTimer.current)
-    const id = `a-${Date.now()}`
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      setMessages((current) => [...current, { id, role: 'assistant', text }])
-      setAgentState(null)
+  function connect(mode: 'text' | 'voice') {
+    setError(null)
+    setVoice(mode === 'voice')
+    if (status === 'connected' || status === 'connecting') {
+      pendingMode.current = mode
+      endSession()
       return
     }
-    const tokens = text.split(/(\s+)/).filter(Boolean)
-    let index = 0
-    setAgentState('talking')
-    setMessages((current) => [...current, { id, role: 'assistant', text: '​', streaming: true }])
-    streamTimer.current = window.setInterval(() => {
-      index += 2
-      const done = index >= tokens.length
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === id
-            ? { ...message, text: done ? text : tokens.slice(0, index).join(''), streaming: !done }
-            : message,
-        ),
-      )
-      if (done) {
-        if (streamTimer.current) window.clearInterval(streamTimer.current)
-        streamTimer.current = null
-        setAgentState(null)
-      }
-    }, 40)
-  }
-
-  function labelOf(id: ModifierId): string {
-    return modifiers.find((modifier) => modifier.id === id)?.label ?? id
-  }
-
-  function planReply(response: DayPlanResponse | null, lead: string): string {
-    if (!response) {
-      return 'Nie udało się zmienić planu — szczegóły są w panelu planu. Spróbuj jeszcze raz za chwilę.'
-    }
-    const count = response.items.filter((item) => item.kind === 'event' || item.kind === 'attraction').length
-    if (count === 0) {
-      return `${lead} Nic nie pasuje do tych ustawień. Spróbuj szerszego okna godzin albo cofnij zmianę.`
-    }
-    const travel = response.totals?.travel_min ?? 0
-    return `${lead} Plan ma **${countLabel(count, 'punkt', 'punkty', 'punktów')}**, dojazdy łącznie ok. **${travel} min**.\n\n${response.summary}`
-  }
-
-  async function handle(text: string) {
-    const command = parseCommand(text)
-    switch (command.kind) {
-      case 'autoplan': {
-        setAgentState('thinking')
-        const response = plan.stops.length > 0 ? await actions.replan() : await actions.autoPlan()
-        say(planReply(response, 'Gotowe.'))
-        return
-      }
-      case 'modifiers': {
-        setAgentState('thinking')
-        const next = [...new Set([...plan.modifiers, ...command.ids])]
-        const labels = command.ids.map(labelOf).join(', ')
-        const response = await actions.setModifiers(next, `Plan zmieniony: ${labels}`)
-        say(planReply(response, `Zmieniam plan: ${labels}.`))
-        return
-      }
-      case 'undo':
-        if (plan.undo) {
-          actions.undo()
-          say('Przywróciłem poprzedni plan.')
-        } else {
-          say('Nie ma czego cofnąć.')
-        }
-        return
-      case 'clear':
-        actions.clear()
-        say('Wyczyściłem plan. Napisz „ułóż plan”, żeby zacząć od nowa — możesz też cofnąć tę zmianę.')
-        return
-      case 'help':
-        say(COMMAND_HELP)
-        return
-      default:
-        say(`Tego jeszcze nie rozumiem. ${COMMAND_HELP}`)
-    }
+    void beginAgentSession(startSession, freeTimeRef.current, mode === 'text').catch(() => {
+      setError('Nie udało się połączyć z asystentem.')
+    })
   }
 
   function send(text: string) {
     const value = text.trim()
-    if (!value || agentState === 'talking' || agentState === 'thinking') return
+    if (!value) return
     setDraft('')
+    setWaiting(true)
     setMessages((current) => [...current, { id: `u-${Date.now()}`, role: 'user', text: value }])
-    void handle(value)
+    if (status === 'connected') sendUserMessage(value)
+    else queueRef.current.push(value)
   }
 
-  const busy = agentState === 'talking' || agentState === 'thinking' || plan.status === 'loading'
+  const agentState: AgentState = isSpeaking
+    ? 'talking'
+    : isListening && voice
+      ? 'listening'
+      : waiting || status === 'connecting' || plan.status === 'loading'
+        ? 'thinking'
+        : null
 
-  return (
-    <Sheet open={open} onClose={onClose} title="Asystent" variant="auto" size="full" className="assistant">
+  const statusLabel =
+    status === 'connecting'
+      ? 'Łączę z asystentem…'
+      : error
+        ? 'Połączenie przerwane'
+        : voice
+          ? isSpeaking
+            ? 'Mówi…'
+            : isListening
+              ? 'Słucha…'
+              : 'Rozmowa głosowa'
+          : waiting
+            ? 'Asystent pisze…'
+            : surface === 'desk'
+              ? 'Możesz pisać'
+              : 'Pytaj o stronę'
+
+  const chat = (
+    <section className="assistant-chat" aria-label="Rozmowa z asystentem">
       <div className="assistant__status">
         <span className="assistant__orb">
           <Orb agentState={agentState} colors={['#c8102e', '#d4a017']} />
         </span>
-        <span aria-live="polite">
-          {agentState === 'thinking' ? 'Układam…' : agentState === 'talking' ? 'Odpowiadam…' : 'Gotowy do pomocy'}
-        </span>
+        <span aria-live="polite">{statusLabel}</span>
+        <div className="assistant__modes">
+          {voice ? (
+            <>
+              <button type="button" className="btn btn--ghost btn--compact" onClick={() => setMuted(!isMuted)}>
+                {isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+              </button>
+              <button type="button" className="btn btn--ghost btn--compact" onClick={() => connect('text')}>
+                Tylko pisanie
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--ghost btn--compact"
+              disabled={status === 'connecting'}
+              onClick={() => connect('voice')}
+            >
+              Mów
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="assistant__thread" ref={listRef}>
+        {messages.length === 0 && (
+          <p className="assistant__wait">
+            {status === 'connected'
+              ? surface === 'desk'
+                ? 'Napisz, jaki dzień chcesz ułożyć. Plan obok zmienia się razem z rozmową.'
+                : 'Pytaj o całą stronę: jak działa, co dziś jest w Gdańsku, jak ułożyć dzień.'
+              : 'Łączę z asystentem…'}
+          </p>
+        )}
         {messages.map((message) => (
           <Message key={message.id} from={message.role}>
             <MessageContent>
@@ -158,15 +243,7 @@ export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
         ))}
       </div>
 
-      <div className="assistant__quick chip-row" role="group" aria-label="Szybkie polecenia">
-        {QUICK.map((label) => (
-          <button key={label} type="button" className="chip" disabled={busy} onClick={() => send(label)}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <ElevenLabsAssistant />
+      {error && <p className="el-assistant__error">{error}</p>}
 
       <form
         className="assistant__composer"
@@ -176,20 +253,80 @@ export function AssistantDrawer({ open, onClose }: AssistantDrawerProps) {
         }}
       >
         <label className="sr-only" htmlFor={inputId}>
-          Polecenie dla asystenta
+          Wiadomość do asystenta
         </label>
         <input
+          ref={inputRef}
           id={inputId}
           type="text"
           autoComplete="off"
-          placeholder="Np. coś bliżej, bez wieczoru"
+          placeholder={surface === 'desk' ? 'Np. po południu park i kawiarnia' : 'Zapytaj o stronę albo o Gdańsk'}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
         />
-        <button type="submit" className="btn btn--primary" disabled={busy || !draft.trim()}>
+        <button type="submit" className="btn btn--primary" disabled={!draft.trim()}>
           Wyślij
         </button>
       </form>
-    </Sheet>
+    </section>
+  )
+
+  return (
+    <>
+      {surface !== 'desk' && (
+        <button
+          type="button"
+          className={`ask-fab ${surface === 'ask' ? 'is-open' : ''}`}
+          aria-expanded={surface === 'ask'}
+          aria-controls="ask-panel"
+          onClick={() => setSurface(surface === 'ask' ? 'closed' : 'ask')}
+        >
+          <span className="ask-fab__mark" aria-hidden="true">
+            AI
+          </span>
+          <span className="sr-only">{surface === 'ask' ? 'Zamknij asystenta' : 'Otwórz asystenta'}</span>
+        </button>
+      )}
+
+      {surface === 'ask' && (
+        <div className="ask-pop" id="ask-panel" role="dialog" aria-label="Zapytaj asystenta">
+          <header className="ask-pop__head">
+            <strong>Zapytaj</strong>
+            <button type="button" className="btn btn--ghost btn--compact" onClick={() => setSurface('desk')}>
+              Ułóż plan
+            </button>
+            <button type="button" className="ask-pop__close" onClick={() => setSurface('closed')} aria-label="Zamknij">
+              ×
+            </button>
+          </header>
+          {chat}
+        </div>
+      )}
+
+      <Sheet
+        open={surface === 'desk'}
+        onClose={() => setSurface('closed')}
+        title="Plan z asystentem"
+        variant="auto"
+        size="full"
+        className="assistant"
+      >
+        <div className="assistant-layout">
+          {chat}
+          <aside className="assistant-stage" aria-label="Podgląd planu w trakcie rozmowy">
+            <div className="assistant-map">
+              <PlanRouteMap items={plan.items} start={freeTime.start} />
+            </div>
+            <div className="assistant-sketch">
+              <p className="assistant-sketch__label">
+                Plan
+                {plan.status === 'loading' && <span className="plan__busy">przeliczam…</span>}
+              </p>
+              <PlanSketch />
+            </div>
+          </aside>
+        </div>
+      </Sheet>
+    </>
   )
 }
