@@ -197,3 +197,42 @@
   outline: 3px solid var(--sea);
   outline-offset: 2px;
 }
+
+
+/* przesuwane zaznaczenie w przełącznikach (useSegIndicator) */
+.seg.seg--sliding {
+  position: relative;
+  isolation: isolate;
+}
+
+.seg.seg--sliding::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--seg-w, 0);
+  height: var(--seg-h, 0);
+  border-radius: 7px;
+  background: var(--brick);
+  transform: translate(var(--seg-x, 0), var(--seg-y, 0));
+}
+
+.seg.seg--sliding.seg--animate::before {
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.seg.seg--sliding button[aria-pressed='true'] {
+  background: transparent;
+  transition: color 0.2s;
+}
+
+.seg.seg--sliding button[aria-pressed='true']:hover {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg.seg--sliding.seg--animate::before {
+    transition: none;
+  }
+}

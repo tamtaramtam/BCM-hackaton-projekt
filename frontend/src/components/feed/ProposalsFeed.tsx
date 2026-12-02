@@ -5,6 +5,7 @@ import { isFlexibleEvent, planStopFromAttraction, planStopFromEvent } from '../.
 import { countLabel, dateLong, dateShort, plural } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { useMediaQuery } from '../../lib/useMediaQuery'
+import { useSegIndicator } from '../../lib/useSegIndicator'
 import { StartField } from '../context/ContextFields'
 import { EVENT_TYPE_LABELS } from '../../types/eventLabels'
 import { FEED_CATEGORIES } from '../../types/feedCategories'
@@ -91,6 +92,13 @@ function FeedSection({ id, title, hint, variant = 'event', total, limit, expande
 export function ProposalsFeed() {
   // Na komputerze „ruszam z” stoi przy odległości (na telefonie jest w arkuszu „Twój wolny czas”).
   const isDesktop = useMediaQuery('(min-width: 1100px)')
+  const viewSeg = useSegIndicator<HTMLDivElement>()
+  const sourceSeg = useSegIndicator<HTMLDivElement>()
+  const rangeSeg = useSegIndicator<HTMLDivElement>()
+  // Jeden otwarty panel filtrów naraz: kliknięcie innego podmienia zawartość pod przyciskami.
+  const [openPanel, setOpenPanel] = useState<'events' | 'places' | 'a11y' | null>(null)
+  const togglePanel = (panel: 'events' | 'places' | 'a11y') =>
+    setOpenPanel((current) => (current === panel ? null : panel))
   const { freeTime, setFreeTime, planStopKeys, actions } = useDayPlanner()
   const [filters, setFilters] = useState<FeedFilters>({
     query: '',
@@ -293,7 +301,7 @@ export function ProposalsFeed() {
                 : `${countLabel(total, 'propozycja', 'propozycje', 'propozycji')} na ${freeTime.timeFrom}–${freeTime.timeTo}`}
           </p>
         </div>
-        <div className="seg seg--view" role="group" aria-label="Widok">
+        <div className="seg seg--view" role="group" aria-label="Widok" ref={viewSeg}>
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
             Lista
           </button>
@@ -315,7 +323,7 @@ export function ProposalsFeed() {
         </label>
 
         <div className="feed__filter-row">
-          <div className="seg" role="group" aria-label="Pokaż">
+          <div className="seg" role="group" aria-label="Pokaż" ref={sourceSeg}>
             {SOURCE_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -358,14 +366,6 @@ export function ProposalsFeed() {
             />
             Pod dachem
           </label>
-          <label className="check-chip" title="Tylko miejsca i wydarzenia z potwierdzonymi udogodnieniami: bez schodów / dla wózków">
-            <input
-              type="checkbox"
-              checked={Boolean(filters.stepFreeOnly)}
-              onChange={(event) => patchFilters({ stepFreeOnly: event.target.checked })}
-            />
-            Z udogodnieniami
-          </label>
           <div className="feed__where">
             {isDesktop && (
               <div className="ctx-fields ctx-fields--inline feed__start">
@@ -389,9 +389,14 @@ export function ProposalsFeed() {
         </div>
 
         <div className="feed-panels">
-          <details className="feed-more feed-more--events">
-            <summary>
-              Wydarzenia: dni i rodzaje
+          <div className="feed-panels__tabs" role="group" aria-label="Więcej filtrów">
+            <button
+              type="button"
+              className="feed-panels__tab"
+              aria-expanded={openPanel === 'events'}
+              onClick={() => togglePanel('events')}
+            >
+              Dni i wydarzenia
               {(eventCategoriesActive || filters.range !== 'day') && (
                 <span className="feed-more__count">
                   {[
@@ -402,10 +407,38 @@ export function ProposalsFeed() {
                     .join(', ')}
                 </span>
               )}
-            </summary>
+            </button>
+            <button
+              type="button"
+              className="feed-panels__tab"
+              aria-expanded={openPanel === 'places'}
+              onClick={() => togglePanel('places')}
+            >
+              Miejsca i lokale
+              {placeCategoriesActive > 0 && (
+                <span className="feed-more__count">
+                  {placeCategoriesActive} {plural(placeCategoriesActive, 'rodzaj', 'rodzaje', 'rodzajów')}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="feed-panels__tab"
+              aria-expanded={openPanel === 'a11y'}
+              onClick={() => togglePanel('a11y')}
+            >
+              Udogodnienia
+              {barrierFiltersCount > 0 && (
+                <span className="feed-more__count">
+                  {barrierFiltersCount} {plural(barrierFiltersCount, 'filtr', 'filtry', 'filtrów')}
+                </span>
+              )}
+            </button>
+          </div>
+          {openPanel === 'events' && (
             <div className="feed-more__body">
               <p className="feed-more__group">Które dni (dotyczy tylko wydarzeń — miejsca pokazujemy dla wybranego dnia)</p>
-              <div className="seg seg--small" role="group" aria-label="Zakres dni wydarzeń">
+              <div className="seg seg--small" role="group" aria-label="Zakres dni wydarzeń" ref={rangeSeg}>
                 <button
                   type="button"
                   aria-pressed={filters.range === 'day'}
@@ -421,7 +454,7 @@ export function ProposalsFeed() {
                   Kolejne 30 dni
                 </button>
               </div>
-              <p className="feed-more__group">Rodzaj wydarzenia</p>
+              <p className="feed-more__group">Wydarzenia</p>
               <div className="chip-row" role="group" aria-label="Kategorie wydarzeń">
                 {eventCategories.map((category) => (
                   <button
@@ -436,17 +469,9 @@ export function ProposalsFeed() {
                 ))}
               </div>
             </div>
-          </details>
+          )}
 
-          <details className="feed-more feed-more--places">
-            <summary>
-              Miejsca: rodzaje
-              {placeCategoriesActive > 0 && (
-                <span className="feed-more__count">
-                  {placeCategoriesActive} {plural(placeCategoriesActive, 'rodzaj', 'rodzaje', 'rodzajów')}
-                </span>
-              )}
-            </summary>
+          {openPanel === 'places' && (
             <div className="feed-more__body">
               <div className="chip-row" role="group" aria-label="Kategorie miejsc">
                 {placeCategories.map((category) => (
@@ -462,20 +487,12 @@ export function ProposalsFeed() {
                 ))}
               </div>
             </div>
-          </details>
+          )}
 
-          <details className="feed-more feed-more--a11y">
-            <summary>
-              Dostępność i bariery
-              {barrierFiltersCount > 0 && (
-                <span className="feed-more__count">
-                  {barrierFiltersCount} {plural(barrierFiltersCount, 'filtr', 'filtry', 'filtrów')}
-                </span>
-              )}
-            </summary>
+          {openPanel === 'a11y' && (
             <div className="feed-more__body">
               <p className="feed-more__group">Tylko potwierdzone</p>
-              <div className="chip-row" role="group" aria-label="Filtry barier i dostępności">
+              <div className="chip-row" role="group" aria-label="Udogodnienia">
                 <button
                   type="button"
                   className="chip"
@@ -510,7 +527,7 @@ export function ProposalsFeed() {
                 </button>
               </div>
             </div>
-          </details>
+          )}
         </div>
       </div>
 

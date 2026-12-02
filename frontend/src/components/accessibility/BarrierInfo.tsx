@@ -142,15 +142,25 @@ export function BarrierDetails({
   accessibility,
   rawNotes,
   sourceName,
+  showRaw = true,
 }: {
   accessibility?: AccessibilitySummary | null
   rawNotes?: string | null
   sourceName?: string | null
+  /** Ukryj opis, gdy tylko powtarza kafelki (np. opis składany z tagów OpenStreetMap). */
+  showRaw?: boolean
 }) {
   const summary = accessibility ?? fallbackAccessibility(rawNotes, sourceName)
-  const raw = summary.raw || rawNotes?.trim() || null
+  const raw =
+    (showRaw && (summary.raw || rawNotes?.trim() || '').replace(/\s*\((?:wg|według) [^)]*\)/gi, '').trim()) || null
   const knownCore = summary.core.filter((item) => item.status !== 'unknown')
-  const knownExtras = summary.extras.filter((item) => item.status !== 'unknown')
+  const stairs = summary.core.find((item) => item.key === 'stairs')
+  const knownExtras = summary.extras.filter(
+    (item) =>
+      item.status !== 'unknown' &&
+      // „wózek” o tym samym statusie co wejście tylko powtarza kafelek „Schody / wejście”
+      !(item.key === 'wheelchair' && stairs && stairs.status === item.status),
+  )
 
   // Bez żadnych informacji o dostępności sekcji w ogóle nie pokazujemy.
   if (knownCore.length === 0 && knownExtras.length === 0 && !raw) return null

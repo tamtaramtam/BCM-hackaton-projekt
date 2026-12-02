@@ -143,7 +143,7 @@ export function EventDetailSheet({
           <DetailRow label="Adres" value={place.address} />
           <DetailRow label="Okolica" value={place.area} />
           {!place.name && !place.address && !place.area && <DetailRow label="Miejsce" value={null} always />}
-          <DetailRow label="Cena" value={formatPrice(event)} always />
+          <DetailRow label="Cena" value={formatPrice(event).replace(/^Cena: /, '')} always />
           {priceNoteAddsInfo(event.price.note, formatPrice(event)) && (
             <DetailRow label="Cena — szczegóły" value={event.price.note} />
           )}

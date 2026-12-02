@@ -677,3 +677,12 @@
 .ctx-summary .weather-pill__text {
   white-space: normal;
 }
+
+
+.ctx-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

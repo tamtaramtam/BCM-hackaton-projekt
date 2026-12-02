@@ -4,6 +4,7 @@ import type { Attraction } from '../../api'
 import { asReservationInfo } from '../../types/reservation'
 import { BarrierDetails } from '../accessibility/BarrierInfo'
 import { ReservationPanel } from '../reservation/ReservationBox'
+import { formatOpeningHours, formatVisitTime } from '../../lib/openingHours'
 import { useBackdropClose } from '../../lib/useBackdropClose'
 
 const FOCUSABLE =
@@ -38,12 +39,12 @@ function DetailRow({
 function formatAttractionPrice(attraction: Attraction): string {
   if (attraction.is_free === true) return 'Wstęp wolny'
   if (attraction.is_free === false) return 'Płatne'
-  return 'Cena: brak danych'
+  return 'brak danych'
 }
 
 function indoorLabel(attraction: Attraction): string | null {
-  if (attraction.indoor === true) return 'W środku'
-  if (attraction.indoor === false) return 'Na zewnątrz'
+  if (attraction.indoor === true) return 'Tak'
+  if (attraction.indoor === false) return 'Nie, na zewnątrz'
   return null
 }
 
@@ -139,6 +140,8 @@ export function AttractionDetailSheet({
         <BarrierDetails
           accessibility={attraction.accessibility}
           rawNotes={attraction.accessibility_notes}
+          // Opis z OSM powtarza te same punkty co kafelki — pokazujemy go tylko, gdy kafelków brak.
+          showRaw={!attraction.accessibility?.has_data}
           sourceName={attraction.source_name || 'OpenStreetMap'}
         />
 
@@ -153,15 +156,14 @@ export function AttractionDetailSheet({
                 : null
             }
           />
-          <DetailRow label="Godziny otwarcia" value={attraction.opening_hours_raw} always />
+          <DetailRow label="Godziny otwarcia" value={formatOpeningHours(attraction.opening_hours_raw)} always />
           <DetailRow label="Pod dachem" value={indoorLabel(attraction)} always />
           <DetailRow
-            label="Czas wizyty"
-            value={
-              attraction.visit_minutes != null
-                ? `ok. ${attraction.visit_minutes} min`
-                : null
-            }
+            label="Zaplanuj na wizytę"
+            value={(() => {
+              const visit = formatVisitTime(attraction.visit_minutes)
+              return visit ? `${visit} (tyle czasu plan rezerwuje na to miejsce)` : null
+            })()}
           />
           <DetailRow label="Telefon" value={attraction.phone} />
         </dl>

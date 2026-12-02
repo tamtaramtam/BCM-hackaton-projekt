@@ -604,3 +604,61 @@
   border-color: var(--sea);
   background: var(--sea-soft);
 }
+
+/* filtry „Dni i wydarzenia / Miejsca i lokale / Udogodnienia”: jeden rząd przycisków, jeden panel pod spodem */
+.feed-panels {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.feed-panels__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.feed-panels__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feed-panels__tab::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.1rem;
+  border-right: 2px solid var(--brick);
+  border-bottom: 2px solid var(--brick);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 150ms ease;
+}
+
+.feed-panels__tab[aria-expanded='true'] {
+  color: var(--brick-deep);
+}
+
+.feed-panels__tab[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.feed-panels__tab:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.feed-panels > .feed-more__body {
+  padding: 0.5rem 0.75rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fog);
+}

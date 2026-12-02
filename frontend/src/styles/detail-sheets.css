@@ -200,3 +200,8 @@
 .event-sheet__desc {
   white-space: pre-line;
 }
+
+/* wartości wielowierszowe, np. godziny otwarcia dla różnych dni */
+.event-sheet__row dd {
+  white-space: pre-line;
+}
