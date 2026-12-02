@@ -68,16 +68,27 @@ export function formatWhen(event: Event, focusDate?: string): string {
 export function formatWhenDetailed(event: Event, focusDate?: string): string {
   const focus =
     event.matching_dates?.[0] ?? focusDate ?? event.start_date ?? null
-  const base = formatWhen(event, focusDate)
+  const precision = event.schedule_precision ?? 'exact'
+  const startedEarlier = Boolean(focus && event.start_date && event.start_date < focus)
+  const until = shortDate(event.end_date)
+
+  // Wydarzenie trwające (wystawa, cykl): bez dzisiejszej daty — tylko okres „od … do …”.
   if (
-    event.schedule_precision === 'range' &&
-    focus &&
-    event.start_date &&
-    event.start_date < focus
+    startedEarlier &&
+    until &&
+    (event.all_day || precision === 'range' || precision === 'weekly')
   ) {
-    return `${base} (od ${shortDate(event.start_date)})`
+    const startTime = timePart(event.start_time)
+    const endTime = timePart(event.end_time)
+    const clock = event.all_day
+      ? 'cały dzień'
+      : startTime && endTime
+        ? `${startTime}–${endTime}`
+        : startTime
+    const period = `trwa od ${shortDate(event.start_date)} do ${until}`
+    return clock ? `${period} · ${clock}` : period
   }
-  return base
+  return formatWhen(event, focusDate)
 }
 
 export function formatPlace(event: Event): string {

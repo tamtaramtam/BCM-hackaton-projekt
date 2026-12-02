@@ -187,3 +187,16 @@
   font-size: 1.02rem;
   font-weight: 600;
 }
+
+.event-sheet__desc--missing {
+  color: var(--muted);
+}
+
+.event-sheet__desc--missing a {
+  font-weight: 700;
+}
+
+/* opisy z akapitami (np. Trójmiasto.pl) */
+.event-sheet__desc {
+  white-space: pre-line;
+}

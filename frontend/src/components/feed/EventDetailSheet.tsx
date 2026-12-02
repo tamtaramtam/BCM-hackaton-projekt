@@ -149,8 +149,15 @@ export function EventDetailSheet({
           )}
         </dl>
 
-        {event.description && (
+        {event.description ? (
           <p className="event-sheet__desc">{event.description}</p>
+        ) : (
+          <p className="event-sheet__desc event-sheet__desc--missing">
+            Pełny opis wydarzenia jest na stronie{event.source_name ? ` ${event.source_name}` : ''}.{' '}
+            <a href={event.source_url} target="_blank" rel="noreferrer">
+              Przeczytaj opis
+            </a>
+          </p>
         )}
 
         <ReservationPanel

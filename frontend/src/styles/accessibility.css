@@ -991,3 +991,17 @@
   border-width: 2px;
   color: #000000;
 }
+
+/* przełącznik wysokiego kontrastu jako ikonka ◐ */
+.contrast-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.35rem;
+  padding-inline: 0.45rem;
+}
+
+.contrast-toggle[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}

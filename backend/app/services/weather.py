@@ -258,8 +258,8 @@ def get_forecast(day: date, lat: float = GDANSK[0], lon: float = GDANSK[1]) -> D
     primary = _get_weatherapi(day, lat, lon)
     if primary.available:
         return primary
-    fallback = get_open_meteo(day, lat, lon)
-    return fallback if fallback.available else primary
+    # Gdy żadne źródło nie ma prognozy, powód z Open-Meteo jest trafniejszy (zasięg 16 dni).
+    return get_open_meteo(day, lat, lon)
 
 
 def _get_weatherapi(day: date, lat: float, lon: float) -> DayForecast:

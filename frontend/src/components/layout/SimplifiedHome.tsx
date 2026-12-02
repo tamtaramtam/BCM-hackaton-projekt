@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { shiftIsoDate, toLocalIsoDate, type Attraction } from '../../api'
 import { useAccessibilityDisplay } from '../../context/accessibilityDisplay'
+import { ContrastToggle } from '../accessibility/ContrastToggle'
+import { useTimeRangeDraft } from '../../lib/useTimeRangeDraft'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import type { StartPoint } from '../../lib/dayPlanner/types'
 import { formatDistance } from '../../lib/geo'
@@ -82,9 +84,13 @@ function attractionPriceText(place: Attraction): string {
 
 /** Tryb uproszczony (C3): jedna kolumna, duży tekst, wyraźne kroki, pełne etykiety i bariery. */
 export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: () => void }) {
-  const { settings, setSimplified, setTextScale, setHighContrast } = useAccessibilityDisplay()
+  const { settings, setSimplified, setTextScale } = useAccessibilityDisplay()
   const { freeTime, setFreeTime, plan, weather, profile, saveAccessibility, planStopKeys, actions } =
     useDayPlanner()
+  const time = useTimeRangeDraft(
+    { from: freeTime.timeFrom, to: freeTime.timeTo },
+    (range) => setFreeTime({ timeFrom: range.from, timeTo: range.to }),
+  )
 
   const today = toLocalIsoDate()
   const quickDays = [today, shiftIsoDate(today, 1), shiftIsoDate(today, 2)]
@@ -204,14 +210,7 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
             >
               A++
             </button>
-            <button
-              type="button"
-              className="btn btn--ghost btn--compact"
-              aria-pressed={settings.highContrast}
-              onClick={() => setHighContrast(!settings.highContrast)}
-            >
-              Kontrast
-            </button>
+            <ContrastToggle />
             <button
               type="button"
               className="btn btn--primary btn--compact"
@@ -283,12 +282,9 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                 <input
                   type="time"
                   step={900}
-                  value={freeTime.timeFrom}
-                  onChange={(event) => {
-                    if (event.target.value && event.target.value < freeTime.timeTo) {
-                      setFreeTime({ timeFrom: event.target.value })
-                    }
-                  }}
+                  value={time.draft.from}
+                  aria-invalid={Boolean(time.error)}
+                  onChange={(event) => time.change('from', event.target.value)}
                 />
               </label>
               <label>
@@ -296,15 +292,17 @@ export function SimplifiedHome({ onOpenAccessibility }: { onOpenAccessibility: (
                 <input
                   type="time"
                   step={900}
-                  value={freeTime.timeTo}
-                  onChange={(event) => {
-                    if (event.target.value && event.target.value > freeTime.timeFrom) {
-                      setFreeTime({ timeTo: event.target.value })
-                    }
-                  }}
+                  value={time.draft.to}
+                  aria-invalid={Boolean(time.error)}
+                  onChange={(event) => time.change('to', event.target.value)}
                 />
               </label>
             </div>
+            {time.error && (
+              <p className="ctx-error" role="alert">
+                {time.error}
+              </p>
+            )}
           </div>
 
           <div className="simple-block">

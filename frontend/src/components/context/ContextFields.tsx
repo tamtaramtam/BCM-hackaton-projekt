@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { shiftIsoDate, toLocalIsoDate } from '../../api'
-import { parseHm } from '../../lib/rebuildPlanTimeline'
+import { useTimeRangeDraft } from '../../lib/useTimeRangeDraft'
 import { dayLabel } from '../../lib/text'
 import { useDayPlanner } from '../../lib/dayPlanner/useDayPlanner'
 import { DatePicker } from './DatePicker'
@@ -18,18 +18,10 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
   const { freeTime, setFreeTime } = useDayPlanner()
   const ids = { day: useId(), from: useId(), to: useId() }
   const today = toLocalIsoDate()
-  const [timeError, setTimeError] = useState<string | null>(null)
-  function changeTime(field: 'timeFrom' | 'timeTo', value: string) {
-    if (!value) return
-    const from = parseHm(field === 'timeFrom' ? value : freeTime.timeFrom)
-    const to = parseHm(field === 'timeTo' ? value : freeTime.timeTo)
-    if (from != null && to != null && to <= from) {
-      setTimeError('Koniec musi być później niż początek.')
-      return
-    }
-    setTimeError(null)
-    setFreeTime({ [field]: value })
-  }
+  const time = useTimeRangeDraft(
+    { from: freeTime.timeFrom, to: freeTime.timeTo },
+    (range) => setFreeTime({ timeFrom: range.from, timeTo: range.to }),
+  )
 
   return (
     <div className={`ctx-fields ctx-fields--${layout}`}>
@@ -51,24 +43,26 @@ export function ContextFields({ layout, showStart = true }: ContextFieldsProps) 
           id={ids.from}
           type="time"
           step={900}
-          value={freeTime.timeFrom}
-          onChange={(event) => changeTime('timeFrom', event.target.value)}
+          value={time.draft.from}
+          aria-invalid={Boolean(time.error)}
+          onChange={(event) => time.change('from', event.target.value)}
         />
         <label htmlFor={ids.to}>{layout === 'inline' ? 'do' : 'Do'}</label>
         <input
           id={ids.to}
           type="time"
           step={900}
-          value={freeTime.timeTo}
-          onChange={(event) => changeTime('timeTo', event.target.value)}
+          value={time.draft.to}
+          aria-invalid={Boolean(time.error)}
+          onChange={(event) => time.change('to', event.target.value)}
         />
       </div>
 
       {showStart && <StartField layout={layout} />}
 
-      {timeError && (
+      {time.error && (
         <p className="ctx-error" role="alert">
-          {timeError}
+          {time.error}
         </p>
       )}
     </div>
@@ -109,9 +103,10 @@ export function StartField({ layout }: { layout: 'inline' | 'stacked' }) {
         className="ctx-start-btn"
         aria-expanded={startOpen}
         aria-describedby={labelId}
+        title={freeTime.start.name}
         onClick={() => setStartOpen((open) => !open)}
       >
-        {freeTime.start.name}
+        <span className="ctx-start-btn__text">{freeTime.start.name}</span>
       </button>
       {startOpen && (
         <div className={layout === 'inline' ? 'ctx-popover' : 'ctx-inline-picker'}>
